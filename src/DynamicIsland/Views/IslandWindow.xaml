@@ -16,16 +16,16 @@
         UseLayoutRounding="True">
 
     <!-- Sin Background: todo lo que queda fuera de la píldora deja pasar los clics. -->
-    <Grid>
+    <Grid Margin="{x:Static local:IslandMetrics.PillMargin}">
+        <!-- El tamaño lo controla IslandAnimator. El Grid alinea el borde superior a píxeles;
+             la píldora no se redondea, para que crezca de forma fluida y no de píxel en píxel. -->
         <Border x:Name="Pill"
-                Width="{x:Static local:IslandMetrics.PillWidth}"
-                Height="{x:Static local:IslandMetrics.PillHeight}"
-                Margin="{x:Static local:IslandMetrics.PillMargin}"
-                CornerRadius="{x:Static local:IslandMetrics.PillCornerRadius}"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
                 Background="#000000"
-                SnapsToDevicePixels="True"
+                UseLayoutRounding="False"
+                MouseEnter="Pill_MouseEnter"
+                MouseLeave="Pill_MouseLeave"
                 MouseRightButtonUp="Pill_MouseRightButtonUp" />
     </Grid>
 </Window>
