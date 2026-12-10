@@ -1,6 +1,6 @@
 # DynamicIsland
 
-Gadget para Windows 11 inspirado en la Dynamic Island del iPhone. Por ahora muestra una píldora negra vacía en la parte superior del monitor principal.
+Gadget para Windows 11 inspirado en la Dynamic Island del iPhone. Muestra en la parte superior del monitor principal una píldora con la música que está sonando, y se expande al pasar el mouse.
 
 ## Requisitos
 

@@ -12,6 +12,7 @@ public sealed class IslandAnimator
     private const double MaxFrameSeconds = 0.1;
 
     private readonly Border _pill;
+    private readonly RectangleGeometry _contentClip;
     private readonly Spring _width;
     private readonly Spring _height;
     private readonly Spring _radius;
@@ -19,9 +20,13 @@ public sealed class IslandAnimator
     private readonly Stopwatch _clock = new();
     private bool _isRunning;
 
-    public IslandAnimator(Border pill, IslandShape initial)
+    /// <param name="pill">La píldora.</param>
+    /// <param name="contentClip">Recorte del contenido, en coordenadas del lienzo.</param>
+    /// <param name="initial">Forma inicial.</param>
+    public IslandAnimator(Border pill, RectangleGeometry contentClip, IslandShape initial)
     {
         _pill = pill;
+        _contentClip = contentClip;
         _width = new Spring(initial.Width);
         _height = new Spring(initial.Height);
         _radius = new Spring(initial.CornerRadius);
@@ -74,12 +79,18 @@ public sealed class IslandAnimator
 
     private void ApplyShape()
     {
+        double width = _width.Value;
         double height = _height.Value;
 
-        _pill.Width = _width.Value;
+        _pill.Width = width;
         _pill.Height = height;
 
         // El rebote puede dejar el alto por debajo del destino: el radio nunca supera la cápsula.
-        _pill.CornerRadius = new CornerRadius(Math.Min(_radius.Value, height / 2));
+        double radius = Math.Min(_radius.Value, height / 2);
+        _pill.CornerRadius = new CornerRadius(radius);
+
+        _contentClip.Rect = new Rect((IslandMetrics.CanvasWidth - width) / 2, 0, width, height);
+        _contentClip.RadiusX = radius;
+        _contentClip.RadiusY = radius;
     }
 }
