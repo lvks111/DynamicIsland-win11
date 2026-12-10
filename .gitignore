@@ -1,0 +1,29 @@
+# Compilación
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+publish/
+
+# IDE y archivos de usuario
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# Pruebas y logs
+[Tt]est[Rr]esults/
+*.trx
+*.log
+*.binlog
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
