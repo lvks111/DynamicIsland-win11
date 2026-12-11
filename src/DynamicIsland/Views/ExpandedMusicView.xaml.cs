@@ -4,15 +4,13 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
+using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
 /// <summary>Música en la píldora expandida: canción, progreso y controles.</summary>
 public partial class ExpandedMusicView : UserControl, IIslandView
 {
-    private const string PlayGlyph = "\uE768";
-    private const string PauseGlyph = "\uE769";
-
     private readonly DispatcherTimer _progressTimer = new() { Interval = IslandMetrics.ProgressInterval };
     private readonly MusicActivity _music;
     private NowPlaying? _song;
@@ -59,7 +57,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
             SongText.Show(song, animate);
 
         if (previous is null || previous.IsPlaying != song.IsPlaying)
-            PlayPauseIcon.Show(song.IsPlaying ? PauseGlyph : PlayGlyph, animate);
+            PlayPauseIcon.Show(song.IsPlaying ? Glyphs.Pause : Glyphs.Play, animate);
 
         PreviousButton.IsEnabled = song.CanSkipPrevious;
         PlayPauseButton.IsEnabled = song.CanTogglePlayPause;
@@ -94,20 +92,10 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         // En segundos enteros, para que ambos tiempos cambien a la vez.
         long elapsed = (long)position.TotalSeconds;
         long remaining = (long)timeline.Duration.TotalSeconds - elapsed;
-        ElapsedText.Text = FormatTime(elapsed);
-        RemainingText.Text = "-" + FormatTime(remaining);
+        ElapsedText.Text = TimeFormat.Format(elapsed);
+        RemainingText.Text = "-" + TimeFormat.Format(remaining);
 
         ProgressRow.Visibility = Visibility.Visible;
-    }
-
-    private static string FormatTime(long seconds)
-    {
-        long hours = seconds / 3600;
-        long minutes = seconds / 60 % 60;
-
-        return hours > 0
-            ? $"{hours}:{minutes:00}:{seconds % 60:00}"
-            : $"{minutes}:{seconds % 60:00}";
     }
 
     private void Song_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _music.OpenSourceApp();

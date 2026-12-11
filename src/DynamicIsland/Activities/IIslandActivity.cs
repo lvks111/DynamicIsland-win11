@@ -24,6 +24,12 @@ public interface IIslandActivity
     /// <summary>Tamaño preferido y tope del radio de esquina con el mouse encima.</summary>
     IslandShape ExpandedShape { get; }
 
+    /// <summary>Se ve igual con o sin el mouse encima: solo usa la vista y la forma expandidas.</summary>
+    bool IsAlwaysExpanded => false;
+
+    /// <summary>La isla da unos pulsos al mostrarla.</summary>
+    bool PulsesOnShow => false;
+
     // Cada vista se crea una sola vez y se reutiliza. Si implementa IIslandView, se le avisa cuándo está a la vista.
     FrameworkElement CreateCompactView();
     FrameworkElement CreateExpandedView();

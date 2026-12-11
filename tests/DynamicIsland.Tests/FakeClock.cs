@@ -1,10 +1,17 @@
 namespace DynamicIsland.Tests;
 
 /// <summary>Reloj manual, para probar esperas sin esperar.</summary>
-internal sealed class FakeClock
+internal sealed class FakeClock : TimeProvider
 {
     private readonly List<(TimeSpan Due, Action Action)> _pending = [];
     private TimeSpan _now;
+
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+    /// <summary>Esperas sin cumplir: lo que en la app serían timers activos.</summary>
+    public int PendingCount => _pending.Count;
+
+    public override long GetTimestamp() => _now.Ticks;
 
     public Action Schedule(TimeSpan delay, Action action)
     {
@@ -15,12 +22,20 @@ internal sealed class FakeClock
 
     public void Advance(double seconds)
     {
-        _now += TimeSpan.FromSeconds(seconds);
+        TimeSpan end = _now + TimeSpan.FromSeconds(seconds);
 
-        foreach (var entry in _pending.Where(entry => entry.Due <= _now).ToArray())
+        // De a una y en orden, porque cada acción puede programar o cancelar otras.
+        while (_pending.Any(entry => entry.Due <= end))
         {
-            _pending.Remove(entry);
-            entry.Action();
+            var next = _pending.MinBy(entry => entry.Due);
+            _pending.Remove(next);
+            _now = next.Due;
+            next.Action();
         }
+
+        _now = end;
     }
+
+    /// <summary>Pasa el tiempo sin que se cumpla ninguna espera, como si la app se congelara.</summary>
+    public void Freeze(double seconds) => _now += TimeSpan.FromSeconds(seconds);
 }

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using DynamicIsland.Services;
 
 namespace DynamicIsland.Animation;
 
@@ -11,34 +12,40 @@ public sealed class IslandAnimator
     private readonly RectangleGeometry _contentClip;
     private readonly ScaleTransform _bubbleScale;
     private readonly TranslateTransform _bubbleOffset;
+    private readonly ScaleTransform _islandScale;
     private readonly Spring _width;
     private readonly Spring _height;
     private readonly Spring _radius;
 
     // En porcentaje (0 dentro de la píldora, 100 afuera): los umbrales del resorte son para valores de esa magnitud.
     private readonly Spring _bubble = new(0);
+    private readonly Spring _scale = new(100);
     private readonly SpringRunner _runner;
+    private Action? _cancelPulse;
 
     /// <param name="pill">La píldora.</param>
     /// <param name="contentClip">Recorte del contenido, en coordenadas del lienzo.</param>
     /// <param name="bubbleScale">Escala de la burbuja.</param>
     /// <param name="bubbleOffset">Desplazamiento de la burbuja desde el centro de la píldora.</param>
+    /// <param name="islandScale">Escala de la píldora completa, con su contenido.</param>
     /// <param name="initial">Forma inicial.</param>
     public IslandAnimator(
         Border pill,
         RectangleGeometry contentClip,
         ScaleTransform bubbleScale,
         TranslateTransform bubbleOffset,
+        ScaleTransform islandScale,
         IslandShape initial)
     {
         _pill = pill;
         _contentClip = contentClip;
         _bubbleScale = bubbleScale;
         _bubbleOffset = bubbleOffset;
+        _islandScale = islandScale;
         _width = new Spring(initial.Width);
         _height = new Spring(initial.Height);
         _radius = new Spring(initial.CornerRadius);
-        _runner = new SpringRunner(ApplyShape, _width, _height, _radius, _bubble);
+        _runner = new SpringRunner(ApplyShape, _width, _height, _radius, _bubble, _scale);
 
         ApplyShape();
     }
@@ -64,12 +71,54 @@ public sealed class IslandAnimator
         _runner.Start();
     }
 
-    public void Stop() => _runner.Stop();
+    /// <summary>Crece un poco y vuelve, varias veces.</summary>
+    public void Pulse(int times)
+    {
+        StopPulse();
+
+        if (times <= 0)
+            return;
+
+        ScaleTo(IslandMetrics.PulseScale);
+
+        _cancelPulse = UiScheduler.After(IslandMetrics.PulseHalfBeat, () =>
+        {
+            ScaleTo(1);
+            _cancelPulse = UiScheduler.After(IslandMetrics.PulseHalfBeat, () => Pulse(times - 1));
+        });
+    }
+
+    public void StopPulse()
+    {
+        _cancelPulse?.Invoke();
+        _cancelPulse = null;
+        ScaleTo(1);
+    }
+
+    public void Stop()
+    {
+        _cancelPulse?.Invoke();
+        _runner.Stop();
+    }
+
+    private void ScaleTo(double scale)
+    {
+        double target = scale * 100;
+
+        if (_scale.Target == target)
+            return;
+
+        _scale.Target = target;
+        _runner.Start();
+    }
 
     private void ApplyShape()
     {
         double width = _width.Value;
         double height = _height.Value;
+
+        _islandScale.ScaleX = _scale.Value / 100;
+        _islandScale.ScaleY = _scale.Value / 100;
 
         _pill.Width = width;
         _pill.Height = height;

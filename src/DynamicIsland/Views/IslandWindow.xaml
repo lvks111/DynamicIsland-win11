@@ -41,7 +41,12 @@
         <Grid MouseEnter="Island_MouseEnter"
               MouseLeave="Island_MouseLeave"
               MouseWheel="Island_MouseWheel"
-              MouseDown="Island_MouseDown">
+              MouseDown="Island_MouseDown"
+              MouseRightButtonUp="Island_MouseRightButtonUp"
+              RenderTransformOrigin="0.5,0">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="IslandScale" />
+            </Grid.RenderTransform>
 
             <!-- El tamaño lo controla IslandAnimator. El Grid alinea el borde superior a píxeles;
                  la píldora no se redondea, para que crezca de forma fluida y no de píxel en píxel. -->

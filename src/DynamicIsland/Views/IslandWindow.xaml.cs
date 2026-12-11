@@ -48,7 +48,7 @@ public partial class IslandWindow : Window
     {
         InitializeComponent();
 
-        _animator = new IslandAnimator(Pill, ContentClip, BubbleScale, BubbleOffset, _shape);
+        _animator = new IslandAnimator(Pill, ContentClip, BubbleScale, BubbleOffset, IslandScale, _shape);
         _hoverTimer.Tick += OnHoverTimerTick;
         _shapeTimer.Tick += OnShapeTimerTick;
 
@@ -65,6 +65,12 @@ public partial class IslandWindow : Window
 
     /// <summary>Clic con el botón del medio sobre la píldora.</summary>
     public event Action? MiddleClicked;
+
+    /// <summary>Clic derecho sobre la píldora.</summary>
+    public event Action? RightClicked;
+
+    /// <summary>El mouse salió de la isla y pasó la espera.</summary>
+    public event Action? HoverEnded;
 
     /// <summary>Muestra un aviso sobre cualquier actividad, o lo quita con null.</summary>
     public void SetIndicator(IslandIndicator? indicator)
@@ -144,6 +150,16 @@ public partial class IslandWindow : Window
             MiddleClicked?.Invoke();
     }
 
+    private void Island_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        // El clic ya demuestra que el mouse está encima: no hace falta esperar el hover.
+        _hoverTimer.Stop();
+        _isExpanded = true;
+
+        RightClicked?.Invoke();
+        UpdateIsland();
+    }
+
     /// <summary>Programa el cambio de estado y cancela el que estuviera pendiente.</summary>
     private void ScheduleHover(bool expand)
     {
@@ -160,6 +176,10 @@ public partial class IslandWindow : Window
     {
         _hoverTimer.Stop();
         _isExpanded = !_isExpanded;
+
+        if (!_isExpanded)
+            HoverEnded?.Invoke();
+
         UpdateIsland();
     }
 
@@ -184,7 +204,8 @@ public partial class IslandWindow : Window
 
     private void UpdatePill(IIslandActivity? activity, ActivityLayer? row)
     {
-        bool showsExpandedContent = _isExpanded && activity is { IsTransient: false };
+        bool isExpanded = _isExpanded || activity is { IsAlwaysExpanded: true };
+        bool showsExpandedContent = isExpanded && activity is { IsTransient: false };
         ActivityLayer? indicatorRow = showsExpandedContent && _indicator is not null ? _indicatorLayer : null;
         bool showsOnlyIndicator = _isExpanded && activity is null && _indicator is not null;
         bool isDotVisible = _indicator is not null && !showsExpandedContent && !showsOnlyIndicator;
@@ -194,12 +215,11 @@ public partial class IslandWindow : Window
 
         if (activity is not null)
         {
-            // Se preparan ambas, para que la primera expansión no se trabe creando la vista.
-            ActivityLayer compact = GetLayer(activity, Slot.Compact);
+            // La expandida se prepara siempre, para que la primera expansión no se trabe creando la vista.
             ActivityLayer expanded = GetLayer(activity, Slot.Expanded);
 
-            layer = _isExpanded ? expanded : compact;
-            shape = _isExpanded ? activity.ExpandedShape : activity.CompactShape;
+            layer = isExpanded ? expanded : GetLayer(activity, Slot.Compact);
+            shape = isExpanded ? activity.ExpandedShape : activity.CompactShape;
 
             if (isDotVisible)
                 shape = shape with { Width = shape.Width + IslandMetrics.IndicatorSpace };
@@ -223,6 +243,14 @@ public partial class IslandWindow : Window
         // Al contraerse, la forma espera a que el contenido termine de desaparecer.
         bool isShrinking = shape.Width < _shape.Width || shape.Height < _shape.Height;
         TimeSpan shapeDelay = isShrinking && (_pillLayer ?? _indicatorRowLayer) is not null ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
+
+        if (layer != _pillLayer)
+        {
+            if (activity is { PulsesOnShow: true })
+                _animator.Pulse(IslandMetrics.PulseCount);
+            else
+                _animator.StopPulse();
+        }
 
         SwapLayer(ref _pillLayer, layer, shapeDelay + IslandMetrics.ContentDelay);
         SwapLayer(ref _indicatorRowLayer, indicatorRow, shapeDelay + IslandMetrics.ContentDelay);
@@ -267,7 +295,8 @@ public partial class IslandWindow : Window
     private void UpdateBubble()
     {
         // Expandida, la píldora ocupa el lugar de la burbuja: se esconde hasta que se contraiga.
-        IIslandActivity? activity = _isExpanded ? null : _controller.Secondary;
+        bool isExpanded = _isExpanded || _controller.Main is { IsAlwaysExpanded: true };
+        IIslandActivity? activity = isExpanded ? null : _controller.Secondary;
         ActivityLayer? layer = activity is null ? null : GetLayer(activity, Slot.Bubble);
 
         SwapLayer(ref _bubbleLayer, layer, TimeSpan.Zero);

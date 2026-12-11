@@ -12,11 +12,12 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
-                        <Border x:Name="Row" Background="Transparent" CornerRadius="6" Padding="8,7,20,7">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="6" Padding="8,7,12,7">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="24" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="Check"
                                            Text="&#xE73E;"
@@ -26,12 +27,39 @@
                                            Visibility="Hidden" />
                                 <ContentPresenter Grid.Column="1"
                                                   ContentSource="Header"
+                                                  Margin="0,0,8,0"
                                                   VerticalAlignment="Center" />
+                                <TextBlock x:Name="Chevron"
+                                           Grid.Column="2"
+                                           Text="&#xE76C;"
+                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="10"
+                                           VerticalAlignment="Center"
+                                           Visibility="Collapsed" />
+                                <Popup x:Name="PART_Popup"
+                                       AllowsTransparency="True"
+                                       Focusable="False"
+                                       HorizontalOffset="14"
+                                       VerticalOffset="-12"
+                                       IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Placement="Right"
+                                       PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Border Background="#1C1C1E"
+                                            BorderBrush="#3A3A3C"
+                                            BorderThickness="1"
+                                            CornerRadius="10"
+                                            Padding="4">
+                                        <ItemsPresenter />
+                                    </Border>
+                                </Popup>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
                             </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="Row" Property="Background" Value="#3A3A3C" />
@@ -55,6 +83,14 @@
         </ControlTemplate>
     </ContextMenu.Template>
 
+    <MenuItem x:Name="StopwatchItem" Header="Cronómetro" Click="StopwatchItem_Click" />
+    <MenuItem Header="Temporizador">
+        <MenuItem Header="1 min" Tag="1" Click="TimerItem_Click" />
+        <MenuItem Header="5 min" Tag="5" Click="TimerItem_Click" />
+        <MenuItem Header="10 min" Tag="10" Click="TimerItem_Click" />
+        <MenuItem Header="25 min" Tag="25" Click="TimerItem_Click" />
+        <MenuItem x:Name="CancelTimerItem" Header="Cancelar" Click="CancelTimerItem_Click" />
+    </MenuItem>
     <MenuItem x:Name="StartupItem" Header="Iniciar con Windows" IsCheckable="True" Click="StartupItem_Click" />
     <MenuItem Header="Salir" Click="ExitItem_Click" />
 </ContextMenu>

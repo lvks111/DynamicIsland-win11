@@ -31,6 +31,21 @@ public static class IslandMetrics
     public static readonly Thickness VolumeMargin = new(14, 0, 16, 0);
     public static readonly TimeSpan VolumeDuration = TimeSpan.FromSeconds(1.5);
 
+    // Lanzador, cronómetro y temporizador.
+    public static readonly IslandShape Launcher = new(300, 56);
+    public static readonly IslandShape StopwatchExpanded = new(300, 84);
+    public static readonly IslandShape TimerExpanded = new(360, 84);
+    public static readonly IslandShape TimerAlert = new(320, 104);
+    public static readonly TimeSpan TimerAlertDuration = TimeSpan.FromSeconds(60);
+    public const double RingThickness = 2.5;
+
+    // Pulso de la alerta.
+    public const double PulseScale = 1.04;
+    public const int PulseCount = 3;
+
+    /// <summary>Lo que tarda en crecer, y otro tanto en volver.</summary>
+    public static readonly TimeSpan PulseHalfBeat = TimeSpan.FromMilliseconds(300);
+
     // Indicador sobre cualquier actividad (micrófono y cámara).
     public const double IndicatorSize = 6;
     public const double IndicatorTextSize = 11;

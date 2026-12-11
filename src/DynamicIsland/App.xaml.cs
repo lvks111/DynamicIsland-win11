@@ -43,7 +43,15 @@ public partial class App : Application
         var volume = new VolumeActivity(_volume);
         controller.Add(volume);
 
-        var menu = new TrayMenu(new SettingsService());
+        var stopwatch = new StopwatchActivity(TimeProvider.System, UiScheduler.After);
+        var timer = new TimerActivity(TimeProvider.System, UiScheduler.After);
+        var launcher = new LauncherActivity(stopwatch, timer);
+        controller.Add(stopwatch);
+        controller.Add(timer);
+        controller.Add(new TimerAlertActivity(timer, new AlarmSound(), UiScheduler.After));
+        controller.Add(launcher);
+
+        var menu = new TrayMenu(new SettingsService(), stopwatch, timer);
 #if DEBUG
         var test = new TestActivity();
         controller.Add(test);
@@ -53,6 +61,8 @@ public partial class App : Application
         var window = new IslandWindow(controller);
         window.WheelScrolled += volume.Scroll;
         window.MiddleClicked += volume.ToggleMute;
+        window.RightClicked += launcher.Toggle;
+        window.HoverEnded += launcher.Close;
         _privacy.Changed += (_, _) => window.SetIndicator(CreateIndicator(_privacy.Current));
 
         MainWindow = window;
