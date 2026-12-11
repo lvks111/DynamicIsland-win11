@@ -113,6 +113,7 @@ public partial class IslandWindow : Window
         _hoverTimer.Stop();
         _isExpanded = !_isExpanded;
         UpdateIsland();
+        UpdateEqualizer();
     }
 
     private void OnMediaChanged(object? sender, EventArgs e)
@@ -125,12 +126,20 @@ public partial class IslandWindow : Window
             ShowSong(_nowPlaying, previous);
 
         UpdateIsland();
+        UpdateEqualizer();
     }
+
+    /// <summary>Las barras solo se mueven si suena música y están a la vista.</summary>
+    private void UpdateEqualizer() =>
+        Equalizer.IsAnimating = _content == IslandContent.Compact && _nowPlaying is { IsPlaying: true };
 
     private void ShowSong(NowPlaying song, NowPlaying? previous)
     {
         if (previous is null || previous.Thumbnail != song.Thumbnail)
             CompactArt.Show(song, animate: previous is not null);
+
+        if (previous?.AccentColor != song.AccentColor)
+            Equalizer.SetColor(song.AccentColor);
 
         ExpandedLayer.Show(song, previous);
     }

@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DynamicIsland.Models;
+using MediaTimeline = DynamicIsland.Models.MediaTimeline;
 using Windows.Foundation;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
@@ -233,6 +235,7 @@ public sealed class MediaService : IDisposable
             Artist = artist?.Trim() ?? "",
             SourceAppId = session.SourceAppUserModelId,
             Thumbnail = thumbnail,
+            AccentColor = thumbnail is null ? Colors.White : ArtworkColor.GetDominant(thumbnail),
         };
 
         return WithPlayback(song, session);

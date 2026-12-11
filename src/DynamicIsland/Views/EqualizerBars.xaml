@@ -1,0 +1,21 @@
+<UserControl x:Class="DynamicIsland.Views.EqualizerBars"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <!-- Todas miden lo mismo: la altura visible la da ScaleY, anclado abajo. -->
+        <Style TargetType="Rectangle">
+            <Setter Property="Width" Value="3" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="RadiusX" Value="1.5" />
+            <Setter Property="RadiusY" Value="1.5" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,1" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel x:Name="Bars" Orientation="Horizontal">
+        <Rectangle />
+        <Rectangle Margin="2,0" />
+        <Rectangle />
+    </StackPanel>
+</UserControl>

@@ -83,11 +83,9 @@
                                           KeepOldOpaque="True"
                                           ItemTemplate="{StaticResource CompactArtTemplate}" />
 
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Rectangle Width="3" Height="8" RadiusX="1.5" RadiusY="1.5" Fill="White" />
-                        <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5" Fill="White" Margin="2,0" />
-                        <Rectangle Width="3" Height="10" RadiusX="1.5" RadiusY="1.5" Fill="White" />
-                    </StackPanel>
+                    <views:EqualizerBars x:Name="Equalizer"
+                                         DockPanel.Dock="Right"
+                                         VerticalAlignment="Center" />
                 </DockPanel>
             </Grid>
 
