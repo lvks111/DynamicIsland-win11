@@ -25,6 +25,13 @@ public static class IslandMetrics
     public static readonly IslandShape Expanded = new(360, 84);
     public static readonly IslandShape ExpandedMusic = new(380, 150, MaxCornerRadius: 36);
 
+    // Burbuja secundaria.
+    public const double BubbleSize = 34;
+    public const double BubbleGap = 8;
+    public const double BubbleHiddenScale = 0.4;
+    public static readonly IslandShape Bubble = new(BubbleSize, BubbleSize);
+    public static readonly CornerRadius BubbleCorner = new(BubbleSize / 2);
+
     // Contenido compacto.
     public const double CompactArtSize = 22;
     public static readonly Thickness CompactContentMargin = new(10, 0, 12, 0);

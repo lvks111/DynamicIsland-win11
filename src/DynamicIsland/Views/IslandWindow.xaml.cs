@@ -2,39 +2,41 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using DynamicIsland.Activities;
 using DynamicIsland.Animation;
-using DynamicIsland.Models;
 using DynamicIsland.Native;
 using DynamicIsland.Services;
 using Microsoft.Win32;
 
 namespace DynamicIsland.Views;
 
+/// <summary>Dibuja lo que decide IslandController: anima la forma y cambia el contenido, sin saber de qué se trata.</summary>
 public partial class IslandWindow : Window
 {
-    private enum IslandContent { None, Compact, Expanded }
+    private enum Slot { Compact, Expanded, Bubble }
 
+    private readonly IslandController _controller;
     private readonly IslandAnimator _animator;
     private readonly DispatcherTimer _hoverTimer = new(DispatcherPriority.Input);
     private readonly DispatcherTimer _shapeTimer = new(DispatcherPriority.Input);
-    private readonly MediaService _media;
+    private readonly Dictionary<(IIslandActivity, Slot), ActivityLayer> _layers = [];
     private IntPtr _handle;
     private bool _isExpanded;
-    private NowPlaying? _nowPlaying;
-    private IslandContent _content = IslandContent.None;
+    private ActivityLayer? _pillLayer;
+    private ActivityLayer? _bubbleLayer;
     private IslandShape _shape = IslandMetrics.Compact;
 
-    public IslandWindow()
+    public IslandWindow(IslandController controller)
     {
         InitializeComponent();
 
-        _animator = new IslandAnimator(Pill, ContentClip, _shape);
+        _animator = new IslandAnimator(Pill, ContentClip, BubbleScale, BubbleOffset, _shape);
         _hoverTimer.Tick += OnHoverTimerTick;
         _shapeTimer.Tick += OnShapeTimerTick;
 
-        _media = new MediaService(Dispatcher);
-        _media.Changed += OnMediaChanged;
-        ExpandedLayer.Media = _media;
+        _controller = controller;
+        _controller.Changed += (_, _) => UpdateIsland();
+        UpdateIsland();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -47,8 +49,6 @@ public partial class IslandWindow : Window
 
         Reposition();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
-
-        _ = _media.StartAsync();
     }
 
     /// <summary>Impide que un clic en los controles le quite el foco a la ventana activa.</summary>
@@ -77,8 +77,6 @@ public partial class IslandWindow : Window
         _hoverTimer.Stop();
         _shapeTimer.Stop();
         _animator.Stop();
-        _media.Dispose();
-        ExpandedLayer.IsActive = false;
 
         base.OnClosed(e);
     }
@@ -113,82 +111,91 @@ public partial class IslandWindow : Window
         _hoverTimer.Stop();
         _isExpanded = !_isExpanded;
         UpdateIsland();
-        UpdateEqualizer();
     }
 
-    private void OnMediaChanged(object? sender, EventArgs e)
-    {
-        NowPlaying? previous = _nowPlaying;
-        _nowPlaying = _media.Current;
-
-        // Si la música terminó, el contenido se conserva mientras se desvanece.
-        if (_nowPlaying is not null)
-            ShowSong(_nowPlaying, previous);
-
-        UpdateIsland();
-        UpdateEqualizer();
-    }
-
-    /// <summary>Las barras solo se mueven si suena música y están a la vista.</summary>
-    private void UpdateEqualizer() =>
-        Equalizer.IsAnimating = _content == IslandContent.Compact && _nowPlaying is { IsPlaying: true };
-
-    private void ShowSong(NowPlaying song, NowPlaying? previous)
-    {
-        if (previous is null || previous.Thumbnail != song.Thumbnail)
-            CompactArt.Show(song, animate: previous is not null);
-
-        if (previous?.AccentColor != song.AccentColor)
-            Equalizer.SetColor(song.AccentColor);
-
-        ExpandedLayer.Show(song, previous);
-    }
-
-    /// <summary>Lleva la forma y el contenido al estado que corresponde según la música y el hover.</summary>
     private void UpdateIsland()
     {
-        bool hasMusic = _nowPlaying is not null;
+        UpdatePill();
+        UpdateBubble();
+    }
 
-        IslandContent content = !hasMusic ? IslandContent.None
-            : _isExpanded ? IslandContent.Expanded
-            : IslandContent.Compact;
+    private void UpdatePill()
+    {
+        ActivityLayer? layer = null;
+        IslandShape shape = _isExpanded ? IslandMetrics.Expanded : IslandMetrics.Compact;
 
-        IslandShape shape = (hasMusic, _isExpanded) switch
+        if (_controller.Main is { } activity)
         {
-            (true, true) => IslandMetrics.ExpandedMusic,
-            (true, false) => IslandMetrics.CompactMusic,
-            (false, true) => IslandMetrics.Expanded,
-            (false, false) => IslandMetrics.Compact,
-        };
+            // Se preparan ambas, para que la primera expansión no se trabe creando la vista.
+            ActivityLayer compact = GetLayer(activity, Slot.Compact);
+            ActivityLayer expanded = GetLayer(activity, Slot.Expanded);
 
-        if (content == _content && shape == _shape)
+            layer = _isExpanded ? expanded : compact;
+            shape = _isExpanded ? activity.ExpandedShape : activity.CompactShape;
+        }
+
+        if (layer == _pillLayer && shape == _shape)
             return;
 
         // Al contraerse, la forma espera a que el contenido termine de desaparecer.
-        bool waitForContent = shape.Width < _shape.Width && _content != IslandContent.None;
-        TimeSpan shapeDelay = waitForContent ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
+        bool isShrinking = shape.Width < _shape.Width || shape.Height < _shape.Height;
+        TimeSpan shapeDelay = isShrinking && _pillLayer is not null ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
 
-        if (content != _content)
+        if (layer != _pillLayer)
         {
-            if (LayerFor(_content) is { } outgoing)
-                ContentTransitions.Hide(outgoing);
-
-            if (LayerFor(content) is { } incoming)
-                ContentTransitions.Show(incoming, shapeDelay + IslandMetrics.ContentDelay);
+            _pillLayer?.Hide();
+            layer?.Show(shapeDelay + IslandMetrics.ContentDelay);
         }
 
-        _content = content;
-        ExpandedLayer.IsActive = content == IslandContent.Expanded;
+        _pillLayer = layer;
         _shape = shape;
         MoveShape(shapeDelay);
     }
 
-    private UIElement? LayerFor(IslandContent content) => content switch
+    private void UpdateBubble()
     {
-        IslandContent.Compact => CompactLayer,
-        IslandContent.Expanded => ExpandedLayer,
-        _ => null,
-    };
+        // Expandida, la píldora ocupa el lugar de la burbuja: se esconde hasta que se contraiga.
+        IIslandActivity? activity = _isExpanded ? null : _controller.Secondary;
+        ActivityLayer? layer = activity is null ? null : GetLayer(activity, Slot.Bubble);
+
+        if (layer != _bubbleLayer)
+        {
+            _bubbleLayer?.Hide();
+            layer?.Show(TimeSpan.Zero);
+            _bubbleLayer = layer;
+        }
+
+        // Si la píldora está por contraerse, la burbuja sale junto con ella.
+        if (layer is null || !_shapeTimer.IsEnabled)
+            _animator.ShowBubble(layer is not null);
+    }
+
+    private ActivityLayer GetLayer(IIslandActivity activity, Slot slot)
+    {
+        if (!_layers.TryGetValue((activity, slot), out ActivityLayer? layer))
+        {
+            layer = new ActivityLayer(slot switch
+            {
+                Slot.Compact => activity.CreateCompactView(),
+                Slot.Expanded => activity.CreateExpandedView(),
+                _ => activity.CreateBubbleView(),
+            });
+
+            (slot == Slot.Bubble ? BubbleContent : PillContent).Children.Add(layer);
+            _layers[(activity, slot)] = layer;
+        }
+
+        IslandShape shape = slot switch
+        {
+            Slot.Compact => activity.CompactShape,
+            Slot.Expanded => activity.ExpandedShape,
+            _ => IslandMetrics.Bubble,
+        };
+        layer.Width = shape.Width;
+        layer.Height = shape.Height;
+
+        return layer;
+    }
 
     private void MoveShape(TimeSpan delay)
     {
@@ -208,8 +215,6 @@ public partial class IslandWindow : Window
     {
         _shapeTimer.Stop();
         _animator.AnimateTo(_shape);
+        _animator.ShowBubble(_bubbleLayer is not null);
     }
-
-    // Atajo temporal para cerrar la app.
-    private void Island_MouseRightButtonUp(object sender, MouseButtonEventArgs e) => Close();
 }

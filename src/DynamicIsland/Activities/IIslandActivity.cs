@@ -1,0 +1,37 @@
+using System.Windows;
+
+namespace DynamicIsland.Activities;
+
+/// <summary>Algo que puede ocupar la isla: música, un aviso de volumen, un temporizador...</summary>
+public interface IIslandActivity
+{
+    string Id { get; }
+
+    /// <summary>Con varias activas, la de mayor valor ocupa la píldora.</summary>
+    int Priority { get; }
+
+    bool IsActive { get; }
+
+    /// <summary>Si es temporal: ocupa la píldora durante Duration y se retira sola.</summary>
+    bool IsTransient { get; }
+
+    /// <summary>Solo se usa en las temporales.</summary>
+    TimeSpan Duration { get; }
+
+    /// <summary>Tamaño preferido y tope del radio de esquina en reposo.</summary>
+    IslandShape CompactShape { get; }
+
+    /// <summary>Tamaño preferido y tope del radio de esquina con el mouse encima.</summary>
+    IslandShape ExpandedShape { get; }
+
+    // Cada vista se crea una sola vez y se reutiliza. Si implementa IIslandView, se le avisa cuándo está a la vista.
+    FrameworkElement CreateCompactView();
+    FrameworkElement CreateExpandedView();
+    FrameworkElement CreateBubbleView();
+
+    /// <summary>
+    /// Cambió IsActive o el contenido, siempre en el hilo de la interfaz.
+    /// En una temporal activa, además reinicia su cuenta regresiva.
+    /// </summary>
+    event EventHandler? Changed;
+}

@@ -1,46 +1,54 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using DynamicIsland.Activities;
 using DynamicIsland.Models;
-using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Contenido de la isla expandida: canción, progreso y controles.</summary>
-public partial class ExpandedMusicView : UserControl
+/// <summary>Música en la píldora expandida: canción, progreso y controles.</summary>
+public partial class ExpandedMusicView : UserControl, IIslandView
 {
-    private const string PlayGlyph = "";
-    private const string PauseGlyph = "";
+    private const string PlayGlyph = "\uE768";
+    private const string PauseGlyph = "\uE769";
 
     private readonly DispatcherTimer _progressTimer = new() { Interval = IslandMetrics.ProgressInterval };
+    private readonly MusicActivity _music;
     private NowPlaying? _song;
-    private bool _isActive;
+    private bool _isShown;
 
-    public ExpandedMusicView()
+    public ExpandedMusicView(MusicActivity music)
     {
         InitializeComponent();
         _progressTimer.Tick += (_, _) => UpdateProgress();
+
+        _music = music;
+        _music.Changed += (_, _) => Update();
+        Update();
     }
 
-    /// <summary>Destino de los controles.</summary>
-    public MediaService? Media { get; set; }
-
-    /// <summary>Indica si la vista está expandida. Inactiva, no recibe clics ni actualiza el progreso.</summary>
-    public bool IsActive
+    public bool IsShown
     {
-        get => _isActive;
         set
         {
-            _isActive = value;
-            IsHitTestVisible = value;
+            _isShown = value;
             RefreshProgress();
         }
     }
 
-    public void Show(NowPlaying song, NowPlaying? previous)
+    private void Update()
+    {
+        NowPlaying? previous = _song;
+        _song = _music.Song;
+
+        // Si la música terminó, el contenido se conserva mientras se desvanece.
+        if (_song is not null)
+            Show(_song, previous);
+    }
+
+    private void Show(NowPlaying song, NowPlaying? previous)
     {
         bool animate = previous is not null;
-        _song = song;
 
         if (previous is null || previous.Thumbnail != song.Thumbnail)
             Art.Show(song, animate);
@@ -61,9 +69,9 @@ public partial class ExpandedMusicView : UserControl
     private void RefreshProgress()
     {
         // Compacta, en pausa o sin duración: no hay nada que mover.
-        _progressTimer.IsEnabled = _isActive && _song is { IsPlaying: true, Timeline: not null };
+        _progressTimer.IsEnabled = _isShown && _song is { IsPlaying: true, Timeline: not null };
 
-        if (_isActive)
+        if (_isShown)
             UpdateProgress();
     }
 
@@ -100,9 +108,9 @@ public partial class ExpandedMusicView : UserControl
             : $"{minutes}:{seconds % 60:00}";
     }
 
-    private void PreviousButton_Click(object sender, RoutedEventArgs e) => _ = Media?.SkipPreviousAsync();
+    private void PreviousButton_Click(object sender, RoutedEventArgs e) => _ = _music.SkipPreviousAsync();
 
-    private void PlayPauseButton_Click(object sender, RoutedEventArgs e) => _ = Media?.TogglePlayPauseAsync();
+    private void PlayPauseButton_Click(object sender, RoutedEventArgs e) => _ = _music.TogglePlayPauseAsync();
 
-    private void NextButton_Click(object sender, RoutedEventArgs e) => _ = Media?.SkipNextAsync();
+    private void NextButton_Click(object sender, RoutedEventArgs e) => _ = _music.SkipNextAsync();
 }

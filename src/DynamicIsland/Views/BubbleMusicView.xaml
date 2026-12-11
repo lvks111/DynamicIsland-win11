@@ -1,0 +1,16 @@
+<UserControl x:Class="DynamicIsland.Views.BubbleMusicView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DynamicIsland"
+             xmlns:views="clr-namespace:DynamicIsland.Views">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/DynamicIsland;component/Views/ArtStyles.xaml" />
+    </UserControl.Resources>
+
+    <views:CrossfadePanel x:Name="Art"
+                          Width="{x:Static local:IslandMetrics.CompactArtSize}"
+                          Height="{x:Static local:IslandMetrics.CompactArtSize}"
+                          KeepOldOpaque="True"
+                          ItemTemplate="{StaticResource CompactArtTemplate}" />
+</UserControl>

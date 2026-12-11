@@ -1,0 +1,24 @@
+<UserControl x:Class="DynamicIsland.Views.CompactMusicView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DynamicIsland"
+             xmlns:views="clr-namespace:DynamicIsland.Views">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/DynamicIsland;component/Views/ArtStyles.xaml" />
+    </UserControl.Resources>
+
+    <DockPanel Margin="{x:Static local:IslandMetrics.CompactContentMargin}" LastChildFill="False">
+        <views:CrossfadePanel x:Name="Art"
+                              DockPanel.Dock="Left"
+                              Width="{x:Static local:IslandMetrics.CompactArtSize}"
+                              Height="{x:Static local:IslandMetrics.CompactArtSize}"
+                              VerticalAlignment="Center"
+                              KeepOldOpaque="True"
+                              ItemTemplate="{StaticResource CompactArtTemplate}" />
+
+        <views:EqualizerBars x:Name="Equalizer"
+                             DockPanel.Dock="Right"
+                             VerticalAlignment="Center" />
+    </DockPanel>
+</UserControl>

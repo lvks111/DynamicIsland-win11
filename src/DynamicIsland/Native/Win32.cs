@@ -13,6 +13,8 @@ internal static class Win32
 
     public const uint MONITOR_DEFAULTTOPRIMARY = 1;
 
+    public const int SM_CXSMICON = 49;
+
     public const uint SWP_NOZORDER = 0x0004;
     public const uint SWP_NOACTIVATE = 0x0010;
 
@@ -64,6 +66,9 @@ internal static class Win32
 
     [DllImport("user32.dll")]
     public static extern IntPtr MonitorFromPoint(POINT point, uint flags);
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int index);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:DynamicIsland">
 
     <!-- Fondo gris con una nota, visible solo si no hay portada. -->
     <Style x:Key="ArtPlaceholder" TargetType="Border">
@@ -22,4 +23,20 @@
         <Setter Property="Text" Value="&#xE8D6;" />
         <Setter Property="Foreground" Value="#8E8E93" />
     </Style>
+
+    <DataTemplate x:Key="CompactArtTemplate">
+        <Grid>
+            <Border Style="{StaticResource ArtPlaceholder}"
+                    CornerRadius="{x:Static local:IslandMetrics.CompactArtCorner}">
+                <TextBlock Style="{StaticResource MusicNote}" FontSize="11" />
+            </Border>
+            <Border CornerRadius="{x:Static local:IslandMetrics.CompactArtCorner}">
+                <Border.Background>
+                    <ImageBrush ImageSource="{Binding Thumbnail}"
+                                Stretch="UniformToFill"
+                                RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border.Background>
+            </Border>
+        </Grid>
+    </DataTemplate>
 </ResourceDictionary>

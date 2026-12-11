@@ -15,4 +15,10 @@ dotnet build
 dotnet run --project src/DynamicIsland
 ```
 
-Para cerrar la app, haz clic derecho sobre la píldora.
+Los ajustes y la salida están en el ícono de la bandeja del sistema.
+
+## Tests
+
+```powershell
+dotnet test
+```
