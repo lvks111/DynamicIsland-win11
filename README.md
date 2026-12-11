@@ -27,7 +27,7 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 
 1. Descarga `DynamicIsland-<versión>-win-x64.zip` del [último Release](https://github.com/lvks111/DynamicIsland-win11/releases/latest).
 2. Descomprímelo en una carpeta, por ejemplo `C:\Programas\DynamicIsland`.
-3. Abre `DynamicIsland.exe`. No necesitas instalar .NET: va incluido.
+3. Abre `DynamicIsland.exe`. No necesitas instalar .NET: va incluido (el zip pesa unos 70 MB).
 
 > **Aviso de Windows SmartScreen.** El `.exe` no está firmado digitalmente, así que la primera vez Windows puede mostrar "Windows protegió su PC". Para abrirlo igual, haz clic en **Más información** → **Ejecutar de todas formas**. Si prefieres no hacerlo, puedes [compilarlo tú mismo](#compilar-desde-el-código).
 
@@ -47,7 +47,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú 
 
 ## Rendimiento
 
-Medido en un Windows 11 con un monitor 1920x1080, con el `.exe` publicado:
+Medido en Windows 11, con un monitor de 1920x1080 (la memoria, con el `.exe` del Release):
 
 | Situación | CPU (de un núcleo) |
 |---|---|
@@ -59,8 +59,8 @@ Medido en un Windows 11 con un monitor 1920x1080, con el `.exe` publicado:
 
 | Memoria | |
 |---|---|
-| Conjunto de trabajo | MEMWS |
-| Memoria privada | MEMPRIV |
+| Memoria privada | ~126 MB |
+| Conjunto de trabajo | ~256 MB (incluye el `.exe` de 75 MB, que se carga completo en memoria) |
 
 Los temporizadores se calculan con un reloj de alta precisión y solo redibujan una vez por segundo; las animaciones usan resortes propios que se detienen al llegar a su destino, y la detección de pantalla completa reacciona a eventos de Windows en vez de consultar periódicamente.
 
