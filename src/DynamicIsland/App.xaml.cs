@@ -9,12 +9,13 @@ namespace DynamicIsland;
 
 public partial class App : Application
 {
-    // Se conserva durante toda la ejecución: mientras exista, ninguna otra isla se abre.
-    private Mutex? _instanceMutex;
     private static readonly Color MicrophoneColor = Color.FromRgb(0xFF, 0x9F, 0x0A);
     private static readonly Color CameraColor = Color.FromRgb(0x30, 0xD1, 0x58);
 
+    // Se conserva durante toda la ejecución: mientras exista, ninguna otra isla se abre.
+    private Mutex? _instanceMutex;
     private MediaService? _media;
+    private AudioMeter? _meter;
     private VolumeService? _volume;
     private PrivacyService? _privacy;
     private TrayIcon? _tray;
@@ -32,11 +33,12 @@ public partial class App : Application
         }
 
         _media = new MediaService(Dispatcher);
+        _meter = new AudioMeter();
         _volume = new VolumeService(Dispatcher);
         _privacy = new PrivacyService(Dispatcher);
 
         var controller = new IslandController(UiScheduler.After);
-        controller.Add(new MusicActivity(_media));
+        controller.Add(new MusicActivity(_media, _meter));
 
         var volume = new VolumeActivity(_volume);
         controller.Add(volume);
@@ -69,6 +71,7 @@ public partial class App : Application
     {
         _tray?.Dispose();
         _media?.Dispose();
+        _meter?.Dispose();
         _volume?.Dispose();
         _privacy?.Dispose();
 

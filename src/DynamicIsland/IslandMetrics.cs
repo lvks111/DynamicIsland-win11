@@ -35,6 +35,9 @@ public static class IslandMetrics
     public const double IndicatorSize = 6;
     public const double IndicatorTextSize = 11;
 
+    /// <summary>Con el mouse encima y sin ninguna actividad: solo el texto del indicador.</summary>
+    public static readonly IslandShape IndicatorExpanded = new(300, 40);
+
     /// <summary>Lo que se ensancha la píldora para que el punto no toque el contenido.</summary>
     public const double IndicatorSpace = 12;
     public static readonly Thickness IndicatorMargin = new(0, 14, 8, 0);

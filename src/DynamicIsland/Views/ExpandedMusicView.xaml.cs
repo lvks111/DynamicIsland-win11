@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
@@ -32,6 +33,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         set
         {
             _isShown = value;
+            MarqueeText.SetIsRunning(this, value);
             RefreshProgress();
         }
     }
@@ -107,6 +109,8 @@ public partial class ExpandedMusicView : UserControl, IIslandView
             ? $"{hours}:{minutes:00}:{seconds % 60:00}"
             : $"{minutes}:{seconds % 60:00}";
     }
+
+    private void Song_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _music.OpenSourceApp();
 
     private void PreviousButton_Click(object sender, RoutedEventArgs e) => _ = _music.SkipPreviousAsync();
 

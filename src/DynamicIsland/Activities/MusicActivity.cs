@@ -9,10 +9,12 @@ namespace DynamicIsland.Activities;
 public sealed class MusicActivity : IIslandActivity
 {
     private readonly MediaService _media;
+    private readonly AudioMeter _meter;
 
-    public MusicActivity(MediaService media)
+    public MusicActivity(MediaService media, AudioMeter meter)
     {
         _media = media;
+        _meter = meter;
         _media.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -31,6 +33,16 @@ public sealed class MusicActivity : IIslandActivity
     public FrameworkElement CreateCompactView() => new CompactMusicView(this);
     public FrameworkElement CreateExpandedView() => new ExpandedMusicView(this);
     public FrameworkElement CreateBubbleView() => new BubbleMusicView(this);
+
+    /// <summary>Nivel de audio instantáneo de la app que suena, de 0 a 1.</summary>
+    public double ReadAudioLevel() => Song is { } song ? _meter.ReadPeak(song.SourceAppId) : 0;
+
+    /// <summary>Trae al frente la app que suena.</summary>
+    public void OpenSourceApp()
+    {
+        if (Song is { } song)
+            AppActivator.Activate(song.SourceAppId);
+    }
 
     public Task TogglePlayPauseAsync() => _media.TogglePlayPauseAsync();
     public Task SkipPreviousAsync() => _media.SkipPreviousAsync();

@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using System.Windows.Input;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
 
@@ -16,6 +17,7 @@ public partial class CompactMusicView : UserControl, IIslandView
         InitializeComponent();
 
         _music = music;
+        Equalizer.LevelSource = music.ReadAudioLevel;
         _music.Changed += (_, _) => Update();
         Update();
     }
@@ -46,6 +48,8 @@ public partial class CompactMusicView : UserControl, IIslandView
 
         UpdateEqualizer();
     }
+
+    private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _music.OpenSourceApp();
 
     /// <summary>Las barras solo se mueven si suena música y están a la vista.</summary>
     private void UpdateEqualizer() => Equalizer.IsAnimating = _isShown && _song is { IsPlaying: true };

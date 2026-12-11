@@ -186,7 +186,8 @@ public partial class IslandWindow : Window
     {
         bool showsExpandedContent = _isExpanded && activity is { IsTransient: false };
         ActivityLayer? indicatorRow = showsExpandedContent && _indicator is not null ? _indicatorLayer : null;
-        bool isDotVisible = _indicator is not null && !showsExpandedContent;
+        bool showsOnlyIndicator = _isExpanded && activity is null && _indicator is not null;
+        bool isDotVisible = _indicator is not null && !showsExpandedContent && !showsOnlyIndicator;
 
         ActivityLayer? layer = null;
         IslandShape shape = _isExpanded ? IslandMetrics.CompactHover : IslandMetrics.Compact;
@@ -204,12 +205,24 @@ public partial class IslandWindow : Window
                 shape = shape with { Width = shape.Width + IslandMetrics.IndicatorSpace };
         }
 
-        shape = AddRow(shape, indicatorRow, IslandMetrics.IndicatorRowHeight);
+        if (showsOnlyIndicator)
+        {
+            shape = IslandMetrics.IndicatorExpanded;
+            indicatorRow = _indicatorLayer;
+            indicatorRow.Width = shape.Width;
+            indicatorRow.Height = shape.Height;
+            indicatorRow.Margin = new Thickness();
+        }
+        else
+        {
+            shape = AddRow(shape, indicatorRow, IslandMetrics.IndicatorRowHeight);
+        }
+
         shape = AddRow(shape, row, IslandMetrics.ActivityRowHeight);
 
         // Al contraerse, la forma espera a que el contenido termine de desaparecer.
         bool isShrinking = shape.Width < _shape.Width || shape.Height < _shape.Height;
-        TimeSpan shapeDelay = isShrinking && _pillLayer is not null ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
+        TimeSpan shapeDelay = isShrinking && (_pillLayer ?? _indicatorRowLayer) is not null ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
 
         SwapLayer(ref _pillLayer, layer, shapeDelay + IslandMetrics.ContentDelay);
         SwapLayer(ref _indicatorRowLayer, indicatorRow, shapeDelay + IslandMetrics.ContentDelay);

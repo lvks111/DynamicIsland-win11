@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Win32.SafeHandles;
 
 namespace DynamicIsland.Native;
@@ -20,6 +21,10 @@ internal static class Win32
     public const uint SWP_NOZORDER = 0x0004;
     public const uint SWP_NOACTIVATE = 0x0010;
 
+    public const uint ASFW_ANY = uint.MaxValue;
+
+    private const int SW_RESTORE = 9;
+    private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
     private const int GWL_EXSTYLE = -20;
     private const int MDT_EFFECTIVE_DPI = 0;
     private const uint REG_NOTIFY_CHANGE_NAME = 1;
@@ -67,6 +72,95 @@ internal static class Win32
 
     public static uint GetMonitorDpi(IntPtr monitor) =>
         GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 ? dpiX : 96;
+
+    /// <summary>Trae una ventana al frente, restaurándola si está minimizada.</summary>
+    public static void BringToFront(IntPtr hwnd)
+    {
+        if (IsIconic(hwnd))
+            ShowWindow(hwnd, SW_RESTORE);
+
+        if (SetForegroundWindow(hwnd) && GetForegroundWindow() == hwnd)
+            return;
+
+        // Windows suele negárselo a quien no está al frente. Al unirse al hilo que sí lo está, lo permite.
+        uint foregroundThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        uint currentThread = GetCurrentThreadId();
+        bool isAttached = foregroundThread != currentThread && AttachThreadInput(currentThread, foregroundThread, true);
+
+        try
+        {
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+        }
+        finally
+        {
+            if (isAttached)
+                AttachThreadInput(currentThread, foregroundThread, false);
+        }
+    }
+
+    /// <summary>Familia del paquete de un proceso; null si no es una app de la Tienda.</summary>
+    public static string? GetPackageFamily(int processId)
+    {
+        IntPtr process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+
+        if (process == IntPtr.Zero)
+            return null;
+
+        try
+        {
+            uint length = 256;
+            var family = new StringBuilder((int)length);
+            return GetPackageFamilyName(process, ref length, family) == 0 ? family.ToString() : null;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool AllowSetForegroundWindow(uint processId);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool BringWindowToTop(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsIconic(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShowWindow(IntPtr hwnd, int command);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AttachThreadInput(uint thread, uint attachTo, [MarshalAs(UnmanagedType.Bool)] bool attach);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle, int processId);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetPackageFamilyName(IntPtr process, ref uint length, StringBuilder family);
 
     /// <summary>Activa el evento la próxima vez que cambie la clave o alguna subclave. Sirve una sola vez.</summary>
     public static void NotifyOnRegistryChange(SafeRegistryHandle key, SafeWaitHandle changed)

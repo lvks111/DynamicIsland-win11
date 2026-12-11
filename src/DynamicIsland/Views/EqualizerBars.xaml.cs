@@ -1,32 +1,28 @@
+using System.Diagnostics;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
+using DynamicIsland.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Las tres barras de la píldora compacta. Quietas, no consumen CPU.</summary>
+/// <summary>Las tres barras de la píldora compacta, que siguen el audio. Quietas, no consumen CPU.</summary>
 public partial class EqualizerBars : UserControl
 {
     private const double RestScale = 0.3;
-    private const int FrameRate = 30;
 
+    // Un poco menos que 1/30 s: el temporizador de Windows redondea hacia arriba.
+    private static readonly TimeSpan SampleInterval = TimeSpan.FromMilliseconds(30);
     private static readonly TimeSpan SettleDuration = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan ColorDuration = TimeSpan.FromMilliseconds(300);
 
-    /// <summary>Altura máxima, duración de cada subida o bajada y desfase inicial, en segundos.</summary>
-    private static readonly (double Peak, double Duration, double Offset)[] Rhythms =
-    [
-        (0.75, 0.62, 0.00),
-        (1.00, 0.45, 0.15),
-        (0.85, 0.80, 0.07),
-    ];
-
     private readonly ScaleTransform[] _scales;
-    private readonly AnimationClock?[] _clocks;
     private readonly SolidColorBrush _brush = new(Colors.White);
-    private bool _isAnimating;
-    private int _run;
+    private readonly AudioLevels _levels = new();
+    private readonly DispatcherTimer _timer = new(DispatcherPriority.Render) { Interval = SampleInterval };
+    private readonly Stopwatch _clock = new();
 
     public EqualizerBars()
     {
@@ -40,73 +36,66 @@ public partial class EqualizerBars : UserControl
             return scale;
         }).ToArray();
 
-        _clocks = new AnimationClock?[_scales.Length];
+        _timer.Tick += (_, _) => Sample();
     }
+
+    /// <summary>Nivel de audio instantáneo, de 0 a 1. Solo se consulta mientras las barras se mueven.</summary>
+    public Func<double>? LevelSource { get; set; }
 
     public bool IsAnimating
     {
-        get => _isAnimating;
+        get => _timer.IsEnabled;
         set
         {
-            if (_isAnimating == value)
+            if (_timer.IsEnabled == value)
                 return;
 
-            _isAnimating = value;
-            _run++;
-
-            for (int i = 0; i < _scales.Length; i++)
-            {
-                if (value)
-                    Rise(i, _run);
-                else
-                    Animate(i, new DoubleAnimation(RestScale, SettleDuration));
-            }
+            if (value)
+                Start();
+            else
+                Settle();
         }
     }
 
     public void SetColor(Color color) =>
         _brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(color, ColorDuration));
 
-    /// <summary>Primera subida, desde la altura actual. Al llegar arriba comienza el ciclo.</summary>
-    private void Rise(int index, int run)
+    private void Start()
     {
-        var (peak, duration, offset) = Rhythms[index];
-        var rise = new DoubleAnimation(peak, TimeSpan.FromSeconds(duration))
-        {
-            BeginTime = TimeSpan.FromSeconds(offset),
-        };
+        _levels.Reset();
 
-        rise.Completed += (_, _) =>
+        // Quita la animación de reposo, que tendría prioridad sobre los valores asignados.
+        foreach (ScaleTransform scale in _scales)
         {
-            // Pudo detenerse o reiniciarse mientras tanto.
-            if (run == _run)
-                Loop(index);
-        };
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            scale.ScaleY = RestScale;
+        }
 
-        Animate(index, rise);
+        _clock.Restart();
+        _timer.Start();
     }
 
-    private void Loop(int index)
+    private void Settle()
     {
-        var (peak, duration, _) = Rhythms[index];
-        Animate(index, new DoubleAnimation(peak, RestScale, TimeSpan.FromSeconds(duration))
+        _timer.Stop();
+
+        foreach (ScaleTransform scale in _scales)
         {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-        });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(RestScale, SettleDuration)
+            {
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            });
+        }
     }
 
-    private void Animate(int index, DoubleAnimation animation)
+    private void Sample()
     {
-        animation.EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut };
-        Timeline.SetDesiredFrameRate(animation, FrameRate);
+        double elapsed = _clock.Elapsed.TotalSeconds;
+        _clock.Restart();
 
-        AnimationClock clock = animation.CreateClock();
-        _scales[index].ApplyAnimationClock(ScaleTransform.ScaleYProperty, clock);
+        _levels.Advance(LevelSource?.Invoke() ?? 0, elapsed);
 
-        // Al reemplazar una animación, WPF deja correr su reloj hasta que pase el recolector de basura.
-        // Como el ciclo es infinito, consumiría CPU en reposo si no se quita a mano.
-        _clocks[index]?.Controller?.Remove();
-        _clocks[index] = clock;
+        for (int i = 0; i < _scales.Length; i++)
+            _scales[i].ScaleY = RestScale + (1 - RestScale) * _levels[i];
     }
 }

@@ -28,11 +28,10 @@
 
             <DataTemplate x:Key="SongTextTemplate">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Title}"
-                               FontSize="{x:Static local:IslandMetrics.ExpandedTitleSize}"
-                               FontWeight="SemiBold"
-                               Foreground="White"
-                               TextTrimming="CharacterEllipsis" />
+                    <views:MarqueeText Text="{Binding Title}"
+                                       TextElement.FontSize="{x:Static local:IslandMetrics.ExpandedTitleSize}"
+                                       TextElement.FontWeight="SemiBold"
+                                       TextElement.Foreground="White" />
                     <TextBlock x:Name="Artist"
                                Text="{Binding Artist}"
                                FontSize="{x:Static local:IslandMetrics.ExpandedArtistSize}"
@@ -91,8 +90,8 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Solo los botones reciben el mouse; el resto lo deja pasar a la píldora. -->
-        <Grid IsHitTestVisible="False">
+        <!-- Transparente y no nulo: toda la fila recibe el clic, que abre la app de origen. -->
+        <Grid Background="Transparent" Cursor="Hand" MouseLeftButtonUp="Song_MouseLeftButtonUp">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
