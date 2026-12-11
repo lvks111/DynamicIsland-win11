@@ -254,21 +254,22 @@ public partial class IslandWindow : Window
             ScreenPositioner.PlaceAtTopCenter(_handle, Monitor, IslandMetrics.CanvasWidth, IslandMetrics.CanvasHeight);
     }
 
-    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    private void Island_MouseEnter(object sender, MouseEventArgs e) => BeginHover(onBubble: false);
+
+    private void Island_MouseLeave(object sender, MouseEventArgs e) => EndHover();
+
+    private void Bubble_MouseEnter(object sender, MouseEventArgs e) => BeginHover(onBubble: true);
+
+    private void Bubble_MouseLeave(object sender, MouseEventArgs e) => EndHover();
+
+    /// <summary>El mouse entró a la píldora o a la burbuja. Pública para el modo demo, que no usa el mouse.</summary>
+    public void BeginHover(bool onBubble)
     {
-        _isHoverFromBubble = false;
+        _isHoverFromBubble = onBubble;
         ScheduleHover(expand: true);
     }
 
-    private void Island_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
-
-    private void Bubble_MouseEnter(object sender, MouseEventArgs e)
-    {
-        _isHoverFromBubble = true;
-        ScheduleHover(expand: true);
-    }
-
-    private void Bubble_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
+    public void EndHover() => ScheduleHover(expand: false);
 
     private void Bubble_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {

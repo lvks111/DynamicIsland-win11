@@ -10,10 +10,10 @@ public sealed class VolumeActivity : IIslandActivity
     private const int WheelNotch = 120;
     private const int StepPercent = 2;
 
-    private readonly VolumeService _volume;
+    private readonly IVolumeControl _volume;
     private int _pendingWheel;
 
-    public VolumeActivity(VolumeService volume)
+    public VolumeActivity(IVolumeControl volume)
     {
         _volume = volume;
         _volume.Changed += (_, _) =>

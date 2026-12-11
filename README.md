@@ -6,11 +6,7 @@
 
 La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-<!-- Para mostrar la demo, graba docs/demo.gif (ver "Grabar la demo") y quita este comentario:
-![DynamicIsland en acción](docs/demo.gif)
--->
-
-> 🎬 **Demo pendiente:** el GIF irá en `docs/demo.gif`. Ver [Grabar la demo](#grabar-la-demo).
+![Demo de DynamicIsland: música, cambio de canción, volumen y temporizador en la burbuja](docs/demo.gif)
 
 ## Funciones
 
@@ -124,10 +120,17 @@ Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errore
 
 ## Grabar la demo
 
-1. Instala [ScreenToGif](https://www.screentogif.com/) (gratis).
-2. Graba solo la zona superior de la pantalla (unos 600x260 px) a 30 fps.
-3. Muestra en 15–20 s: música compacta → hover con controles → rueda de volumen → clic derecho y un temporizador de 1 min → la burbuja.
-4. Exporta como GIF, de menos de 10 MB, en `docs/demo.gif`, y quita el comentario de la imagen al inicio de este README.
+El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 18 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
+
+```powershell
+dotnet run --project src/DynamicIsland -c Release -- --demo-loop
+
+# En otra terminal, con ffmpeg y un monitor de 1920x1080 al 100 %:
+ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 40 -i desktop -c:v libx264rgb -qp 0 demo.mkv
+
+# -ss: el segundo en que empieza una pasada completa.
+ffmpeg -ss 19.3 -t 18 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
+```
 
 ## Licencia
 

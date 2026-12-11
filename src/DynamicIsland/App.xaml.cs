@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using DynamicIsland.Activities;
+using DynamicIsland.Demo;
 using DynamicIsland.Models;
 using DynamicIsland.Services;
 using DynamicIsland.Views;
@@ -26,6 +27,14 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        ListenForErrors();
+
+        // Con --demo no se usa ningún servicio real, así que puede abrirse junto a la isla normal.
+        if (DemoScript.IsRequested(e.Args))
+        {
+            new DemoScript(DemoScript.IsLoopRequested(e.Args)).Start();
+            return;
+        }
 
         _instanceMutex = new Mutex(initiallyOwned: true, "DynamicIsland.SingleInstance", out bool isFirstInstance);
 
@@ -34,8 +43,6 @@ public partial class App : Application
             Shutdown();
             return;
         }
-
-        ListenForErrors();
 
         _media = new MediaService(Dispatcher);
         _meter = new AudioMeter();

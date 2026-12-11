@@ -4,8 +4,14 @@ using NAudio.CoreAudioApi.Interfaces;
 
 namespace DynamicIsland.Services;
 
+public interface IAudioMeter
+{
+    /// <summary>Nivel instantáneo de una app, de 0 a 1.</summary>
+    double ReadPeak(string appId);
+}
+
 /// <summary>Nivel de audio instantáneo de una app. Debe usarse siempre desde el hilo de la interfaz.</summary>
-public sealed class AudioMeter : IDisposable
+public sealed class AudioMeter : IAudioMeter, IDisposable
 {
     private const float SilenceThreshold = 0.001f;
 

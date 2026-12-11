@@ -11,11 +11,24 @@ using Windows.Storage.Streams;
 
 namespace DynamicIsland.Services;
 
+/// <summary>De dónde sale la música que se muestra.</summary>
+public interface IMediaSource
+{
+    /// <summary>null si no hay nada que mostrar.</summary>
+    NowPlaying? Current { get; }
+
+    event EventHandler? Changed;
+
+    Task TogglePlayPauseAsync();
+    Task SkipPreviousAsync();
+    Task SkipNextAsync();
+}
+
 /// <summary>
 /// Informa qué suena en la sesión multimedia actual de Windows, solo con eventos.
 /// WinRT avisa desde otros hilos: todo se traslada al Dispatcher, así que el estado vive en un único hilo.
 /// </summary>
-public sealed class MediaService : IDisposable
+public sealed class MediaService : IMediaSource, IDisposable
 {
     private const int ThumbnailPixelWidth = 128;
 
@@ -34,7 +47,6 @@ public sealed class MediaService : IDisposable
         _hideTimer.Tick += OnHideTimerTick;
     }
 
-    /// <summary>null si no hay nada que mostrar.</summary>
     public NowPlaying? Current { get; private set; }
 
     public event EventHandler? Changed;

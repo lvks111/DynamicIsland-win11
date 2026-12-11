@@ -5,11 +5,25 @@ using NAudio.CoreAudioApi.Interfaces;
 
 namespace DynamicIsland.Services;
 
+public interface IVolumeControl
+{
+    /// <summary>De 0 a 100.</summary>
+    int Level { get; }
+
+    bool IsMuted { get; }
+
+    /// <summary>Cambió el volumen o el silencio.</summary>
+    event EventHandler? Changed;
+
+    void ChangeBy(int amount);
+    void ToggleMute();
+}
+
 /// <summary>
 /// Volumen maestro del dispositivo de salida por defecto. Sigue al dispositivo si cambia.
 /// Windows avisa desde otros hilos: todo se traslada al Dispatcher, así que el estado vive en un único hilo.
 /// </summary>
-public sealed class VolumeService : IDisposable
+public sealed class VolumeService : IVolumeControl, IDisposable
 {
     private readonly Dispatcher _dispatcher;
     private readonly DeviceListener _listener;
@@ -30,7 +44,6 @@ public sealed class VolumeService : IDisposable
         AttachDefaultDevice();
     }
 
-    /// <summary>De 0 a 100.</summary>
     public int Level { get; private set; }
 
     public bool IsMuted { get; private set; }

@@ -8,11 +8,11 @@ namespace DynamicIsland.Activities;
 /// <summary>La música que está sonando en cualquier app.</summary>
 public sealed class MusicActivity : IIslandActivity
 {
-    private readonly MediaService _media;
-    private readonly AudioMeter _meter;
+    private readonly IMediaSource _media;
+    private readonly IAudioMeter _meter;
     private (string Title, string Artist)? _lastSong;
 
-    public MusicActivity(MediaService media, AudioMeter meter)
+    public MusicActivity(IMediaSource media, IAudioMeter meter)
     {
         _media = media;
         _meter = meter;
