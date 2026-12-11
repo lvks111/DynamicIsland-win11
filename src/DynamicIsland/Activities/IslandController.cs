@@ -12,6 +12,10 @@ public sealed class IslandController
     // Temporales en pantalla, con la acción que cancela su cuenta regresiva.
     private readonly Dictionary<IIslandActivity, Action> _showingTransients = [];
 
+    // Actividades que el usuario pasó de la burbuja a la píldora: una fija, y otra solo mientras la mira.
+    private IIslandActivity? _pinned;
+    private IIslandActivity? _peeked;
+
     public IslandController(Scheduler schedule)
     {
         _schedule = schedule;
@@ -32,9 +36,60 @@ public sealed class IslandController
     {
         _activities.Add(activity);
         activity.Changed += (_, _) => OnActivityChanged(activity);
+        activity.Reclaimed += (_, _) => OnReclaimed(activity);
 
         if (activity.IsActive)
             OnActivityChanged(activity);
+    }
+
+    /// <summary>Trae la burbuja a la píldora hasta que se llame a EndPeek.</summary>
+    public void Peek()
+    {
+        if (Secondary is null)
+            return;
+
+        _peeked = Secondary;
+        Update();
+    }
+
+    public void EndPeek()
+    {
+        if (_peeked is null)
+            return;
+
+        _peeked = null;
+        Update();
+    }
+
+    /// <summary>Intercambia la burbuja y la píldora, y las deja así.</summary>
+    public void Swap()
+    {
+        if (Secondary is null)
+            return;
+
+        _peeked = null;
+        _pinned = Secondary;
+        Update();
+    }
+
+    /// <summary>Deja fijo el intercambio hecho por Peek.</summary>
+    public void PinPeeked()
+    {
+        if (_peeked is null)
+            return;
+
+        _pinned = _peeked;
+        _peeked = null;
+        Update();
+    }
+
+    private void OnReclaimed(IIslandActivity activity)
+    {
+        if (_pinned is null || _pinned == activity)
+            return;
+
+        _pinned = null;
+        Update();
     }
 
     private void OnActivityChanged(IIslandActivity activity)
@@ -68,6 +123,16 @@ public sealed class IslandController
             .OrderByDescending(activity => activity.Priority)
             .Take(2)
             .ToArray();
+
+        // Si ya le toca la píldora por prioridad, no hace falta recordarla.
+        if (_pinned is { IsActive: false } || _pinned == persistent.FirstOrDefault())
+            _pinned = null;
+
+        if (_peeked is { IsActive: false })
+            _peeked = null;
+
+        if (persistent.Length == 2 && persistent[1] == (_peeked ?? _pinned) && !persistent[0].IsAlwaysExpanded)
+            Array.Reverse(persistent);
 
         IIslandActivity? transient = _activities
             .Where(_showingTransients.ContainsKey)

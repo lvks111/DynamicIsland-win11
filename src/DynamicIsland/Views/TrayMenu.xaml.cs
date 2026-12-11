@@ -38,7 +38,6 @@ public partial class TrayMenu : ContextMenu
         CancelTimerItem.Visibility = _timer.IsActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    // Con música, el cronómetro vive en la burbuja y sus botones no están a mano: desde aquí también se cierra.
     private void StopwatchItem_Click(object sender, RoutedEventArgs e)
     {
         if (_stopwatch.IsActive)

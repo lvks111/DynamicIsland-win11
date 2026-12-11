@@ -46,4 +46,11 @@ public interface IIslandActivity
     /// En una temporal activa, además reinicia su cuenta regresiva.
     /// </summary>
     event EventHandler? Changed;
+
+    /// <summary>Pasó algo nuevo, como otra canción: pide volver a la píldora si el usuario dejó otra en su lugar.</summary>
+    event EventHandler? Reclaimed
+    {
+        add { }
+        remove { }
+    }
 }

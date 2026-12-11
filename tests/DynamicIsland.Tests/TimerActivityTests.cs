@@ -35,7 +35,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Avisa_cuatro_veces_por_segundo()
+    public void Avisa_una_vez_por_segundo()
     {
         int ticks = 0;
         _timer.Ticked += (_, _) => ticks++;
@@ -43,7 +43,7 @@ public class TimerActivityTests
         Start(minutes: 1);
         _clock.Advance(10);
 
-        Assert.Equal(40, ticks);
+        Assert.Equal(10, ticks);
     }
 
     [Fact]

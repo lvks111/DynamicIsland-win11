@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace DynamicIsland.Views;
 
@@ -21,6 +22,29 @@ public sealed class ProgressRing : FrameworkElement
     {
         get => (double)GetValue(ProgressProperty);
         set => SetValue(ProgressProperty, value);
+    }
+
+    /// <summary>Avanza hasta el valor, con una animación breve si el salto se nota.</summary>
+    public void AnimateTo(double progress)
+    {
+        double from = Progress;
+
+        double step = Math.Abs(progress - from) * Math.PI * Math.Min(ActualWidth, ActualHeight);
+
+        // Cada animación son varios cuadros: en un temporizador largo costaría CPU sin que se vea.
+        if (step < IslandMetrics.RingMinAnimatedStep)
+        {
+            BeginAnimation(ProgressProperty, null);
+            Progress = progress;
+            return;
+        }
+
+        // Stop: al terminar queda el valor fijo, sin ninguna animación viva.
+        var animation = new DoubleAnimation(from, progress, IslandMetrics.RingStepDuration) { FillBehavior = FillBehavior.Stop };
+        Timeline.SetDesiredFrameRate(animation, IslandMetrics.RingFrameRate);
+
+        Progress = progress;
+        BeginAnimation(ProgressProperty, animation);
     }
 
     protected override void OnRender(DrawingContext context)

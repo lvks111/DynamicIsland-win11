@@ -22,6 +22,7 @@ public partial class IslandWindow : Window
     private readonly IslandAnimator _animator;
     private readonly DispatcherTimer _hoverTimer = new(DispatcherPriority.Input);
     private readonly DispatcherTimer _shapeTimer = new(DispatcherPriority.Input);
+    private readonly DispatcherTimer _hopTimer = new(DispatcherPriority.Input) { Interval = IslandMetrics.BubbleHopDelay };
     private readonly Dictionary<(IIslandActivity, Slot), ActivityLayer> _layers = [];
     private readonly Dictionary<IIslandActivity, ActivityLayer?> _rows = [];
     private readonly TextBlock _indicatorText = new()
@@ -38,6 +39,16 @@ public partial class IslandWindow : Window
     private bool _isExpanded;
     private ActivityLayer? _pillLayer;
     private ActivityLayer? _bubbleLayer;
+
+    // Lo que debe mostrar la burbuja; durante un intercambio, todavía no está a la vista.
+    private ActivityLayer? _bubbleTarget;
+
+    // El mouse entró por la burbuja: al expandir, su actividad pasa a la píldora.
+    private bool _isHoverFromBubble;
+
+    // Dónde estaba la burbuja cuando la píldora creció bajo el mouse. Un clic ahí era para la burbuja,
+    // no para el botón que apareció en su lugar.
+    private Rect? _bubbleClickArea;
     private ActivityLayer? _rowLayer;
     private ActivityLayer? _indicatorRowLayer;
     private IslandIndicator? _indicator;
@@ -51,6 +62,7 @@ public partial class IslandWindow : Window
         _animator = new IslandAnimator(Pill, ContentClip, BubbleScale, BubbleOffset, IslandScale, _shape);
         _hoverTimer.Tick += OnHoverTimerTick;
         _shapeTimer.Tick += OnShapeTimerTick;
+        _hopTimer.Tick += OnHopTimerTick;
 
         _indicatorLayer = new ActivityLayer(_indicatorText);
         PillContent.Children.Add(_indicatorLayer);
@@ -124,6 +136,7 @@ public partial class IslandWindow : Window
         _handle = IntPtr.Zero;
         _hoverTimer.Stop();
         _shapeTimer.Stop();
+        _hopTimer.Stop();
         _animator.Stop();
 
         base.OnClosed(e);
@@ -138,9 +151,59 @@ public partial class IslandWindow : Window
             ScreenPositioner.PlaceAtTopCenter(_handle, IslandMetrics.CanvasWidth, IslandMetrics.CanvasHeight);
     }
 
-    private void Island_MouseEnter(object sender, MouseEventArgs e) => ScheduleHover(expand: true);
+    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _isHoverFromBubble = false;
+        ScheduleHover(expand: true);
+    }
 
     private void Island_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
+
+    private void Bubble_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _isHoverFromBubble = true;
+        ScheduleHover(expand: true);
+    }
+
+    private void Bubble_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
+
+    private void Bubble_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _hoverTimer.Stop();
+
+        if (!_isExpanded)
+        {
+            _isExpanded = true;
+            _bubbleClickArea = GetBubbleArea();
+        }
+
+        _controller.Swap();
+        UpdateIsland();
+    }
+
+    private Rect GetBubbleArea() =>
+        Bubble.TransformToAncestor(this).TransformBounds(new Rect(Bubble.RenderSize));
+
+    private bool IsBubbleClick(MouseEventArgs e) =>
+        _bubbleClickArea is { } area && area.Contains(e.GetPosition(this));
+
+    private void Island_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!IsBubbleClick(e))
+            _bubbleClickArea = null;
+    }
+
+    private void Island_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!IsBubbleClick(e))
+            return;
+
+        e.Handled = true;
+        _controller.PinPeeked();
+    }
+
+    private void Island_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) =>
+        e.Handled = IsBubbleClick(e);
 
     private void Island_MouseWheel(object sender, MouseWheelEventArgs e) => WheelScrolled?.Invoke(e.Delta);
 
@@ -178,7 +241,16 @@ public partial class IslandWindow : Window
         _isExpanded = !_isExpanded;
 
         if (!_isExpanded)
+        {
+            _bubbleClickArea = null;
+            _controller.EndPeek();
             HoverEnded?.Invoke();
+        }
+        else if (_isHoverFromBubble)
+        {
+            _bubbleClickArea = GetBubbleArea();
+            _controller.Peek();
+        }
 
         UpdateIsland();
     }
@@ -294,16 +366,38 @@ public partial class IslandWindow : Window
 
     private void UpdateBubble()
     {
-        // Expandida, la píldora ocupa el lugar de la burbuja: se esconde hasta que se contraiga.
-        bool isExpanded = _isExpanded || _controller.Main is { IsAlwaysExpanded: true };
-        IIslandActivity? activity = isExpanded ? null : _controller.Secondary;
+        // El lanzador y la alerta ocupan la isla solos.
+        IIslandActivity? activity = _controller.Main is { IsAlwaysExpanded: true } ? null : _controller.Secondary;
         ActivityLayer? layer = activity is null ? null : GetLayer(activity, Slot.Bubble);
+
+        // Al cambiar de actividad, entra en la píldora y vuelve a salir con la nueva.
+        if (layer is not null && _bubbleTarget is not null && layer != _bubbleTarget)
+        {
+            SwapLayer(ref _bubbleLayer, null, TimeSpan.Zero);
+            _animator.ShowBubble(false);
+            _hopTimer.Stop();
+            _hopTimer.Start();
+        }
+
+        _bubbleTarget = layer;
+
+        if (layer is null)
+            _hopTimer.Stop();
+
+        if (_hopTimer.IsEnabled)
+            return;
 
         SwapLayer(ref _bubbleLayer, layer, TimeSpan.Zero);
 
         // Si la píldora está por contraerse, la burbuja sale junto con ella.
         if (layer is null || !_shapeTimer.IsEnabled)
             _animator.ShowBubble(layer is not null);
+    }
+
+    private void OnHopTimerTick(object? sender, EventArgs e)
+    {
+        _hopTimer.Stop();
+        UpdateBubble();
     }
 
     private ActivityLayer GetLayer(IIslandActivity activity, Slot slot)

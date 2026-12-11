@@ -10,12 +10,13 @@ public sealed class MusicActivity : IIslandActivity
 {
     private readonly MediaService _media;
     private readonly AudioMeter _meter;
+    private (string Title, string Artist)? _lastSong;
 
     public MusicActivity(MediaService media, AudioMeter meter)
     {
         _media = media;
         _meter = meter;
-        _media.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        _media.Changed += (_, _) => OnMediaChanged();
     }
 
     public string Id => "music";
@@ -29,6 +30,7 @@ public sealed class MusicActivity : IIslandActivity
     public NowPlaying? Song => _media.Current;
 
     public event EventHandler? Changed;
+    public event EventHandler? Reclaimed;
 
     public FrameworkElement CreateCompactView() => new CompactMusicView(this);
     public FrameworkElement CreateExpandedView() => new ExpandedMusicView(this);
@@ -42,6 +44,20 @@ public sealed class MusicActivity : IIslandActivity
     {
         if (Song is { } song)
             AppActivator.Activate(song.SourceAppId);
+    }
+
+    private void OnMediaChanged()
+    {
+        Changed?.Invoke(this, EventArgs.Empty);
+
+        if (Song is not { } song)
+            return;
+
+        bool isNewSong = _lastSong is { } last && last != (song.Title, song.Artist);
+        _lastSong = (song.Title, song.Artist);
+
+        if (isNewSong)
+            Reclaimed?.Invoke(this, EventArgs.Empty);
     }
 
     public Task TogglePlayPauseAsync() => _media.TogglePlayPauseAsync();

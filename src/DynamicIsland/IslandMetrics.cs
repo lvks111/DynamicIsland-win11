@@ -11,8 +11,8 @@ public readonly record struct IslandShape(double Width, double Height, double Ma
 /// <summary>Dimensiones de la isla, en DIP, y tiempos de sus transiciones.</summary>
 public static class IslandMetrics
 {
-    // Lienzo: tamaño fijo de la ventana, con espacio reservado para la isla expandida.
-    public const double CanvasWidth = 420;
+    // Lienzo: tamaño fijo de la ventana, con espacio para la isla expandida y la burbuja a su lado.
+    public const double CanvasWidth = 480;
     public const double CanvasHeight = 220;
 
     public const double PillTopMargin = 6;
@@ -33,11 +33,16 @@ public static class IslandMetrics
 
     // Lanzador, cronómetro y temporizador.
     public static readonly IslandShape Launcher = new(300, 56);
-    public static readonly IslandShape StopwatchExpanded = new(300, 84);
+    public static readonly IslandShape StopwatchExpanded = new(360, 84);
     public static readonly IslandShape TimerExpanded = new(360, 84);
     public static readonly IslandShape TimerAlert = new(320, 104);
     public static readonly TimeSpan TimerAlertDuration = TimeSpan.FromSeconds(60);
     public const double RingThickness = 2.5;
+    public const int RingFrameRate = 30;
+
+    /// <summary>Avance mínimo, medido sobre el anillo, para animarlo. Menos que esto no se nota.</summary>
+    public const double RingMinAnimatedStep = 1;
+    public static readonly TimeSpan RingStepDuration = TimeSpan.FromMilliseconds(250);
 
     // Pulso de la alerta.
     public const double PulseScale = 1.04;
@@ -68,6 +73,9 @@ public static class IslandMetrics
     public const double BubbleSize = 34;
     public const double BubbleGap = 8;
     public const double BubbleHiddenScale = 0.4;
+
+    /// <summary>Al intercambiarse con la píldora: lo que pasa dentro de ella antes de volver a salir.</summary>
+    public static readonly TimeSpan BubbleHopDelay = TimeSpan.FromMilliseconds(140);
     public static readonly IslandShape Bubble = new(BubbleSize, BubbleSize);
     public static readonly CornerRadius BubbleCorner = new(BubbleSize / 2);
 

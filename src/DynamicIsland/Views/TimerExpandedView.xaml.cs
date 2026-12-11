@@ -4,29 +4,42 @@ using DynamicIsland.Activities;
 
 namespace DynamicIsland.Views;
 
-public partial class TimerExpandedView : UserControl
+public partial class TimerExpandedView : UserControl, IIslandView
 {
     private readonly TimerActivity _timer;
+    private bool _isShown;
 
     public TimerExpandedView(TimerActivity timer)
     {
         InitializeComponent();
 
         _timer = timer;
-        _timer.Changed += (_, _) => Update();
-        _timer.Ticked += (_, _) => Update();
-        Update();
+        _timer.Changed += (_, _) => Update(animate: true);
+        _timer.Ticked += (_, _) => Update(animate: true);
     }
 
-    private void Update()
+    public bool IsShown
     {
-        // Al cerrarse, conserva el tiempo mientras se desvanece.
-        if (!_timer.IsActive)
+        set
+        {
+            _isShown = value;
+            Update(animate: false);
+        }
+    }
+
+    private void Update(bool animate)
+    {
+        // Oculta no gasta nada. Y al cerrarse, conserva el tiempo mientras se desvanece.
+        if (!_isShown || !_timer.IsActive)
             return;
 
         Time.Text = _timer.Text;
-        Ring.Progress = _timer.Progress;
         PauseGlyph.Text = _timer.IsRunning ? Glyphs.Pause : Glyphs.Play;
+
+        if (animate)
+            Ring.AnimateTo(_timer.Progress);
+        else
+            Ring.Progress = _timer.Progress;
     }
 
     private void PauseButton_Click(object sender, RoutedEventArgs e) => _timer.TogglePause();

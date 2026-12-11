@@ -7,8 +7,7 @@ namespace DynamicIsland.Activities;
 /// <summary>Temporizador en marcha. Al llegar a cero, TimerAlertActivity toma su lugar.</summary>
 public sealed class TimerActivity : IIslandActivity
 {
-    // Cuatro veces por segundo, para que el anillo avance de a poco.
-    private static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 
     private readonly RunningClock _clock;
     private readonly Scheduler _schedule;
@@ -48,7 +47,7 @@ public sealed class TimerActivity : IIslandActivity
 
     public event EventHandler? Changed;
 
-    /// <summary>Avanzó el tiempo.</summary>
+    /// <summary>Cambió el segundo.</summary>
     public event EventHandler? Ticked;
 
     /// <summary>Llegó a cero.</summary>
@@ -111,7 +110,7 @@ public sealed class TimerActivity : IIslandActivity
         if (!IsRunning)
             return;
 
-        // Alineado a lo que queda, para que cada cuarto aviso coincida con el cambio de segundo.
+        // Justo en el cambio de segundo de lo que queda.
         long rest = Remaining.Ticks % TickInterval.Ticks;
         _cancelTick = _schedule(rest == 0 ? TickInterval : TimeSpan.FromTicks(rest), OnTick);
     }

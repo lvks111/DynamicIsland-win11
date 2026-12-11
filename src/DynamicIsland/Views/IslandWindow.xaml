@@ -20,7 +20,11 @@
     <Grid Margin="{x:Static local:IslandMetrics.PillMargin}">
 
         <!-- Burbuja secundaria: va detrás de la píldora, para nacer desde su interior. -->
-        <Border Width="{x:Static local:IslandMetrics.BubbleSize}"
+        <Border x:Name="Bubble"
+                MouseEnter="Bubble_MouseEnter"
+                MouseLeave="Bubble_MouseLeave"
+                MouseLeftButtonDown="Bubble_MouseLeftButtonDown"
+                Width="{x:Static local:IslandMetrics.BubbleSize}"
                 Height="{x:Static local:IslandMetrics.BubbleSize}"
                 CornerRadius="{x:Static local:IslandMetrics.BubbleCorner}"
                 HorizontalAlignment="Center"
@@ -42,6 +46,9 @@
               MouseLeave="Island_MouseLeave"
               MouseWheel="Island_MouseWheel"
               MouseDown="Island_MouseDown"
+              PreviewMouseMove="Island_PreviewMouseMove"
+              PreviewMouseLeftButtonDown="Island_PreviewMouseLeftButtonDown"
+              PreviewMouseLeftButtonUp="Island_PreviewMouseLeftButtonUp"
               MouseRightButtonUp="Island_MouseRightButtonUp"
               RenderTransformOrigin="0.5,0">
             <Grid.RenderTransform>

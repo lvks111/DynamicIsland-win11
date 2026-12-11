@@ -3,20 +3,38 @@ using DynamicIsland.Activities;
 
 namespace DynamicIsland.Views;
 
-public partial class TimerBubbleView : UserControl
+public partial class TimerBubbleView : UserControl, IIslandView
 {
+    private readonly TimerActivity _timer;
+    private bool _isShown;
+
     public TimerBubbleView(TimerActivity timer)
     {
         InitializeComponent();
 
-        timer.Changed += (_, _) => Update();
-        timer.Ticked += (_, _) => Update();
-        Update();
+        _timer = timer;
+        _timer.Changed += (_, _) => Update(animate: true);
+        _timer.Ticked += (_, _) => Update(animate: true);
+    }
 
-        void Update()
+    public bool IsShown
+    {
+        set
         {
-            if (timer.IsActive)
-                Ring.Progress = timer.Progress;
+            _isShown = value;
+            Update(animate: false);
         }
+    }
+
+    private void Update(bool animate)
+    {
+        // Oculta no gasta nada. Y al cerrarse, conserva el tiempo mientras se desvanece.
+        if (!_isShown || !_timer.IsActive)
+            return;
+
+        if (animate)
+            Ring.AnimateTo(_timer.Progress);
+        else
+            Ring.Progress = _timer.Progress;
     }
 }
