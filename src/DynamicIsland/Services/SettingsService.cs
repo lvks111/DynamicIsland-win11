@@ -9,6 +9,10 @@ public sealed class AppSettings
 {
     public bool StartWithWindows { get; set; }
     public FullscreenMode FullscreenMode { get; set; } = FullscreenMode.OnlyAlerts;
+
+    /// <summary>Si un elemento se quita de la bandeja de archivos después de soltarlo en otra app.</summary>
+    public bool ShelfRemoveAfterDrag { get; set; } = true;
+
     public MonitorMode MonitorMode { get; set; } = MonitorMode.Primary;
 
     /// <summary>Nombre del dispositivo (\\.\DISPLAY2) con MonitorMode.Fixed.</summary>

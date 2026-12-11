@@ -198,6 +198,30 @@ public class BubbleSwapTests
         AssertShowing(_timer, _music);
     }
 
+    [Fact]
+    public void Se_puede_traer_una_que_no_estaba_ni_en_la_burbuja()
+    {
+        _stopwatch.Set(true);
+
+        _controller.Peek(_stopwatch);
+        AssertShowing(_stopwatch, _music);
+
+        _controller.EndPeek();
+        AssertShowing(_music, _timer);
+    }
+
+    [Fact]
+    public void Lo_que_ocupa_la_isla_entera_espera_para_mostrar_la_pedida()
+    {
+        _launcher.Set(true);
+
+        _controller.Peek(_timer);
+        Assert.Same(_launcher, _controller.Main);
+
+        _launcher.Set(false);
+        AssertShowing(_timer, _music);
+    }
+
     private void AssertShowing(IIslandActivity? main, IIslandActivity? secondary)
     {
         Assert.Same(main, _controller.Main);

@@ -6,7 +6,7 @@
 
 La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-![Demo de DynamicIsland: música, cambio de canción, volumen y temporizador en la burbuja](docs/demo.gif)
+![Demo de DynamicIsland: música, cambio de canción, volumen, temporizador en la burbuja y bandeja de archivos](docs/demo.gif)
 
 ## Funciones
 
@@ -15,6 +15,7 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Indicador de micrófono**: un punto naranja cuando una app usa el micrófono, con su nombre al pasar el mouse.
 - **Cronómetro y temporizador**: se inician desde la isla (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
 - **Burbuja interactiva**: pasa el mouse por la burbuja para ver su actividad en grande, o haz clic para dejarla fija.
+- **Bandeja de archivos**: arrastra archivos, carpetas, texto, links o imágenes del navegador a la isla para dejarlos a mano (hasta 12), y arrástralos después a otra app. La lista sobrevive a los reinicios.
 - **Pantalla completa**: se oculta con juegos, videos y presentaciones en pantalla completa, y reaparece solo para las alertas (configurable).
 - **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
@@ -41,7 +42,11 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú 
 | Rueda del mouse | Sube o baja el volumen |
 | Clic del medio | Silencia o reactiva el sonido |
 | Mouse sobre la burbuja | Muestra la actividad de la burbuja en grande; clic para dejarla fija |
-| Ícono de la bandeja | Cronómetro, temporizador, pantalla completa, monitor, inicio con Windows y acerca de |
+| Soltar algo en la isla | Lo guarda en la bandeja de archivos |
+| Arrastrar una miniatura afuera | Lo lleva a otra app o carpeta y lo quita de la isla (configurable) |
+| Clic en una miniatura | La abre; clic derecho para mostrarla en su carpeta o quitarla |
+| Rueda sobre la bandeja de archivos | Desplaza la fila, sin cambiar el volumen |
+| Ícono de la bandeja | Cronómetro, temporizador, pantalla completa, monitor, bandeja de archivos, inicio con Windows y acerca de |
 
 ## Rendimiento
 
@@ -78,12 +83,13 @@ flowchart LR
         Volume[Volumen]
         Timers[Cronómetro y temporizador]
         Alert[Alerta y lanzador]
+        Shelf[Bandeja de archivos]
     end
 
     Media --> Music
     Audio --> Music
     Audio --> Volume
-    Music & Volume & Timers & Alert --> Controller[IslandController<br/>prioridades]
+    Music & Volume & Timers & Alert & Shelf --> Controller[IslandController<br/>prioridades]
     Controller --> Window[IslandWindow<br/>píldora y burbuja]
     Privacy --> Window
     Screen --> Window
@@ -110,26 +116,27 @@ dotnet publish src/DynamicIsland -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
 ```
 
+La bandeja de archivos guarda solo la ruta de cada archivo, en `%AppData%\DynamicIsland\shelf.json`. Los textos e imágenes que no existían como archivo se crean en la carpeta `shelf` de al lado, y se borran al quitarlos.
+
 Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errores no controlados se registran en `%AppData%\DynamicIsland\logs`.
 
 ## Hoja de ruta
 
-- Bandeja de archivos: arrastrar archivos a la isla para dejarlos a mano.
 - Indicador de cámara más confiable en todas las versiones de Windows.
 - Más actividades: batería y carga, llamadas, notificaciones y compartir archivos entre equipos.
 
 ## Grabar la demo
 
-El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 18 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
+El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 24,5 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
 
 ```powershell
 dotnet run --project src/DynamicIsland -c Release -- --demo-loop
 
 # En otra terminal, con ffmpeg y un monitor de 1920x1080 al 100 %:
-ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 40 -i desktop -c:v libx264rgb -qp 0 demo.mkv
+ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 52 -i desktop -c:v libx264rgb -qp 0 demo.mkv
 
 # -ss: el segundo en que empieza una pasada completa.
-ffmpeg -ss 19.3 -t 18 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
+ffmpeg -ss 25.8 -t 24.5 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
 ```
 
 ## Licencia
@@ -140,7 +147,7 @@ ffmpeg -ss 19.3 -t 18 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palette
 
 ## English
 
-**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, microphone use, a stopwatch and a timer, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
+**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, microphone use, a stopwatch, a timer and a shelf for dragging files in and out, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
 
 **Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe`. The full zip includes .NET; the lite one needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
 

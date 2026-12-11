@@ -27,6 +27,9 @@ public interface IIslandActivity
     /// <summary>Se ve igual con o sin el mouse encima: solo usa la vista y la forma expandidas.</summary>
     bool IsAlwaysExpanded => false;
 
+    /// <summary>Mientras sea true, la isla no se contrae aunque salga el mouse.</summary>
+    bool KeepsExpanded => false;
+
     /// <summary>Con una app en pantalla completa, en el modo "Solo alertas", la isla reaparece para mostrarla.</summary>
     bool ShowsOverFullscreen => false;
 

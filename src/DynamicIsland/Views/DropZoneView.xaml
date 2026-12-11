@@ -1,0 +1,19 @@
+<UserControl x:Class="DynamicIsland.Views.DropZoneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="8">
+        <Rectangle Stroke="#40FFFFFF"
+                   StrokeThickness="1.5"
+                   StrokeDashArray="4 3"
+                   StrokeDashCap="Round"
+                   RadiusX="22"
+                   RadiusY="22" />
+        <TextBlock Text="Suelta aquí"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Foreground="White"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

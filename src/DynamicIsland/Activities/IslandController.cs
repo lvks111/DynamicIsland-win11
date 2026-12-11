@@ -45,10 +45,14 @@ public sealed class IslandController
     /// <summary>Trae la burbuja a la píldora hasta que se llame a EndPeek.</summary>
     public void Peek()
     {
-        if (Secondary is null)
-            return;
+        if (Secondary is not null)
+            Peek(Secondary);
+    }
 
-        _peeked = Secondary;
+    /// <summary>Trae una actividad a la píldora, aunque ni siquiera estuviera en la burbuja.</summary>
+    public void Peek(IIslandActivity activity)
+    {
+        _peeked = activity;
         Update();
     }
 
@@ -121,7 +125,6 @@ public sealed class IslandController
         IIslandActivity[] persistent = _activities
             .Where(activity => !activity.IsTransient && activity.IsActive)
             .OrderByDescending(activity => activity.Priority)
-            .Take(2)
             .ToArray();
 
         // Si ya le toca la píldora por prioridad, no hace falta recordarla.
@@ -131,8 +134,14 @@ public sealed class IslandController
         if (_peeked is { IsActive: false })
             _peeked = null;
 
-        if (persistent.Length == 2 && persistent[1] == (_peeked ?? _pinned) && !persistent[0].IsAlwaysExpanded)
-            Array.Reverse(persistent);
+        // Lo que ocupa la isla entero, como el lanzador, no se puede desplazar.
+        if (persistent is [{ IsAlwaysExpanded: false }, _, ..])
+        {
+            if (_peeked is not null)
+                persistent = [_peeked, .. persistent.Where(activity => activity != _peeked)];
+            else if (persistent[1] == _pinned)
+                (persistent[0], persistent[1]) = (persistent[1], persistent[0]);
+        }
 
         IIslandActivity? transient = _activities
             .Where(_showingTransients.ContainsKey)

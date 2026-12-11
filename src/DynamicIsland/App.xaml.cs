@@ -64,6 +64,13 @@ public partial class App : Application
         controller.Add(launcher);
 
         var settings = new SettingsService();
+        var shelf = new Shelf();
+        var shelfActivity = new ShelfActivity(shelf, settings.Current, UiScheduler.After);
+        var dropZone = new DropZoneActivity();
+        var notice = new NoticeActivity();
+        controller.Add(shelfActivity);
+        controller.Add(dropZone);
+        controller.Add(notice);
 
         if (settings.Current.StartWithWindows)
             WindowsStartup.RepairPath();
@@ -83,6 +90,19 @@ public partial class App : Application
         window.MiddleClicked += volume.ToggleMute;
         window.RightClicked += launcher.Toggle;
         window.HoverEnded += launcher.Close;
+        window.CanDrop = ShelfData.CanRead;
+        window.DragStarted += dropZone.Show;
+        window.DragEnded += dropZone.Hide;
+        window.Dropped += data =>
+        {
+            ShelfAddResult result = ShelfData.Read(data) is { } content ? shelf.Add(content) : default;
+
+            if (shelfActivity.IsActive)
+                window.Reveal(shelfActivity);
+
+            if (result.IsFull)
+                notice.Show($"Bandeja llena (máximo {Shelf.MaxItems})");
+        };
         _privacy.Changed += (_, _) => window.SetIndicator(CreateIndicator(_privacy.Current));
 
         MainWindow = window;

@@ -22,6 +22,7 @@ public partial class IslandWindow : Window
     private readonly IslandAnimator _animator;
     private readonly DispatcherTimer _hoverTimer = new(DispatcherPriority.Input);
     private readonly DispatcherTimer _shapeTimer = new(DispatcherPriority.Input);
+    private readonly DispatcherTimer _dragLeaveTimer = new(DispatcherPriority.Input) { Interval = IslandMetrics.DragLeaveDelay };
     private readonly DispatcherTimer _hopTimer = new(DispatcherPriority.Input) { Interval = IslandMetrics.BubbleHopDelay };
     private readonly Dictionary<(IIslandActivity, Slot), ActivityLayer> _layers = [];
     private readonly Dictionary<IIslandActivity, ActivityLayer?> _rows = [];
@@ -62,6 +63,9 @@ public partial class IslandWindow : Window
     private int _transition;
     private bool _isSuspended;
 
+    // Hay un arrastre aceptado sobre la isla.
+    private bool _isDragOver;
+
     public IslandWindow(IslandController controller)
     {
         InitializeComponent();
@@ -70,6 +74,7 @@ public partial class IslandWindow : Window
         _hoverTimer.Tick += OnHoverTimerTick;
         _shapeTimer.Tick += OnShapeTimerTick;
         _hopTimer.Tick += OnHopTimerTick;
+        _dragLeaveTimer.Tick += (_, _) => EndDrag();
 
         _indicatorLayer = new ActivityLayer(_indicatorText);
         PillContent.Children.Add(_indicatorLayer);
@@ -90,6 +95,18 @@ public partial class IslandWindow : Window
 
     /// <summary>El mouse salió de la isla y pasó la espera.</summary>
     public event Action? HoverEnded;
+
+    /// <summary>Decide si lo que se arrastra se puede soltar aquí.</summary>
+    public Predicate<IDataObject>? CanDrop { get; set; }
+
+    /// <summary>Entró un arrastre que se puede soltar.</summary>
+    public event Action? DragStarted;
+
+    /// <summary>El arrastre salió, se canceló o terminó de soltarse.</summary>
+    public event Action? DragEnded;
+
+    /// <summary>Se soltó algo; todavía antes de DragEnded.</summary>
+    public event Action<IDataObject>? Dropped;
 
     /// <summary>Monitor donde está; null hasta la primera llamada a PlaceOn.</summary>
     public MonitorInfo? Monitor { get; private set; }
@@ -243,6 +260,7 @@ public partial class IslandWindow : Window
         _hoverTimer.Stop();
         _shapeTimer.Stop();
         _hopTimer.Stop();
+        _dragLeaveTimer.Stop();
         _animator.Stop();
 
         base.OnClosed(e);
@@ -309,6 +327,82 @@ public partial class IslandWindow : Window
     private void Island_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) =>
         e.Handled = IsBubbleClick(e);
 
+    /// <summary>Expande la isla con esta actividad hasta que el mouse salga.</summary>
+    public void Reveal(IIslandActivity activity)
+    {
+        _hoverTimer.Stop();
+        _isExpanded = true;
+        _controller.Peek(activity);
+
+        // Tras soltar algo no siempre llega el aviso de que el mouse ya no está encima.
+        UiScheduler.After(IslandMetrics.CollapseDelay, () =>
+        {
+            if (_isExpanded && IsHitTestVisible && !Root.IsMouseOver && !_hoverTimer.IsEnabled)
+                EndHover();
+        });
+    }
+
+    private void Root_DragOver(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        e.Effects = DragDropEffects.None;
+        _dragLeaveTimer.Stop();
+
+        // Nunca Move: la isla solo recuerda dónde está, así que el original no se debe borrar.
+        DragDropEffects effect = (e.AllowedEffects & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy
+            : e.AllowedEffects & DragDropEffects.Link;
+
+        if (effect == DragDropEffects.None || (!_isDragOver && CanDrop?.Invoke(e.Data) != true))
+            return;
+
+        e.Effects = effect;
+
+        if (_isDragOver)
+            return;
+
+        _isDragOver = true;
+        DragStarted?.Invoke();
+    }
+
+    private void Root_DragLeave(object sender, DragEventArgs e)
+    {
+        if (_isDragOver)
+            _dragLeaveTimer.Start();
+    }
+
+    private void Root_Drop(object sender, DragEventArgs e)
+    {
+        // Vuelve a fijar el efecto: es la respuesta que recibe la app de origen.
+        Root_DragOver(sender, e);
+
+        if (e.Effects == DragDropEffects.None)
+            return;
+
+        Dropped?.Invoke(e.Data);
+        EndDrag();
+    }
+
+    /// <summary>
+    /// Se está arrastrando algo desde la isla. Mientras tanto WPF puede no avisar que el mouse salió,
+    /// y quedaría expandida.
+    /// </summary>
+    private void Root_QueryContinueDrag(object sender, QueryContinueDragEventArgs e)
+    {
+        if (_isExpanded && !_hoverTimer.IsEnabled && !ScreenCursor.IsOver(Pill))
+            EndHover();
+    }
+
+    private void EndDrag()
+    {
+        _dragLeaveTimer.Stop();
+
+        if (!_isDragOver)
+            return;
+
+        _isDragOver = false;
+        DragEnded?.Invoke();
+    }
+
     private void Island_MouseWheel(object sender, MouseWheelEventArgs e) => WheelScrolled?.Invoke(e.Delta);
 
     private void Island_MouseDown(object sender, MouseButtonEventArgs e)
@@ -345,7 +439,12 @@ public partial class IslandWindow : Window
 
         if (_isExpanded)
         {
-            CollapseHover();
+            // Con un menú abierto, por ejemplo: se vuelve a intentar tras la misma espera.
+            if (_controller.Main is { KeepsExpanded: true })
+                _hoverTimer.Start();
+            else
+                CollapseHover();
+
             return;
         }
 
@@ -381,9 +480,9 @@ public partial class IslandWindow : Window
         ActivityLayer? row = null;
 
         // Expandida, una temporal puede sumarse como fila en vez de tapar lo que se está viendo.
-        if (_isExpanded
-            && activity is { IsTransient: true }
+        if (activity is { IsTransient: true }
             && _controller.Underlying is { } underlying
+            && (_isExpanded || underlying.IsAlwaysExpanded)
             && GetRow(activity) is { } activityRow)
         {
             row = activityRow;

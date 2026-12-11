@@ -23,6 +23,9 @@ internal static class Win32
 
     public const uint ASFW_ANY = uint.MaxValue;
 
+    private const int VK_LBUTTON = 0x01;
+    private const int VK_RBUTTON = 0x02;
+    private const int VK_ESCAPE = 0x1B;
     private const int SW_RESTORE = 9;
     private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
     private const int GWL_EXSTYLE = -20;
@@ -72,6 +75,13 @@ internal static class Win32
 
     public static uint GetMonitorDpi(IntPtr monitor) =>
         GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 ? dpiX : 96;
+
+    /// <summary>Si se hizo clic desde la última llamada, en cualquier ventana.</summary>
+    // Sin cortocircuito: hay que leer los dos para descartar su estado pendiente.
+    public static bool WasMouseClicked() => GetAsyncKeyState(VK_LBUTTON) != 0 | GetAsyncKeyState(VK_RBUTTON) != 0;
+
+    /// <summary>Si se presionó Esc desde la última llamada, en cualquier ventana.</summary>
+    public static bool WasEscapePressed() => GetAsyncKeyState(VK_ESCAPE) != 0;
 
     /// <summary>Trae una ventana al frente, restaurándola si está minimizada.</summary>
     public static void BringToFront(IntPtr hwnd)
@@ -179,6 +189,13 @@ internal static class Win32
         uint filter,
         SafeWaitHandle changed,
         [MarshalAs(UnmanagedType.Bool)] bool asynchronous);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetCursorPos(out POINT point);
+
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int key);
 
     [DllImport("user32.dll")]
     public static extern IntPtr MonitorFromPoint(POINT point, uint flags);

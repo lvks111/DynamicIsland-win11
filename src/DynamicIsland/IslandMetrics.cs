@@ -51,6 +51,18 @@ public static class IslandMetrics
     /// <summary>Lo que tarda en crecer, y otro tanto en volver.</summary>
     public static readonly TimeSpan PulseHalfBeat = TimeSpan.FromMilliseconds(300);
 
+    // Bandeja de archivos.
+    public static readonly IslandShape DropZone = new(360, 84);
+    public static readonly IslandShape ShelfExpanded = new(360, 98);
+    public static readonly IslandShape Notice = new(260, 34);
+    public static readonly TimeSpan NoticeDuration = TimeSpan.FromSeconds(2.5);
+
+    /// <summary>Entre que el arrastre sale y se da por terminado: al pasar de un elemento a otro también "sale".</summary>
+    public static readonly TimeSpan DragLeaveDelay = TimeSpan.FromMilliseconds(120);
+
+    public const double ShelfThumbnailSize = 48;
+    public const double ShelfItemWidth = 64;
+
     // Indicador sobre cualquier actividad (micrófono y cámara).
     public const double IndicatorSize = 6;
     public const double IndicatorTextSize = 11;

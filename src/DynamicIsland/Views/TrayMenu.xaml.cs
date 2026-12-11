@@ -24,6 +24,7 @@ public partial class TrayMenu : ContextMenu
         VersionItem.Header = AppInfo.NameAndVersion;
         FillMonitorMenu();
         StartupItem.IsChecked = settings.Current.StartWithWindows;
+        ShelfRemoveItem.IsChecked = settings.Current.ShelfRemoveAfterDrag;
     }
 
     /// <summary>Cambió el modo de pantalla completa o el monitor.</summary>
@@ -103,6 +104,12 @@ public partial class TrayMenu : ContextMenu
         _timer.Start(TimeSpan.FromMinutes(int.Parse((string)((FrameworkElement)sender).Tag)));
 
     private void CancelTimerItem_Click(object sender, RoutedEventArgs e) => _timer.Cancel();
+
+    private void ShelfRemoveItem_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.Current.ShelfRemoveAfterDrag = ShelfRemoveItem.IsChecked;
+        _settings.Save();
+    }
 
     private void StartupItem_Click(object sender, RoutedEventArgs e)
     {

@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
@@ -29,11 +31,25 @@ public sealed class DemoScript
     private static readonly TimeSpan WarmUp = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan WheelInterval = TimeSpan.FromMilliseconds(45);
 
+    // Archivos que se "arrastran" desde abajo hasta la isla.
+    private const double GhostStartX = -170;
+    private const double GhostStartY = 260;
+    private const double GhostEndX = -10;
+    private const double GhostEndY = 78;
+    private static readonly TimeSpan GhostDuration = TimeSpan.FromSeconds(1.1);
+    private static readonly TimeSpan GhostFade = TimeSpan.FromMilliseconds(150);
+
     private readonly bool _isLooping;
     private readonly FakeMedia _media = new();
     private readonly FakeVolume _volumeControl = new();
     private readonly VolumeActivity _volume;
     private readonly TimerActivity _timer = new(TimeProvider.System, UiScheduler.After);
+    private readonly DropZoneActivity _dropZone = new();
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+    private readonly Shelf _shelf;
+    private readonly ShelfActivity _shelfActivity;
+    private readonly FrameworkElement _ghost;
+    private readonly Window _backdrop;
     private readonly IslandWindow _window;
     private readonly ScreenCoordinator _screen;
     private readonly NowPlaying _firstSong = CreateSong("Midnight Drive", "Neon Coast", DrawSunsetCover());
@@ -44,16 +60,23 @@ public sealed class DemoScript
         _isLooping = isLooping;
         _volume = new VolumeActivity(_volumeControl);
 
+        var settings = new SettingsService(Path.Combine(_folder, "settings.json"));
+        _shelf = new Shelf(_folder);
+        _shelfActivity = new ShelfActivity(_shelf, settings.Current, UiScheduler.After);
+        _ghost = CreateGhost(_firstSong.Thumbnail!);
+        _backdrop = CreateBackdrop(_ghost);
+
         var controller = new IslandController(UiScheduler.After);
         controller.Add(new MusicActivity(_media, new FakeMeter()));
         controller.Add(_volume);
         controller.Add(_timer);
+        controller.Add(_shelfActivity);
+        controller.Add(_dropZone);
 
         // El mouse real no debe alterar el guion.
         _window = new IslandWindow(controller) { IsHitTestVisible = false };
 
-        // Ajustes propios, que nunca se guardan: el fondo cubre el monitor y no debe ocultar la isla.
-        var settings = new SettingsService(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()));
+        // El fondo cubre el monitor y no debe ocultar la isla. Estos ajustes nunca se guardan.
         settings.Current.FullscreenMode = FullscreenMode.ShowAlways;
         _screen = new ScreenCoordinator(_window, controller, settings);
     }
@@ -64,7 +87,7 @@ public sealed class DemoScript
 
     public void Start()
     {
-        ShowBackdrop();
+        _backdrop.Show();
 
         new WindowInteropHelper(_window).EnsureHandle();
         _screen.Start();
@@ -87,14 +110,20 @@ public sealed class DemoScript
         At(13.0, () => _window.BeginHover(onBubble: true));
         At(15.5, _window.EndHover);
 
+        At(16.5, _timer.Cancel);
+        At(17.3, MoveGhost);
+        At(18.1, _dropZone.Show);
+        At(18.9, DropFiles);
+        At(21.7, _window.EndHover);
+
         // Vuelve a la píldora vacía del principio, para que la repetición no tenga un corte.
-        At(17.0, () =>
+        At(23.5, () =>
         {
-            _timer.Cancel();
+            _shelf.Clear();
             _media.Stop();
         });
 
-        At(18.0, () =>
+        At(24.5, () =>
         {
             if (!_isLooping)
             {
@@ -109,14 +138,46 @@ public sealed class DemoScript
 
     private static void At(double seconds, Action action) => UiScheduler.After(TimeSpan.FromSeconds(seconds), action);
 
+    private void MoveGhost()
+    {
+        var easing = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        double center = _backdrop.ActualWidth / 2;
+
+        _ghost.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, GhostFade));
+        _ghost.BeginAnimation(Canvas.LeftProperty,
+            new DoubleAnimation(center + GhostStartX, center + GhostEndX, GhostDuration) { EasingFunction = easing });
+        _ghost.BeginAnimation(Canvas.TopProperty,
+            new DoubleAnimation(GhostStartY, GhostEndY, GhostDuration) { EasingFunction = easing });
+    }
+
+    /// <summary>Lo mismo que pasa al soltar de verdad, con dos archivos de mentira.</summary>
+    private void DropFiles()
+    {
+        _ghost.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, GhostFade));
+
+        _shelf.Add(new DropContent.Image("Foto.png", EncodePng(_firstSong.Thumbnail!)));
+        _shelf.Add(new DropContent.Text("Ideas"));
+        _window.Reveal(_shelfActivity);
+        _dropZone.Hide();
+    }
+
     private void End()
     {
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+            // Nada grave: está en la carpeta temporal.
+        }
+
         _screen.Dispose();
         Application.Current.Shutdown();
     }
 
     /// <summary>Fondo liso que tapa el escritorio. Un clic o una tecla terminan la demo.</summary>
-    private void ShowBackdrop()
+    private Window CreateBackdrop(UIElement ghost)
     {
         var backdrop = new Window
         {
@@ -133,11 +194,63 @@ public sealed class DemoScript
 
             // Gris oscuro y no negro: sobre negro puro la píldora no se distinguiría.
             Background = new SolidColorBrush(Color.FromRgb(0x2B, 0x2D, 0x3A)),
+            Content = new Canvas { Children = { ghost } },
         };
 
         backdrop.MouseDown += (_, _) => End();
         backdrop.KeyDown += (_, _) => End();
-        backdrop.Show();
+        return backdrop;
+    }
+
+    /// <summary>Una foto y una hoja de texto, algo giradas, con el puntero que las arrastra.</summary>
+    private static Grid CreateGhost(ImageSource photo)
+    {
+        var page = new Border
+        {
+            Width = 40,
+            Height = 50,
+            CornerRadius = new CornerRadius(4),
+            Background = Brushes.White,
+            RenderTransform = new RotateTransform(9),
+            Margin = new Thickness(34, 0, 0, 0),
+            Child = new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse("M8,12 H30 M8,20 H30 M8,28 H30 M8,36 H22"),
+                Stroke = Brush(0xB0, 0xB4, 0xC0),
+                StrokeThickness = 2,
+            },
+        };
+        var picture = new Border
+        {
+            Width = 50,
+            Height = 50,
+            CornerRadius = new CornerRadius(6),
+            Background = new ImageBrush(photo),
+            RenderTransform = new RotateTransform(-6),
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        var pointer = new System.Windows.Shapes.Path
+        {
+            Data = Geometry.Parse("M0,0 L0,17 L4,13 L7,19 L9.5,18 L6.7,12 L12,12 Z"),
+            Fill = Brushes.White,
+            Stroke = Brushes.Black,
+            StrokeThickness = 1,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(38, 30, 0, 0),
+        };
+
+        return new Grid { Opacity = 0, Children = { page, picture, pointer } };
+    }
+
+    private static byte[] EncodePng(BitmapSource image)
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
     }
 
     private static NowPlaying CreateSong(string title, string artist, BitmapSource cover) => new()
