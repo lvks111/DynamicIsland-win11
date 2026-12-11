@@ -34,6 +34,7 @@ public partial class IslandWindow : Window
 
         _media = new MediaService(Dispatcher);
         _media.Changed += OnMediaChanged;
+        ExpandedLayer.Media = _media;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -42,11 +43,22 @@ public partial class IslandWindow : Window
 
         _handle = new WindowInteropHelper(this).Handle;
         Win32.AddExtendedStyles(_handle, Win32.WS_EX_TOOLWINDOW | Win32.WS_EX_NOACTIVATE);
+        HwndSource.FromHwnd(_handle).AddHook(WndProc);
 
         Reposition();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
 
         _ = _media.StartAsync();
+    }
+
+    /// <summary>Impide que un clic en los controles le quite el foco a la ventana activa.</summary>
+    private IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message != Win32.WM_MOUSEACTIVATE)
+            return IntPtr.Zero;
+
+        handled = true;
+        return Win32.MA_NOACTIVATE;
     }
 
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
@@ -66,6 +78,7 @@ public partial class IslandWindow : Window
         _shapeTimer.Stop();
         _animator.Stop();
         _media.Dispose();
+        ExpandedLayer.IsActive = false;
 
         base.OnClosed(e);
     }
@@ -79,9 +92,9 @@ public partial class IslandWindow : Window
             ScreenPositioner.PlaceAtTopCenter(_handle, IslandMetrics.CanvasWidth, IslandMetrics.CanvasHeight);
     }
 
-    private void Pill_MouseEnter(object sender, MouseEventArgs e) => ScheduleHover(expand: true);
+    private void Island_MouseEnter(object sender, MouseEventArgs e) => ScheduleHover(expand: true);
 
-    private void Pill_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
+    private void Island_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
 
     /// <summary>Programa el cambio de estado y cancela el que estuviera pendiente.</summary>
     private void ScheduleHover(bool expand)
@@ -116,16 +129,10 @@ public partial class IslandWindow : Window
 
     private void ShowSong(NowPlaying song, NowPlaying? previous)
     {
-        bool animate = previous is not null;
-
         if (previous is null || previous.Thumbnail != song.Thumbnail)
-        {
-            CompactArt.Show(song, animate);
-            ExpandedArt.Show(song, animate);
-        }
+            CompactArt.Show(song, animate: previous is not null);
 
-        if (previous is null || previous.Title != song.Title || previous.Artist != song.Artist)
-            SongText.Show(song, animate);
+        ExpandedLayer.Show(song, previous);
     }
 
     /// <summary>Lleva la forma y el contenido al estado que corresponde según la música y el hover.</summary>
@@ -137,9 +144,13 @@ public partial class IslandWindow : Window
             : _isExpanded ? IslandContent.Expanded
             : IslandContent.Compact;
 
-        IslandShape shape = _isExpanded ? IslandMetrics.Expanded
-            : hasMusic ? IslandMetrics.CompactMusic
-            : IslandMetrics.Compact;
+        IslandShape shape = (hasMusic, _isExpanded) switch
+        {
+            (true, true) => IslandMetrics.ExpandedMusic,
+            (true, false) => IslandMetrics.CompactMusic,
+            (false, true) => IslandMetrics.Expanded,
+            (false, false) => IslandMetrics.Compact,
+        };
 
         if (content == _content && shape == _shape)
             return;
@@ -158,6 +169,7 @@ public partial class IslandWindow : Window
         }
 
         _content = content;
+        ExpandedLayer.IsActive = content == IslandContent.Expanded;
         _shape = shape;
         MoveShape(shapeDelay);
     }
@@ -190,5 +202,5 @@ public partial class IslandWindow : Window
     }
 
     // Atajo temporal para cerrar la app.
-    private void Pill_MouseRightButtonUp(object sender, MouseButtonEventArgs e) => Close();
+    private void Island_MouseRightButtonUp(object sender, MouseButtonEventArgs e) => Close();
 }

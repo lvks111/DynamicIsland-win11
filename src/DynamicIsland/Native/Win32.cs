@@ -8,6 +8,9 @@ internal static class Win32
     public const long WS_EX_TOOLWINDOW = 0x00000080;
     public const long WS_EX_NOACTIVATE = 0x08000000;
 
+    public const int WM_MOUSEACTIVATE = 0x0021;
+    public const int MA_NOACTIVATE = 3;
+
     public const uint MONITOR_DEFAULTTOPRIMARY = 1;
 
     public const uint SWP_NOZORDER = 0x0004;

@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using DynamicIsland.Models;
+using Windows.Foundation;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 
@@ -17,14 +18,18 @@ public sealed class MediaService : IDisposable
     private const int ThumbnailPixelWidth = 128;
 
     private readonly Dispatcher _dispatcher;
+    private readonly DispatcherTimer _hideTimer;
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private GlobalSystemMediaTransportControlsSession? _session;
+    private (TimeSpan Position, DateTimeOffset UpdatedAt) _lastReported;
     private int _refreshVersion;
     private bool _isDisposed;
 
     public MediaService(Dispatcher dispatcher)
     {
         _dispatcher = dispatcher;
+        _hideTimer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = IslandMetrics.MusicHideDelay };
+        _hideTimer.Tick += OnHideTimerTick;
     }
 
     /// <summary>null si no hay nada que mostrar.</summary>
@@ -52,9 +57,16 @@ public sealed class MediaService : IDisposable
         }
     }
 
+    public Task TogglePlayPauseAsync() => SendAsync(session => session.TryTogglePlayPauseAsync());
+
+    public Task SkipPreviousAsync() => SendAsync(session => session.TrySkipPreviousAsync());
+
+    public Task SkipNextAsync() => SendAsync(session => session.TrySkipNextAsync());
+
     public void Dispose()
     {
         _isDisposed = true;
+        _hideTimer.Stop();
 
         if (_manager is not null)
             _manager.CurrentSessionChanged -= OnCurrentSessionChanged;
@@ -69,6 +81,9 @@ public sealed class MediaService : IDisposable
         RunOnUiThread(() => _ = RefreshAsync());
 
     private void OnPlaybackInfoChanged(GlobalSystemMediaTransportControlsSession sender, PlaybackInfoChangedEventArgs args) =>
+        RunOnUiThread(UpdatePlaybackState);
+
+    private void OnTimelinePropertiesChanged(GlobalSystemMediaTransportControlsSession sender, TimelinePropertiesChangedEventArgs args) =>
         RunOnUiThread(UpdatePlaybackState);
 
     private void RunOnUiThread(Action action) =>
@@ -90,6 +105,7 @@ public sealed class MediaService : IDisposable
             {
                 _session.MediaPropertiesChanged += OnMediaPropertiesChanged;
                 _session.PlaybackInfoChanged += OnPlaybackInfoChanged;
+                _session.TimelinePropertiesChanged += OnTimelinePropertiesChanged;
             }
         }
         catch (Exception ex)
@@ -113,6 +129,7 @@ public sealed class MediaService : IDisposable
         {
             session.MediaPropertiesChanged -= OnMediaPropertiesChanged;
             session.PlaybackInfoChanged -= OnPlaybackInfoChanged;
+            session.TimelinePropertiesChanged -= OnTimelinePropertiesChanged;
         }
         catch (Exception ex)
         {
@@ -138,7 +155,7 @@ public sealed class MediaService : IDisposable
         }
 
         if (version == _refreshVersion && !_isDisposed)
-            Publish(nowPlaying);
+            PublishOrHide(nowPlaying);
     }
 
     private void UpdatePlaybackState()
@@ -148,11 +165,46 @@ public sealed class MediaService : IDisposable
 
         try
         {
-            Publish(Current with { IsPlaying = IsPlaying(_session) });
+            Publish(WithPlayback(Current, _session));
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"No se pudo leer el estado de reproducción: {ex.Message}");
+        }
+    }
+
+    /// <summary>Si la música desaparece, la oculta solo tras una espera, por si vuelve enseguida.</summary>
+    private void PublishOrHide(NowPlaying? nowPlaying)
+    {
+        if (nowPlaying is not null)
+        {
+            _hideTimer.Stop();
+            Publish(nowPlaying);
+        }
+        else if (Current is not null)
+        {
+            _hideTimer.Start();
+        }
+    }
+
+    private void OnHideTimerTick(object? sender, EventArgs e)
+    {
+        _hideTimer.Stop();
+        Publish(null);
+    }
+
+    private async Task SendAsync(Func<GlobalSystemMediaTransportControlsSession, IAsyncOperation<bool>> command)
+    {
+        if (_session is not { } session)
+            return;
+
+        try
+        {
+            await command(session);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"La app no aceptó el control: {ex.Message}");
         }
     }
 
@@ -165,7 +217,7 @@ public sealed class MediaService : IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private static async Task<NowPlaying?> ReadAsync(GlobalSystemMediaTransportControlsSession session)
+    private async Task<NowPlaying?> ReadAsync(GlobalSystemMediaTransportControlsSession session)
     {
         var properties = await session.TryGetMediaPropertiesAsync();
 
@@ -175,16 +227,62 @@ public sealed class MediaService : IDisposable
         string artist = string.IsNullOrWhiteSpace(properties.Artist) ? properties.AlbumArtist : properties.Artist;
         BitmapSource? thumbnail = await LoadThumbnailAsync(properties.Thumbnail);
 
-        return new NowPlaying(
-            properties.Title.Trim(),
-            artist?.Trim() ?? "",
-            thumbnail,
-            IsPlaying(session),
-            session.SourceAppUserModelId);
+        var song = new NowPlaying
+        {
+            Title = properties.Title.Trim(),
+            Artist = artist?.Trim() ?? "",
+            SourceAppId = session.SourceAppUserModelId,
+            Thumbnail = thumbnail,
+        };
+
+        return WithPlayback(song, session);
     }
 
-    private static bool IsPlaying(GlobalSystemMediaTransportControlsSession session) =>
-        session.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+    /// <summary>Copia la canción con el estado, los controles y la posición actuales de la sesión.</summary>
+    private NowPlaying WithPlayback(NowPlaying song, GlobalSystemMediaTransportControlsSession session)
+    {
+        var info = session.GetPlaybackInfo();
+        var controls = info?.Controls;
+        bool isPlaying = info?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+
+        return song with
+        {
+            IsPlaying = isPlaying,
+            CanTogglePlayPause = controls is not null
+                && (controls.IsPlayPauseToggleEnabled || controls.IsPlayEnabled || controls.IsPauseEnabled),
+            CanSkipPrevious = controls?.IsPreviousEnabled ?? false,
+            CanSkipNext = controls?.IsNextEnabled ?? false,
+            Timeline = ReadTimeline(session, isPlaying),
+        };
+    }
+
+    private MediaTimeline? ReadTimeline(GlobalSystemMediaTransportControlsSession session, bool isPlaying)
+    {
+        var properties = session.GetTimelineProperties();
+
+        if (properties is null || properties.EndTime <= properties.StartTime)
+            return null;
+
+        TimeSpan duration = properties.EndTime - properties.StartTime;
+        var reported = (properties.Position, properties.LastUpdatedTime);
+
+        // Sin datos nuevos de la app, se continúa desde la posición calculada. Importa al pausar y reanudar:
+        // el tiempo en pausa no debe contar como reproducido.
+        if (reported == _lastReported && Current is { Timeline: { } previous } && previous.Duration == duration)
+        {
+            if (isPlaying == Current.IsPlaying)
+                return previous;
+
+            DateTimeOffset now = DateTimeOffset.Now;
+            return new MediaTimeline(previous.PositionAt(now, Current.IsPlaying), duration, now);
+        }
+
+        _lastReported = reported;
+
+        // Algunas apps no informan la hora: queda en 1601.
+        DateTimeOffset updatedAt = properties.LastUpdatedTime.Year < 2000 ? DateTimeOffset.Now : properties.LastUpdatedTime;
+        return new MediaTimeline(properties.Position - properties.StartTime, duration, updatedAt);
+    }
 
     /// <summary>Una portada ausente o dañada no impide mostrar el título.</summary>
     private static async Task<BitmapSource?> LoadThumbnailAsync(IRandomAccessStreamReference? reference)

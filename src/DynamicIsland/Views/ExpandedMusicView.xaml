@@ -1,0 +1,171 @@
+<UserControl x:Class="DynamicIsland.Views.ExpandedMusicView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DynamicIsland"
+             xmlns:views="clr-namespace:DynamicIsland.Views">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DynamicIsland;component/Views/ArtStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <DataTemplate x:Key="ArtTemplate">
+                <Grid>
+                    <Border Style="{StaticResource ArtPlaceholder}"
+                            CornerRadius="{x:Static local:IslandMetrics.ExpandedArtCorner}">
+                        <TextBlock Style="{StaticResource MusicNote}" FontSize="24" />
+                    </Border>
+                    <Border CornerRadius="{x:Static local:IslandMetrics.ExpandedArtCorner}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Thumbnail}"
+                                        Stretch="UniformToFill"
+                                        RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+
+            <DataTemplate x:Key="SongTextTemplate">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}"
+                               FontSize="{x:Static local:IslandMetrics.ExpandedTitleSize}"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="Artist"
+                               Text="{Binding Artist}"
+                               FontSize="{x:Static local:IslandMetrics.ExpandedArtistSize}"
+                               Foreground="#8E8E93"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Artist}" Value="">
+                        <Setter TargetName="Artist" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+
+            <DataTemplate x:Key="PlayPauseTemplate">
+                <TextBlock Style="{StaticResource Glyph}"
+                           Text="{Binding}"
+                           FontSize="{x:Static local:IslandMetrics.PlayGlyphSize}" />
+            </DataTemplate>
+
+            <Style x:Key="TimeText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{x:Static local:IslandMetrics.ProgressTimeSize}" />
+                <Setter Property="Foreground" Value="#8E8E93" />
+                <Setter Property="MinWidth" Value="32" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            </Style>
+
+            <Style TargetType="views:SpringButton">
+                <Setter Property="Width" Value="{x:Static local:IslandMetrics.ControlButtonWidth}" />
+                <Setter Property="Height" Value="{x:Static local:IslandMetrics.ControlRowHeight}" />
+                <Setter Property="Margin" Value="6,0" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="views:SpringButton">
+                            <!-- Transparente y no nulo: toda el área recibe el clic. -->
+                            <Border Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.35" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="{x:Static local:IslandMetrics.ExpandedPadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Solo los botones reciben el mouse; el resto lo deja pasar a la píldora. -->
+        <Grid IsHitTestVisible="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <views:CrossfadePanel x:Name="Art"
+                                  Width="{x:Static local:IslandMetrics.ExpandedArtSize}"
+                                  Height="{x:Static local:IslandMetrics.ExpandedArtSize}"
+                                  KeepOldOpaque="True"
+                                  ItemTemplate="{StaticResource ArtTemplate}" />
+
+            <views:CrossfadePanel x:Name="SongText"
+                                  Grid.Column="1"
+                                  Margin="12,0,0,0"
+                                  ItemTemplate="{StaticResource SongTextTemplate}" />
+        </Grid>
+
+        <!-- Hidden y no Collapsed: sin duración, los controles siguen en su sitio. -->
+        <Grid x:Name="ProgressRow"
+              Grid.Row="1"
+              IsHitTestVisible="False"
+              VerticalAlignment="Center"
+              Visibility="Hidden">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="ElapsedText" Style="{StaticResource TimeText}" />
+
+            <Grid Grid.Column="1" Margin="6,0" Height="{x:Static local:IslandMetrics.ProgressBarHeight}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="PlayedColumn" Width="0*" />
+                    <ColumnDefinition x:Name="PendingColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.ColumnSpan="2"
+                        Background="#33FFFFFF"
+                        CornerRadius="{x:Static local:IslandMetrics.ProgressBarCorner}" />
+                <Border Background="White"
+                        CornerRadius="{x:Static local:IslandMetrics.ProgressBarCorner}" />
+            </Grid>
+
+            <TextBlock x:Name="RemainingText"
+                       Grid.Column="2"
+                       Style="{StaticResource TimeText}"
+                       TextAlignment="Right" />
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <views:SpringButton x:Name="PreviousButton"
+                                AutomationProperties.Name="Anterior"
+                                Click="PreviousButton_Click">
+                <TextBlock Style="{StaticResource Glyph}"
+                           Text="&#xE892;"
+                           FontSize="{x:Static local:IslandMetrics.SkipGlyphSize}" />
+            </views:SpringButton>
+
+            <views:SpringButton x:Name="PlayPauseButton"
+                                AutomationProperties.Name="Reproducir o pausar"
+                                Click="PlayPauseButton_Click">
+                <views:CrossfadePanel x:Name="PlayPauseIcon"
+                                      FadeDuration="{x:Static local:IslandMetrics.IconFadeDuration}"
+                                      ItemTemplate="{StaticResource PlayPauseTemplate}" />
+            </views:SpringButton>
+
+            <views:SpringButton x:Name="NextButton"
+                                AutomationProperties.Name="Siguiente"
+                                Click="NextButton_Click">
+                <TextBlock Style="{StaticResource Glyph}"
+                           Text="&#xE893;"
+                           FontSize="{x:Static local:IslandMetrics.SkipGlyphSize}" />
+            </views:SpringButton>
+        </StackPanel>
+    </Grid>
+</UserControl>

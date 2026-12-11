@@ -2,10 +2,21 @@ using System.Windows.Media.Imaging;
 
 namespace DynamicIsland.Models;
 
-/// <summary>Lo que está sonando. Thumbnail es null si la app no entrega portada.</summary>
-public sealed record NowPlaying(
-    string Title,
-    string Artist,
-    BitmapSource? Thumbnail,
-    bool IsPlaying,
-    string SourceAppId);
+/// <summary>Lo que está sonando.</summary>
+public sealed record NowPlaying
+{
+    public required string Title { get; init; }
+    public required string Artist { get; init; }
+    public required string SourceAppId { get; init; }
+
+    /// <summary>null si la app no entrega portada.</summary>
+    public BitmapSource? Thumbnail { get; init; }
+
+    public bool IsPlaying { get; init; }
+    public bool CanTogglePlayPause { get; init; }
+    public bool CanSkipPrevious { get; init; }
+    public bool CanSkipNext { get; init; }
+
+    /// <summary>null si la app no informa una duración válida.</summary>
+    public MediaTimeline? Timeline { get; init; }
+}

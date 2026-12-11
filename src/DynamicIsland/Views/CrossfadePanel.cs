@@ -12,6 +12,8 @@ public sealed class CrossfadePanel : Grid
     /// <summary>Para imágenes opacas: la anterior se queda debajo hasta el final, sin oscurecerse a medio camino.</summary>
     public bool KeepOldOpaque { get; set; }
 
+    public TimeSpan FadeDuration { get; set; } = IslandMetrics.CrossfadeDuration;
+
     public void Show(object item, bool animate)
     {
         var incoming = new ContentPresenter { Content = item, ContentTemplate = ItemTemplate };
@@ -24,7 +26,7 @@ public sealed class CrossfadePanel : Grid
             return;
         }
 
-        Duration duration = IslandMetrics.CrossfadeDuration;
+        Duration duration = FadeDuration;
         var fadeIn = new DoubleAnimation(0, 1, duration);
         fadeIn.Completed += (_, _) => Remove(outgoing);
         incoming.BeginAnimation(OpacityProperty, fadeIn);

@@ -18,99 +18,52 @@
         FontFamily="Segoe UI Variable Display, Segoe UI">
 
     <Window.Resources>
-        <!-- Fondo gris con una nota, visible solo si no hay portada. -->
-        <Style x:Key="ArtPlaceholder" TargetType="Border">
-            <Setter Property="Background" Value="#2C2C2E" />
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}">
-                    <Setter Property="Visibility" Value="Visible" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DynamicIsland;component/Views/ArtStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <Style x:Key="MusicNote" TargetType="TextBlock">
-            <Setter Property="Text" Value="&#xE8D6;" />
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-            <Setter Property="Foreground" Value="#8E8E93" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <DataTemplate x:Key="CompactArtTemplate">
-            <Grid>
-                <Border Style="{StaticResource ArtPlaceholder}"
-                        CornerRadius="{x:Static local:IslandMetrics.CompactArtCorner}">
-                    <TextBlock Style="{StaticResource MusicNote}" FontSize="11" />
-                </Border>
-                <Border CornerRadius="{x:Static local:IslandMetrics.CompactArtCorner}">
-                    <Border.Background>
-                        <ImageBrush ImageSource="{Binding Thumbnail}"
-                                    Stretch="UniformToFill"
-                                    RenderOptions.BitmapScalingMode="HighQuality" />
-                    </Border.Background>
-                </Border>
-            </Grid>
-        </DataTemplate>
-
-        <DataTemplate x:Key="ExpandedArtTemplate">
-            <Grid>
-                <Border Style="{StaticResource ArtPlaceholder}"
-                        CornerRadius="{x:Static local:IslandMetrics.ExpandedArtCorner}">
-                    <TextBlock Style="{StaticResource MusicNote}" FontSize="24" />
-                </Border>
-                <Border CornerRadius="{x:Static local:IslandMetrics.ExpandedArtCorner}">
-                    <Border.Background>
-                        <ImageBrush ImageSource="{Binding Thumbnail}"
-                                    Stretch="UniformToFill"
-                                    RenderOptions.BitmapScalingMode="HighQuality" />
-                    </Border.Background>
-                </Border>
-            </Grid>
-        </DataTemplate>
-
-        <DataTemplate x:Key="SongTextTemplate">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding Title}"
-                           FontSize="{x:Static local:IslandMetrics.ExpandedTitleSize}"
-                           FontWeight="SemiBold"
-                           Foreground="White"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="Artist"
-                           Text="{Binding Artist}"
-                           FontSize="{x:Static local:IslandMetrics.ExpandedArtistSize}"
-                           Foreground="#8E8E93"
-                           TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding Artist}" Value="">
-                    <Setter TargetName="Artist" Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
+            <DataTemplate x:Key="CompactArtTemplate">
+                <Grid>
+                    <Border Style="{StaticResource ArtPlaceholder}"
+                            CornerRadius="{x:Static local:IslandMetrics.CompactArtCorner}">
+                        <TextBlock Style="{StaticResource MusicNote}" FontSize="11" />
+                    </Border>
+                    <Border CornerRadius="{x:Static local:IslandMetrics.CompactArtCorner}">
+                        <Border.Background>
+                            <ImageBrush ImageSource="{Binding Thumbnail}"
+                                        Stretch="UniformToFill"
+                                        RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border.Background>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
     <!-- Sin Background: todo lo que queda fuera de la píldora deja pasar los clics. -->
-    <Grid Margin="{x:Static local:IslandMetrics.PillMargin}">
+    <!-- El mouse se escucha aquí y no en la píldora, para que los botones también cuenten como parte de ella. -->
+    <Grid Margin="{x:Static local:IslandMetrics.PillMargin}"
+          MouseEnter="Island_MouseEnter"
+          MouseLeave="Island_MouseLeave"
+          MouseRightButtonUp="Island_MouseRightButtonUp">
         <!-- El tamaño lo controla IslandAnimator. El Grid alinea el borde superior a píxeles;
              la píldora no se redondea, para que crezca de forma fluida y no de píxel en píxel. -->
         <Border x:Name="Pill"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
                 Background="#000000"
-                UseLayoutRounding="False"
-                MouseEnter="Pill_MouseEnter"
-                MouseLeave="Pill_MouseLeave"
-                MouseRightButtonUp="Pill_MouseRightButtonUp" />
+                UseLayoutRounding="False" />
 
         <!-- El contenido tiene su tamaño final desde el principio y la píldora lo va descubriendo:
              así no se recoloca ni se recorta el texto de otra forma durante la animación. -->
-        <Grid IsHitTestVisible="False">
+        <Grid>
             <Grid.Clip>
                 <RectangleGeometry x:Name="ContentClip" />
             </Grid.Clip>
 
             <Grid x:Name="CompactLayer"
+                  IsHitTestVisible="False"
                   Width="{Binding Width, Source={x:Static local:IslandMetrics.CompactMusic}, Mode=OneTime}"
                   Height="{Binding Height, Source={x:Static local:IslandMetrics.CompactMusic}, Mode=OneTime}"
                   HorizontalAlignment="Center"
@@ -138,35 +91,18 @@
                 </DockPanel>
             </Grid>
 
-            <Grid x:Name="ExpandedLayer"
-                  Width="{Binding Width, Source={x:Static local:IslandMetrics.Expanded}, Mode=OneTime}"
-                  Height="{Binding Height, Source={x:Static local:IslandMetrics.Expanded}, Mode=OneTime}"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Top"
-                  Opacity="0"
-                  RenderTransformOrigin="0.5,0.5">
-                <Grid.RenderTransform>
+            <views:ExpandedMusicView x:Name="ExpandedLayer"
+                                     Width="{Binding Width, Source={x:Static local:IslandMetrics.ExpandedMusic}, Mode=OneTime}"
+                                     Height="{Binding Height, Source={x:Static local:IslandMetrics.ExpandedMusic}, Mode=OneTime}"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Top"
+                                     IsHitTestVisible="False"
+                                     Opacity="0"
+                                     RenderTransformOrigin="0.5,0.5">
+                <views:ExpandedMusicView.RenderTransform>
                     <ScaleTransform />
-                </Grid.RenderTransform>
-
-                <Grid Margin="{x:Static local:IslandMetrics.ExpandedPadding}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <views:CrossfadePanel x:Name="ExpandedArt"
-                                          Width="{x:Static local:IslandMetrics.ExpandedArtSize}"
-                                          Height="{x:Static local:IslandMetrics.ExpandedArtSize}"
-                                          KeepOldOpaque="True"
-                                          ItemTemplate="{StaticResource ExpandedArtTemplate}" />
-
-                    <views:CrossfadePanel x:Name="SongText"
-                                          Grid.Column="1"
-                                          Margin="12,0,0,0"
-                                          ItemTemplate="{StaticResource SongTextTemplate}" />
-                </Grid>
-            </Grid>
+                </views:ExpandedMusicView.RenderTransform>
+            </views:ExpandedMusicView>
         </Grid>
     </Grid>
 </Window>
