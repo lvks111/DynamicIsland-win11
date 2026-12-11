@@ -21,6 +21,7 @@ public partial class App : Application
     private PrivacyService? _privacy;
     private TrayIcon? _tray;
     private ScreenCoordinator? _screen;
+    private readonly ErrorLog _log = new();
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -33,6 +34,8 @@ public partial class App : Application
             Shutdown();
             return;
         }
+
+        ListenForErrors();
 
         _media = new MediaService(Dispatcher);
         _meter = new AudioMeter();
@@ -54,6 +57,10 @@ public partial class App : Application
         controller.Add(launcher);
 
         var settings = new SettingsService();
+
+        if (settings.Current.StartWithWindows)
+            WindowsStartup.RepairPath();
+
         var window = new IslandWindow(controller);
         _screen = new ScreenCoordinator(window, controller, settings);
 
@@ -80,6 +87,30 @@ public partial class App : Application
         _tray = new TrayIcon(menu);
         _privacy.Start();
         _ = _media.StartAsync();
+    }
+
+    private void ListenForErrors()
+    {
+        // En el hilo de la interfaz: se registra y la app sigue, porque casi siempre falla solo una acción.
+        DispatcherUnhandledException += (_, e) =>
+        {
+            _log.Write("Interfaz", e.Exception);
+            e.Handled = true;
+        };
+
+        // Una tarea que falló sin que nadie esperara su resultado.
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            _log.Write("Tarea", e.Exception);
+            e.SetObserved();
+        };
+
+        // En otro hilo no hay forma de seguir: al menos queda registrado.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception exception)
+                _log.Write("Fatal", exception);
+        };
     }
 
     private static IslandIndicator? CreateIndicator(PrivacyUsage usage) => usage.IsAny

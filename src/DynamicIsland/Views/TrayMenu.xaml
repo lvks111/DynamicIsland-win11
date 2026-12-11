@@ -58,6 +58,9 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Check" Property="Visibility" Value="Visible" />
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#8E8E93" />
+                            </Trigger>
                             <Trigger Property="HasItems" Value="True">
                                 <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
                             </Trigger>
@@ -99,5 +102,9 @@
     <!-- Los monitores pueden cambiar: se llena al abrir el menú. -->
     <MenuItem x:Name="MonitorMenu" Header="Monitor" />
     <MenuItem x:Name="StartupItem" Header="Iniciar con Windows" IsCheckable="True" Click="StartupItem_Click" />
+    <MenuItem Header="Acerca de">
+        <MenuItem x:Name="VersionItem" IsEnabled="False" />
+        <MenuItem Header="Ver el proyecto en GitHub" Click="RepositoryItem_Click" />
+    </MenuItem>
     <MenuItem Header="Salir" Click="ExitItem_Click" />
 </ContextMenu>

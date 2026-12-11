@@ -9,7 +9,7 @@ namespace DynamicIsland.Services;
 /// <summary>Ícono de la bandeja del sistema.</summary>
 public sealed class TrayIcon : IDisposable
 {
-    private static readonly Uri IconUri = new("pack://application:,,,/DynamicIsland;component/Assets/DynamicIsland.ico");
+    private static readonly Uri IconUri = new("pack://application:,,,/DynamicIsland;component/Assets/app.ico");
 
     private readonly TaskbarIcon _icon;
 
@@ -18,7 +18,7 @@ public sealed class TrayIcon : IDisposable
         _icon = new TaskbarIcon
         {
             Icon = LoadIcon(),
-            ToolTipText = "DynamicIsland",
+            ToolTipText = AppInfo.NameAndVersion,
             ContextMenu = menu,
         };
 

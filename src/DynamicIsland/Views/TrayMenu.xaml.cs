@@ -21,6 +21,7 @@ public partial class TrayMenu : ContextMenu
         _stopwatch = stopwatch;
         _timer = timer;
         _monitors = monitors;
+        VersionItem.Header = AppInfo.NameAndVersion;
         FillMonitorMenu();
         StartupItem.IsChecked = settings.Current.StartWithWindows;
     }
@@ -116,6 +117,8 @@ public partial class TrayMenu : ContextMenu
         _settings.Current.StartWithWindows = enabled;
         _settings.Save();
     }
+
+    private void RepositoryItem_Click(object sender, RoutedEventArgs e) => AppInfo.OpenRepository();
 
     private void ExitItem_Click(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 }

@@ -6,12 +6,18 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationIcon>Assets\DynamicIsland.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- Al publicar desde un tag, el flujo de GitHub la reemplaza por la del tag. -->
+    <Version>0.1.0</Version>
+    <Product>DynamicIsland</Product>
+    <Authors>Lukas Rojas</Authors>
+    <Copyright>© 2026 Lukas Rojas</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\DynamicIsland.ico" />
+    <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
   <ItemGroup>

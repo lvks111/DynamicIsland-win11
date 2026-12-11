@@ -13,6 +13,11 @@ internal sealed class FakeClock : TimeProvider
 
     public override long GetTimestamp() => _now.Ticks;
 
+    // Mediodía en UTC: los saltos de un día no cruzan otra fecha por la zona horaria.
+    public override DateTimeOffset GetUtcNow() => new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero) + _now;
+
+    public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
     public Action Schedule(TimeSpan delay, Action action)
     {
         var entry = (_now + delay, action);

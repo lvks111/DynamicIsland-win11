@@ -1,24 +1,143 @@
-# DynamicIsland
+# DynamicIsland para Windows 11
 
-Gadget para Windows 11 inspirado en la Dynamic Island del iPhone. Muestra en la parte superior del monitor principal una píldora con la música que está sonando, y se expande al pasar el mouse.
+[![CI](https://github.com/lvks111/DynamicIsland-win11/actions/workflows/ci.yml/badge.svg)](https://github.com/lvks111/DynamicIsland-win11/actions/workflows/ci.yml)
+[![Última versión](https://img.shields.io/github/v/release/lvks111/DynamicIsland-win11?label=versi%C3%B3n)](https://github.com/lvks111/DynamicIsland-win11/releases/latest)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
-## Requisitos
+La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-- Windows 11
-- SDK de .NET 8 o superior
-- .NET 8 Desktop Runtime (incluido en el SDK 8, aparte si usas un SDK posterior)
+<!-- Para mostrar la demo, graba docs/demo.gif (ver "Grabar la demo") y quita este comentario:
+![DynamicIsland en acción](docs/demo.gif)
+-->
 
-## Compilar y correr
+> 🎬 **Demo pendiente:** el GIF irá en `docs/demo.gif`. Ver [Grabar la demo](#grabar-la-demo).
+
+## Funciones
+
+- **Música**: carátula, título, artista, progreso y controles de cualquier app que use los controles multimedia de Windows (Spotify, YouTube en el navegador, etc.). Las barras se mueven con el audio real de esa app, no con una animación de relleno.
+- **Volumen con la rueda**: gira la rueda sobre la isla para cambiar el volumen; clic del medio para silenciar. Al usar las teclas de volumen aparece un aviso en la isla.
+- **Indicador de micrófono**: un punto naranja cuando una app usa el micrófono, con su nombre al pasar el mouse.
+- **Cronómetro y temporizador**: se inician desde la isla (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
+- **Burbuja interactiva**: pasa el mouse por la burbuja para ver su actividad en grande, o haz clic para dejarla fija.
+- **Pantalla completa**: se oculta con juegos, videos y presentaciones en pantalla completa, y reaparece solo para las alertas (configurable).
+- **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
+- **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
+
+## Descarga e instalación
+
+1. Descarga `DynamicIsland-<versión>-win-x64.zip` del [último Release](https://github.com/lvks111/DynamicIsland-win11/releases/latest).
+2. Descomprímelo en una carpeta, por ejemplo `C:\Programas\DynamicIsland`.
+3. Abre `DynamicIsland.exe`. No necesitas instalar .NET: va incluido.
+
+> **Aviso de Windows SmartScreen.** El `.exe` no está firmado digitalmente, así que la primera vez Windows puede mostrar "Windows protegió su PC". Para abrirlo igual, haz clic en **Más información** → **Ejecutar de todas formas**. Si prefieres no hacerlo, puedes [compilarlo tú mismo](#compilar-desde-el-código).
+
+Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú de la bandeja. Si después mueves la carpeta, la isla corrige sola la ruta al abrirla de nuevo.
+
+## Uso
+
+| Acción | Qué hace |
+|---|---|
+| Pasar el mouse | Expande la isla: controles de música, botones del cronómetro o del temporizador |
+| Clic en la canción | Trae al frente la app que suena |
+| Clic derecho | Abre el lanzador: cronómetro o temporizador (1, 5, 10, 25 min o personalizado con la rueda) |
+| Rueda del mouse | Sube o baja el volumen |
+| Clic del medio | Silencia o reactiva el sonido |
+| Mouse sobre la burbuja | Muestra la actividad de la burbuja en grande; clic para dejarla fija |
+| Ícono de la bandeja | Cronómetro, temporizador, pantalla completa, monitor, inicio con Windows y acerca de |
+
+## Rendimiento
+
+Medido en un Windows 11 con un monitor 1920x1080, con el `.exe` publicado:
+
+| Situación | CPU (de un núcleo) |
+|---|---|
+| Sin nada que mostrar | 0 % |
+| Música sonando, isla compacta | 0,8 – 2 % |
+| Temporizador corriendo, compacta | ~1,6 % |
+| Temporizador corriendo, expandida | ~0,4 % |
+| Oculta por pantalla completa, con música | 0 % |
+
+| Memoria | |
+|---|---|
+| Conjunto de trabajo | MEMWS |
+| Memoria privada | MEMPRIV |
+
+Los temporizadores se calculan con un reloj de alta precisión y solo redibujan una vez por segundo; las animaciones usan resortes propios que se detienen al llegar a su destino, y la detección de pantalla completa reacciona a eventos de Windows en vez de consultar periódicamente.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    subgraph Servicios
+        Media["MediaService<br/>controles multimedia"]
+        Audio["AudioMeter / VolumeService<br/>WASAPI"]
+        Privacy["PrivacyService<br/>micrófono"]
+        Screen["ScreenCoordinator<br/>ventana activa y monitores"]
+    end
+
+    subgraph Actividades
+        Music[Música]
+        Volume[Volumen]
+        Timers[Cronómetro y temporizador]
+        Alert[Alerta y lanzador]
+    end
+
+    Media --> Music
+    Audio --> Music
+    Audio --> Volume
+    Music & Volume & Timers & Alert --> Controller[IslandController<br/>prioridades]
+    Controller --> Window[IslandWindow<br/>píldora y burbuja]
+    Privacy --> Window
+    Screen --> Window
+```
+
+Cada cosa que puede ocupar la isla es una **actividad** (`IIslandActivity`) con una prioridad. `IslandController` decide cuál va en la píldora y cuál en la burbuja, y `IslandWindow` solo anima la transición, sin saber de qué se trata. Agregar una actividad nueva no requiere tocar la ventana.
+
+## Compilar desde el código
+
+Requisitos: Windows 10 o 11 y el [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) o posterior.
 
 ```powershell
+git clone https://github.com/lvks111/DynamicIsland-win11.git
+cd DynamicIsland-win11
 dotnet build
+dotnet test
 dotnet run --project src/DynamicIsland
 ```
 
-Los ajustes y la salida están en el ícono de la bandeja del sistema.
-
-## Tests
+Para generar el mismo `.exe` que el Release:
 
 ```powershell
-dotnet test
+dotnet publish src/DynamicIsland -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
 ```
+
+Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errores no controlados se registran en `%AppData%\DynamicIsland\logs`.
+
+## Hoja de ruta
+
+- Bandeja de archivos: arrastrar archivos a la isla para dejarlos a mano.
+- Indicador de cámara más confiable en todas las versiones de Windows.
+- Más actividades: batería y carga, llamadas, notificaciones y compartir archivos entre equipos.
+
+## Grabar la demo
+
+1. Instala [ScreenToGif](https://www.screentogif.com/) (gratis).
+2. Graba solo la zona superior de la pantalla (unos 600x260 px) a 30 fps.
+3. Muestra en 15–20 s: música compacta → hover con controles → rueda de volumen → clic derecho y un temporizador de 1 min → la burbuja.
+4. Exporta como GIF, de menos de 10 MB, en `docs/demo.gif`, y quita el comentario de la imagen al inicio de este README.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Lukas Rojas
+
+---
+
+## English
+
+**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, microphone use, a stopwatch and a timer, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
+
+**Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe` (.NET is included). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
+
+**Build:** `dotnet build`, `dotnet test`, `dotnet run --project src/DynamicIsland` (requires the .NET 8 SDK). Licensed under MIT.
