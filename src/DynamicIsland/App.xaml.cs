@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Media;
 using DynamicIsland.Activities;
+using DynamicIsland.Models;
 using DynamicIsland.Services;
 using DynamicIsland.Views;
 
@@ -9,7 +11,12 @@ public partial class App : Application
 {
     // Se conserva durante toda la ejecución: mientras exista, ninguna otra isla se abre.
     private Mutex? _instanceMutex;
+    private static readonly Color MicrophoneColor = Color.FromRgb(0xFF, 0x9F, 0x0A);
+    private static readonly Color CameraColor = Color.FromRgb(0x30, 0xD1, 0x58);
+
     private MediaService? _media;
+    private VolumeService? _volume;
+    private PrivacyService? _privacy;
     private TrayIcon? _tray;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -25,9 +32,14 @@ public partial class App : Application
         }
 
         _media = new MediaService(Dispatcher);
+        _volume = new VolumeService(Dispatcher);
+        _privacy = new PrivacyService(Dispatcher);
 
         var controller = new IslandController(UiScheduler.After);
         controller.Add(new MusicActivity(_media));
+
+        var volume = new VolumeActivity(_volume);
+        controller.Add(volume);
 
         var menu = new TrayMenu(new SettingsService());
 #if DEBUG
@@ -36,17 +48,29 @@ public partial class App : Application
         menu.AddToggle("Probar burbuja", isOn => test.IsActive = isOn);
 #endif
 
-        MainWindow = new IslandWindow(controller);
-        MainWindow.Show();
+        var window = new IslandWindow(controller);
+        window.WheelScrolled += volume.Scroll;
+        window.MiddleClicked += volume.ToggleMute;
+        _privacy.Changed += (_, _) => window.SetIndicator(CreateIndicator(_privacy.Current));
+
+        MainWindow = window;
+        window.Show();
 
         _tray = new TrayIcon(menu);
+        _privacy.Start();
         _ = _media.StartAsync();
     }
+
+    private static IslandIndicator? CreateIndicator(PrivacyUsage usage) => usage.IsAny
+        ? new IslandIndicator(usage.IsCameraInUse ? CameraColor : MicrophoneColor, usage.Description)
+        : null;
 
     protected override void OnExit(ExitEventArgs e)
     {
         _tray?.Dispose();
         _media?.Dispose();
+        _volume?.Dispose();
+        _privacy?.Dispose();
 
         base.OnExit(e);
     }

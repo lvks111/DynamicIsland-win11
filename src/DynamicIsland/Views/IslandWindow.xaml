@@ -38,7 +38,10 @@
         </Border>
 
         <!-- El mouse se escucha aquí y no en la píldora, para que su contenido también cuente como parte de ella. -->
-        <Grid MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave">
+        <Grid MouseEnter="Island_MouseEnter"
+              MouseLeave="Island_MouseLeave"
+              MouseWheel="Island_MouseWheel"
+              MouseDown="Island_MouseDown">
 
             <!-- El tamaño lo controla IslandAnimator. El Grid alinea el borde superior a píxeles;
                  la píldora no se redondea, para que crezca de forma fluida y no de píxel en píxel. -->
@@ -46,7 +49,22 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Top"
                     Background="#000000"
-                    UseLayoutRounding="False" />
+                    UseLayoutRounding="False">
+                <!-- Punto del indicador, sobre cualquier actividad. -->
+                <Ellipse x:Name="IndicatorDot"
+                         Width="{x:Static local:IslandMetrics.IndicatorSize}"
+                         Height="{x:Static local:IslandMetrics.IndicatorSize}"
+                         Margin="{x:Static local:IslandMetrics.IndicatorMargin}"
+                         HorizontalAlignment="Right"
+                         VerticalAlignment="Top"
+                         IsHitTestVisible="False"
+                         Opacity="0"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <ScaleTransform ScaleX="0.3" ScaleY="0.3" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+            </Border>
 
             <!-- El contenido tiene su tamaño final desde el principio y la píldora lo va descubriendo:
                  así no se recoloca ni se recorta el texto de otra forma durante la animación. -->

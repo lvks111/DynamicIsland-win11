@@ -30,6 +30,12 @@ public interface IIslandActivity
     FrameworkElement CreateBubbleView();
 
     /// <summary>
+    /// Solo para temporales: fila que se agrega a otra actividad si está expandida, en vez de reemplazarla.
+    /// Con null, la reemplaza.
+    /// </summary>
+    FrameworkElement? CreateRowView() => null;
+
+    /// <summary>
     /// Cambió IsActive o el contenido, siempre en el hilo de la interfaz.
     /// En una temporal activa, además reinicia su cuenta regresiva.
     /// </summary>

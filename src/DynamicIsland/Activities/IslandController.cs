@@ -20,6 +20,9 @@ public sealed class IslandController
     /// <summary>Actividad de la píldora; null si está vacía.</summary>
     public IIslandActivity? Main { get; private set; }
 
+    /// <summary>La que ocupa la píldora sin contar las temporales; null si no hay.</summary>
+    public IIslandActivity? Underlying { get; private set; }
+
     /// <summary>Actividad de la burbuja; null si no hay.</summary>
     public IIslandActivity? Secondary { get; private set; }
 
@@ -70,7 +73,8 @@ public sealed class IslandController
             .Where(_showingTransients.ContainsKey)
             .MaxBy(activity => activity.Priority);
 
-        Main = transient ?? persistent.ElementAtOrDefault(0);
+        Underlying = persistent.ElementAtOrDefault(0);
+        Main = transient ?? Underlying;
 
         // Una temporal no desplaza la píldora a la burbuja: solo la cubre por un momento.
         Secondary = persistent.ElementAtOrDefault(1);

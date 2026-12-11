@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace DynamicIsland.Native;
 
@@ -20,6 +22,8 @@ internal static class Win32
 
     private const int GWL_EXSTYLE = -20;
     private const int MDT_EFFECTIVE_DPI = 0;
+    private const uint REG_NOTIFY_CHANGE_NAME = 1;
+    private const uint REG_NOTIFY_CHANGE_LAST_SET = 4;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT
@@ -63,6 +67,24 @@ internal static class Win32
 
     public static uint GetMonitorDpi(IntPtr monitor) =>
         GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 ? dpiX : 96;
+
+    /// <summary>Activa el evento la próxima vez que cambie la clave o alguna subclave. Sirve una sola vez.</summary>
+    public static void NotifyOnRegistryChange(SafeRegistryHandle key, SafeWaitHandle changed)
+    {
+        const uint filter = REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET;
+        int error = RegNotifyChangeKeyValue(key, watchSubtree: true, filter, changed, asynchronous: true);
+
+        if (error != 0)
+            throw new Win32Exception(error);
+    }
+
+    [DllImport("advapi32.dll")]
+    private static extern int RegNotifyChangeKeyValue(
+        SafeRegistryHandle key,
+        [MarshalAs(UnmanagedType.Bool)] bool watchSubtree,
+        uint filter,
+        SafeWaitHandle changed,
+        [MarshalAs(UnmanagedType.Bool)] bool asynchronous);
 
     [DllImport("user32.dll")]
     public static extern IntPtr MonitorFromPoint(POINT point, uint flags);

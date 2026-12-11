@@ -21,9 +21,30 @@ public static class IslandMetrics
 
     // Estados.
     public static readonly IslandShape Compact = new(180, 34);
+    public static readonly IslandShape CompactHover = new(196, 36);
     public static readonly IslandShape CompactMusic = new(230, 34);
     public static readonly IslandShape Expanded = new(360, 84);
     public static readonly IslandShape ExpandedMusic = new(380, 150, MaxCornerRadius: 36);
+
+    // Volumen.
+    public static readonly IslandShape Volume = new(260, 34);
+    public static readonly Thickness VolumeMargin = new(14, 0, 16, 0);
+    public static readonly TimeSpan VolumeDuration = TimeSpan.FromSeconds(1.5);
+
+    // Indicador sobre cualquier actividad (micrófono y cámara).
+    public const double IndicatorSize = 6;
+    public const double IndicatorTextSize = 11;
+
+    /// <summary>Lo que se ensancha la píldora para que el punto no toque el contenido.</summary>
+    public const double IndicatorSpace = 12;
+    public static readonly Thickness IndicatorMargin = new(0, 14, 8, 0);
+
+    // Filas extra bajo el contenido expandido.
+    public const double ActivityRowHeight = 28;
+    public const double IndicatorRowHeight = 20;
+
+    /// <summary>Cuánto suben las filas sobre el margen inferior del contenido.</summary>
+    public const double RowOverlap = 8;
 
     // Burbuja secundaria.
     public const double BubbleSize = 34;

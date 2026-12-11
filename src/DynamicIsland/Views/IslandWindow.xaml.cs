@@ -1,9 +1,12 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using DynamicIsland.Activities;
 using DynamicIsland.Animation;
+using DynamicIsland.Models;
 using DynamicIsland.Native;
 using DynamicIsland.Services;
 using Microsoft.Win32;
@@ -20,10 +23,25 @@ public partial class IslandWindow : Window
     private readonly DispatcherTimer _hoverTimer = new(DispatcherPriority.Input);
     private readonly DispatcherTimer _shapeTimer = new(DispatcherPriority.Input);
     private readonly Dictionary<(IIslandActivity, Slot), ActivityLayer> _layers = [];
+    private readonly Dictionary<IIslandActivity, ActivityLayer?> _rows = [];
+    private readonly TextBlock _indicatorText = new()
+    {
+        FontSize = IslandMetrics.IndicatorTextSize,
+        Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x8E, 0x93)),
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(IslandMetrics.ExpandedPadding.Left * 2, 0, IslandMetrics.ExpandedPadding.Right * 2, 0),
+    };
+    private readonly ActivityLayer _indicatorLayer;
     private IntPtr _handle;
     private bool _isExpanded;
     private ActivityLayer? _pillLayer;
     private ActivityLayer? _bubbleLayer;
+    private ActivityLayer? _rowLayer;
+    private ActivityLayer? _indicatorRowLayer;
+    private IslandIndicator? _indicator;
+    private bool _isDotVisible;
     private IslandShape _shape = IslandMetrics.Compact;
 
     public IslandWindow(IslandController controller)
@@ -34,8 +52,32 @@ public partial class IslandWindow : Window
         _hoverTimer.Tick += OnHoverTimerTick;
         _shapeTimer.Tick += OnShapeTimerTick;
 
+        _indicatorLayer = new ActivityLayer(_indicatorText);
+        PillContent.Children.Add(_indicatorLayer);
+
         _controller = controller;
         _controller.Changed += (_, _) => UpdateIsland();
+        UpdateIsland();
+    }
+
+    /// <summary>Giro de la rueda sobre la píldora; 120 por paso.</summary>
+    public event Action<int>? WheelScrolled;
+
+    /// <summary>Clic con el botón del medio sobre la píldora.</summary>
+    public event Action? MiddleClicked;
+
+    /// <summary>Muestra un aviso sobre cualquier actividad, o lo quita con null.</summary>
+    public void SetIndicator(IslandIndicator? indicator)
+    {
+        _indicator = indicator;
+
+        // Al quitarlo, conserva su color y texto mientras se desvanece.
+        if (indicator is not null)
+        {
+            IndicatorDot.Fill = new SolidColorBrush(indicator.Color);
+            _indicatorText.Text = indicator.Text;
+        }
+
         UpdateIsland();
     }
 
@@ -94,6 +136,14 @@ public partial class IslandWindow : Window
 
     private void Island_MouseLeave(object sender, MouseEventArgs e) => ScheduleHover(expand: false);
 
+    private void Island_MouseWheel(object sender, MouseWheelEventArgs e) => WheelScrolled?.Invoke(e.Delta);
+
+    private void Island_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Middle)
+            MiddleClicked?.Invoke();
+    }
+
     /// <summary>Programa el cambio de estado y cancela el que estuviera pendiente.</summary>
     private void ScheduleHover(bool expand)
     {
@@ -115,16 +165,33 @@ public partial class IslandWindow : Window
 
     private void UpdateIsland()
     {
-        UpdatePill();
+        IIslandActivity? activity = _controller.Main;
+        ActivityLayer? row = null;
+
+        // Expandida, una temporal puede sumarse como fila en vez de tapar lo que se está viendo.
+        if (_isExpanded
+            && activity is { IsTransient: true }
+            && _controller.Underlying is { } underlying
+            && GetRow(activity) is { } activityRow)
+        {
+            row = activityRow;
+            activity = underlying;
+        }
+
+        UpdatePill(activity, row);
         UpdateBubble();
     }
 
-    private void UpdatePill()
+    private void UpdatePill(IIslandActivity? activity, ActivityLayer? row)
     {
-        ActivityLayer? layer = null;
-        IslandShape shape = _isExpanded ? IslandMetrics.Expanded : IslandMetrics.Compact;
+        bool showsExpandedContent = _isExpanded && activity is { IsTransient: false };
+        ActivityLayer? indicatorRow = showsExpandedContent && _indicator is not null ? _indicatorLayer : null;
+        bool isDotVisible = _indicator is not null && !showsExpandedContent;
 
-        if (_controller.Main is { } activity)
+        ActivityLayer? layer = null;
+        IslandShape shape = _isExpanded ? IslandMetrics.CompactHover : IslandMetrics.Compact;
+
+        if (activity is not null)
         {
             // Se preparan ambas, para que la primera expansión no se trabe creando la vista.
             ActivityLayer compact = GetLayer(activity, Slot.Compact);
@@ -132,24 +199,56 @@ public partial class IslandWindow : Window
 
             layer = _isExpanded ? expanded : compact;
             shape = _isExpanded ? activity.ExpandedShape : activity.CompactShape;
+
+            if (isDotVisible)
+                shape = shape with { Width = shape.Width + IslandMetrics.IndicatorSpace };
         }
 
-        if (layer == _pillLayer && shape == _shape)
-            return;
+        shape = AddRow(shape, indicatorRow, IslandMetrics.IndicatorRowHeight);
+        shape = AddRow(shape, row, IslandMetrics.ActivityRowHeight);
 
         // Al contraerse, la forma espera a que el contenido termine de desaparecer.
         bool isShrinking = shape.Width < _shape.Width || shape.Height < _shape.Height;
         TimeSpan shapeDelay = isShrinking && _pillLayer is not null ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
 
-        if (layer != _pillLayer)
+        SwapLayer(ref _pillLayer, layer, shapeDelay + IslandMetrics.ContentDelay);
+        SwapLayer(ref _indicatorRowLayer, indicatorRow, shapeDelay + IslandMetrics.ContentDelay);
+        SwapLayer(ref _rowLayer, row, shapeDelay + IslandMetrics.ContentDelay);
+
+        if (isDotVisible != _isDotVisible)
         {
-            _pillLayer?.Hide();
-            layer?.Show(shapeDelay + IslandMetrics.ContentDelay);
+            _isDotVisible = isDotVisible;
+            ContentTransitions.Pop(IndicatorDot, isDotVisible);
         }
 
-        _pillLayer = layer;
-        _shape = shape;
-        MoveShape(shapeDelay);
+        if (shape != _shape)
+        {
+            _shape = shape;
+            MoveShape(shapeDelay);
+        }
+    }
+
+    /// <summary>Ubica la fila al final de la forma y devuelve la forma con espacio para ella.</summary>
+    private static IslandShape AddRow(IslandShape shape, ActivityLayer? row, double rowHeight)
+    {
+        if (row is null)
+            return shape;
+
+        row.Width = shape.Width;
+        row.Height = rowHeight;
+        row.Margin = new Thickness(0, shape.Height - IslandMetrics.RowOverlap, 0, 0);
+
+        return shape with { Height = shape.Height + rowHeight };
+    }
+
+    private static void SwapLayer(ref ActivityLayer? current, ActivityLayer? next, TimeSpan delay)
+    {
+        if (next == current)
+            return;
+
+        current?.Hide();
+        next?.Show(delay);
+        current = next;
     }
 
     private void UpdateBubble()
@@ -158,12 +257,7 @@ public partial class IslandWindow : Window
         IIslandActivity? activity = _isExpanded ? null : _controller.Secondary;
         ActivityLayer? layer = activity is null ? null : GetLayer(activity, Slot.Bubble);
 
-        if (layer != _bubbleLayer)
-        {
-            _bubbleLayer?.Hide();
-            layer?.Show(TimeSpan.Zero);
-            _bubbleLayer = layer;
-        }
+        SwapLayer(ref _bubbleLayer, layer, TimeSpan.Zero);
 
         // Si la píldora está por contraerse, la burbuja sale junto con ella.
         if (layer is null || !_shapeTimer.IsEnabled)
@@ -195,6 +289,22 @@ public partial class IslandWindow : Window
         layer.Height = shape.Height;
 
         return layer;
+    }
+
+    private ActivityLayer? GetRow(IIslandActivity activity)
+    {
+        if (!_rows.TryGetValue(activity, out ActivityLayer? row))
+        {
+            if (activity.CreateRowView() is { } view)
+            {
+                row = new ActivityLayer(view);
+                PillContent.Children.Add(row);
+            }
+
+            _rows[activity] = row;
+        }
+
+        return row;
     }
 
     private void MoveShape(TimeSpan delay)

@@ -92,6 +92,17 @@ public class IslandControllerTests
     }
 
     [Fact]
+    public void Bajo_una_temporal_se_sabe_que_actividad_espera()
+    {
+        _music.Set(true);
+
+        _volume.Set(true);
+
+        Assert.Equal(_volume, _controller.Main);
+        Assert.Equal(_music, _controller.Underlying);
+    }
+
+    [Fact]
     public void Una_temporal_no_cambia_la_burbuja()
     {
         _music.Set(true);

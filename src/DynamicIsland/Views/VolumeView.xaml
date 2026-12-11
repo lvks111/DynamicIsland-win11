@@ -1,0 +1,33 @@
+<UserControl x:Class="DynamicIsland.Views.VolumeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:DynamicIsland">
+
+    <UserControl.Resources>
+        <ResourceDictionary Source="/DynamicIsland;component/Views/ArtStyles.xaml" />
+    </UserControl.Resources>
+
+    <DockPanel Margin="{x:Static local:IslandMetrics.VolumeMargin}">
+        <!-- Ancho fijo: los glifos no miden lo mismo y la barra no debe moverse. -->
+        <TextBlock x:Name="Speaker"
+                   DockPanel.Dock="Left"
+                   Style="{StaticResource Glyph}"
+                   Width="24"
+                   FontSize="16"
+                   Foreground="White" />
+
+        <Grid Height="{x:Static local:IslandMetrics.ProgressBarHeight}" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="FilledColumn" Width="0*" />
+                <ColumnDefinition x:Name="EmptyColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.ColumnSpan="2"
+                    Background="#33FFFFFF"
+                    CornerRadius="{x:Static local:IslandMetrics.ProgressBarCorner}" />
+            <!-- Sin redondeo a píxeles, para que el resorte se vea fluido. -->
+            <Border Background="White"
+                    UseLayoutRounding="False"
+                    CornerRadius="{x:Static local:IslandMetrics.ProgressBarCorner}" />
+        </Grid>
+    </DockPanel>
+</UserControl>
