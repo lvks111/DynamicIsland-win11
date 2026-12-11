@@ -25,9 +25,11 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 
 ## Descarga e instalación
 
-1. Descarga `DynamicIsland-<versión>-win-x64.zip` del [último Release](https://github.com/lvks111/DynamicIsland-win11/releases/latest).
+1. Descarga una de las dos versiones del [último Release](https://github.com/lvks111/DynamicIsland-win11/releases/latest):
+   - **Completa** (`DynamicIsland-<versión>-win-x64.zip`, ~71 MB): no necesita nada, .NET va incluido.
+   - **Lite** (`DynamicIsland-<versión>-win-x64-lite.zip`, ~8 MB): requiere el [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
 2. Descomprímelo en una carpeta, por ejemplo `C:\Programas\DynamicIsland`.
-3. Abre `DynamicIsland.exe`. No necesitas instalar .NET: va incluido (el zip pesa unos 70 MB).
+3. Abre `DynamicIsland.exe`.
 
 > **Aviso de Windows SmartScreen.** El `.exe` no está firmado digitalmente, así que la primera vez Windows puede mostrar "Windows protegió su PC". Para abrirlo igual, haz clic en **Más información** → **Ejecutar de todas formas**. Si prefieres no hacerlo, puedes [compilarlo tú mismo](#compilar-desde-el-código).
 
@@ -47,7 +49,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú 
 
 ## Rendimiento
 
-Medido en Windows 11, con un monitor de 1920x1080 (la memoria, con el `.exe` del Release):
+Medido en Windows 11, con un monitor de 1920x1080 y los `.exe` del Release:
 
 | Situación | CPU (de un núcleo) |
 |---|---|
@@ -57,10 +59,10 @@ Medido en Windows 11, con un monitor de 1920x1080 (la memoria, con el `.exe` del
 | Temporizador corriendo, expandida | ~0,4 % |
 | Oculta por pantalla completa, con música | 0 % |
 
-| Memoria | |
-|---|---|
-| Memoria privada | ~126 MB |
-| Conjunto de trabajo | ~256 MB (incluye el `.exe` de 75 MB, que se carga completo en memoria) |
+| Memoria en reposo | Completa | Lite |
+|---|---|---|
+| Memoria privada | ~68 MB | ~67 MB |
+| Conjunto de trabajo | ~139 MB | ~137 MB |
 
 Los temporizadores se calculan con un reloj de alta precisión y solo redibujan una vez por segundo; las animaciones usan resortes propios que se detienen al llegar a su destino, y la detección de pantalla completa reacciona a eventos de Windows en vez de consultar periódicamente.
 
@@ -109,8 +111,7 @@ Para generar el mismo `.exe` que el Release:
 
 ```powershell
 dotnet publish src/DynamicIsland -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
-  -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
 ```
 
 Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errores no controlados se registran en `%AppData%\DynamicIsland\logs`.
@@ -138,6 +139,6 @@ Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errore
 
 **DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, microphone use, a stopwatch and a timer, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
 
-**Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe` (.NET is included). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
+**Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe`. The full zip includes .NET; the lite one needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
 
 **Build:** `dotnet build`, `dotnet test`, `dotnet run --project src/DynamicIsland` (requires the .NET 8 SDK). Licensed under MIT.

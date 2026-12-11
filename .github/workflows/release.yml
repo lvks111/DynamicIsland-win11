@@ -28,30 +28,45 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release
 
-      # Un solo .exe con todo adentro, incluido .NET. Sin trimming: WPF no lo soporta bien.
-      - name: Publish
+      # Completa: un solo .exe con todo adentro, incluido .NET. Sin trimming: WPF no lo soporta bien.
+      # Sin comprimir el .exe: comprimido se descomprime entero en memoria al abrir, y el zip ya comprime.
+      - name: Publish (completa)
         run: >
           dotnet publish src/DynamicIsland/DynamicIsland.csproj
           --configuration Release
           --runtime win-x64
           --self-contained true
-          --output publish
+          --output publish/full
           -p:Version=${{ steps.version.outputs.value }}
           -p:PublishSingleFile=true
-          -p:EnableCompressionInSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:PublishTrimmed=false
+          -p:DebugType=none
+
+      # Lite: usa el .NET 8 Desktop Runtime instalado en el equipo.
+      - name: Publish (lite)
+        run: >
+          dotnet publish src/DynamicIsland/DynamicIsland.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained false
+          --output publish/lite
+          -p:Version=${{ steps.version.outputs.value }}
+          -p:PublishSingleFile=true
           -p:DebugType=none
 
       - name: Zip
         shell: pwsh
         run: |
-          $zip = "DynamicIsland-${{ steps.version.outputs.value }}-win-x64.zip"
-          Compress-Archive -Path publish/* -DestinationPath $zip
-          "ZIP=$zip" >> $env:GITHUB_ENV
+          $name = "DynamicIsland-${{ steps.version.outputs.value }}-win-x64"
+          Compress-Archive -Path publish/full/* -DestinationPath "$name.zip"
+          Compress-Archive -Path publish/lite/* -DestinationPath "$name-lite.zip"
+          "NAME=$name" >> $env:GITHUB_ENV
 
       - name: GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.ZIP }}
+          files: |
+            ${{ env.NAME }}.zip
+            ${{ env.NAME }}-lite.zip
           generate_release_notes: true
