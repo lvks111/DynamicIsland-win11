@@ -30,6 +30,7 @@ public sealed class VolumeActivity : IIslandActivity
     public bool IsActive { get; private set; }
 
     public bool IsTransient => true;
+    public bool ShowsOverFullscreen => true;
     public TimeSpan Duration => IslandMetrics.VolumeDuration;
     public IslandShape CompactShape => IslandMetrics.Volume;
     public IslandShape ExpandedShape => IslandMetrics.Volume;

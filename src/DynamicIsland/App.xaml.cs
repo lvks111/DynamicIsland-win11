@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
@@ -19,6 +20,7 @@ public partial class App : Application
     private VolumeService? _volume;
     private PrivacyService? _privacy;
     private TrayIcon? _tray;
+    private ScreenCoordinator? _screen;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -51,14 +53,18 @@ public partial class App : Application
         controller.Add(new TimerAlertActivity(timer, new AlarmSound(), UiScheduler.After));
         controller.Add(launcher);
 
-        var menu = new TrayMenu(new SettingsService(), stopwatch, timer);
+        var settings = new SettingsService();
+        var window = new IslandWindow(controller);
+        _screen = new ScreenCoordinator(window, controller, settings);
+
+        var menu = new TrayMenu(settings, stopwatch, timer, () => _screen.Monitors);
+        menu.ScreenSettingsChanged += _screen.Update;
 #if DEBUG
         var test = new TestActivity();
         controller.Add(test);
         menu.AddToggle("Probar burbuja", isOn => test.IsActive = isOn);
 #endif
 
-        var window = new IslandWindow(controller);
         window.WheelScrolled += volume.Scroll;
         window.MiddleClicked += volume.ToggleMute;
         window.RightClicked += launcher.Toggle;
@@ -66,7 +72,10 @@ public partial class App : Application
         _privacy.Changed += (_, _) => window.SetIndicator(CreateIndicator(_privacy.Current));
 
         MainWindow = window;
-        window.Show();
+
+        // Se muestra sola cuando ya sabe en qué monitor va, y solo si no hay pantalla completa.
+        new WindowInteropHelper(window).EnsureHandle();
+        _screen.Start();
 
         _tray = new TrayIcon(menu);
         _privacy.Start();
@@ -80,6 +89,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _tray?.Dispose();
+        _screen?.Dispose();
         _media?.Dispose();
         _meter?.Dispose();
         _volume?.Dispose();

@@ -1,18 +1,30 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace DynamicIsland.Services;
 
 public sealed class AppSettings
 {
     public bool StartWithWindows { get; set; }
+    public FullscreenMode FullscreenMode { get; set; } = FullscreenMode.OnlyAlerts;
+    public MonitorMode MonitorMode { get; set; } = MonitorMode.Primary;
+
+    /// <summary>Nombre del dispositivo (\\.\DISPLAY2) con MonitorMode.Fixed.</summary>
+    public string? MonitorDevice { get; set; }
 }
 
 /// <summary>Guarda los ajustes en %AppData%\DynamicIsland\settings.json.</summary>
 public sealed class SettingsService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+
+        // Por nombre y no por número: el archivo se entiende y resiste que se reordenen.
+        Converters = { new JsonStringEnumConverter() },
+    };
 
     private readonly string _path;
 
@@ -48,7 +60,7 @@ public sealed class SettingsService
         try
         {
             if (File.Exists(_path))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path)) ?? new AppSettings();
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), JsonOptions) ?? new AppSettings();
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {

@@ -1,3 +1,4 @@
+using System.Windows;
 using DynamicIsland.Native;
 
 namespace DynamicIsland.Services;
@@ -7,24 +8,21 @@ public static class ScreenPositioner
     private const double DefaultDpi = 96;
 
     /// <summary>
-    /// Centra la ventana en el borde superior del monitor principal.
-    /// Trabaja en píxeles físicos para no depender del DPI del monitor en que esté la ventana.
+    /// Centra la ventana en el borde superior del monitor, con el tamaño que le corresponde a su escala.
+    /// Trabaja en píxeles físicos para no depender del DPI del monitor en que esté la ventana ahora.
     /// </summary>
-    public static void PlaceAtTopCenter(IntPtr hwnd, double widthDip, double heightDip)
+    public static void PlaceAtTopCenter(IntPtr hwnd, MonitorInfo monitor, double widthDip, double heightDip)
     {
-        // El monitor principal siempre contiene el punto (0, 0).
-        IntPtr monitor = Win32.MonitorFromPoint(default, Win32.MONITOR_DEFAULTTOPRIMARY);
+        Rect bounds = monitor.Bounds;
+        var center = new Win32.POINT { X = (int)(bounds.Left + bounds.Width / 2), Y = (int)(bounds.Top + bounds.Height / 2) };
+        IntPtr handle = Win32.MonitorFromPoint(center, Win32.MONITOR_DEFAULTTOPRIMARY);
 
-        // Puede fallar un instante mientras cambian las pantallas; otro evento volverá a llamar.
-        if (!Win32.TryGetMonitorBounds(monitor, out Win32.RECT bounds))
-            return;
-
-        double scale = Win32.GetMonitorDpi(monitor) / DefaultDpi;
+        double scale = Win32.GetMonitorDpi(handle) / DefaultDpi;
         int width = (int)Math.Round(widthDip * scale);
         int height = (int)Math.Round(heightDip * scale);
-        int x = bounds.Left + (bounds.Right - bounds.Left - width) / 2;
+        int x = (int)bounds.Left + ((int)bounds.Width - width) / 2;
 
-        Win32.SetWindowPos(hwnd, IntPtr.Zero, x, bounds.Top, width, height,
+        Win32.SetWindowPos(hwnd, IntPtr.Zero, x, (int)bounds.Top, width, height,
             Win32.SWP_NOZORDER | Win32.SWP_NOACTIVATE);
     }
 }

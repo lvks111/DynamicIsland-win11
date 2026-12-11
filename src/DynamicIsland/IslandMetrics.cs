@@ -110,6 +110,11 @@ public static class IslandMetrics
     /// <summary>Margen antes de ocultar la música, por si vuelve enseguida (anuncios, cambios de canción).</summary>
     public static readonly TimeSpan MusicHideDelay = TimeSpan.FromSeconds(1.5);
 
+    // Pantalla completa y cambio de monitor.
+    public const double ConcealedScale = 0.9;
+    public static readonly TimeSpan ConcealDuration = TimeSpan.FromMilliseconds(220);
+    public static readonly TimeSpan MonitorFadeDuration = TimeSpan.FromMilliseconds(150);
+
     // Hover.
     public static readonly TimeSpan ExpandDelay = TimeSpan.FromMilliseconds(60);
     public static readonly TimeSpan CollapseDelay = TimeSpan.FromMilliseconds(350);

@@ -17,7 +17,13 @@
         FontFamily="Segoe UI Variable Display, Segoe UI">
 
     <!-- Sin Background: todo lo que queda fuera de la píldora y la burbuja deja pasar los clics. -->
-    <Grid Margin="{x:Static local:IslandMetrics.PillMargin}">
+    <!-- Empieza invisible: aparece cuando se sabe en qué monitor va y si hay pantalla completa. -->
+    <Grid x:Name="Root" Margin="{x:Static local:IslandMetrics.PillMargin}" Opacity="0" RenderTransformOrigin="0.5,0">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="RootScale"
+                            ScaleX="{x:Static local:IslandMetrics.ConcealedScale}"
+                            ScaleY="{x:Static local:IslandMetrics.ConcealedScale}" />
+        </Grid.RenderTransform>
 
         <!-- Burbuja secundaria: va detrás de la píldora, para nacer desde su interior. -->
         <Border x:Name="Bubble"

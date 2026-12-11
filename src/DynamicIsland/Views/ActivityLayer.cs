@@ -24,6 +24,16 @@ public sealed class ActivityLayer : Grid
         IsHitTestVisible = false;
     }
 
+    private bool _isShown;
+    private bool _isSuspended;
+
+    /// <summary>Con la isla oculta, la vista se entera de que no se ve, aunque su capa siga activa.</summary>
+    public void SetSuspended(bool isSuspended)
+    {
+        _isSuspended = isSuspended;
+        NotifyView();
+    }
+
     public void Show(TimeSpan delay)
     {
         SetShown(true);
@@ -39,8 +49,13 @@ public sealed class ActivityLayer : Grid
     private void SetShown(bool isShown)
     {
         IsHitTestVisible = isShown;
+        _isShown = isShown;
+        NotifyView();
+    }
 
+    private void NotifyView()
+    {
         if (_view is IIslandView islandView)
-            islandView.IsShown = isShown;
+            islandView.IsShown = _isShown && !_isSuspended;
     }
 }

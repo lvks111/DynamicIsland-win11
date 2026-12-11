@@ -37,6 +37,7 @@ public sealed class TimerAlertActivity : IIslandActivity
     public bool IsActive { get; private set; }
     public bool IsAlwaysExpanded => true;
     public bool PulsesOnShow => true;
+    public bool ShowsOverFullscreen => true;
     public IslandShape CompactShape => IslandMetrics.TimerAlert;
     public IslandShape ExpandedShape => IslandMetrics.TimerAlert;
 

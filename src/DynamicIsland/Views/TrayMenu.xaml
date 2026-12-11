@@ -91,6 +91,13 @@
         <MenuItem Header="25 min" Tag="25" Click="TimerItem_Click" />
         <MenuItem x:Name="CancelTimerItem" Header="Cancelar" Click="CancelTimerItem_Click" />
     </MenuItem>
+    <MenuItem x:Name="FullscreenMenu" Header="Pantalla completa">
+        <MenuItem Header="Solo alertas" Tag="OnlyAlerts" Click="FullscreenItem_Click" />
+        <MenuItem Header="Ocultar siempre" Tag="HideAlways" Click="FullscreenItem_Click" />
+        <MenuItem Header="Mostrar siempre" Tag="ShowAlways" Click="FullscreenItem_Click" />
+    </MenuItem>
+    <!-- Los monitores pueden cambiar: se llena al abrir el menú. -->
+    <MenuItem x:Name="MonitorMenu" Header="Monitor" />
     <MenuItem x:Name="StartupItem" Header="Iniciar con Windows" IsCheckable="True" Click="StartupItem_Click" />
     <MenuItem Header="Salir" Click="ExitItem_Click" />
 </ContextMenu>

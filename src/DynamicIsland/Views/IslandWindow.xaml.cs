@@ -3,13 +3,13 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using DynamicIsland.Activities;
 using DynamicIsland.Animation;
 using DynamicIsland.Models;
 using DynamicIsland.Native;
 using DynamicIsland.Services;
-using Microsoft.Win32;
 
 namespace DynamicIsland.Views;
 
@@ -55,6 +55,13 @@ public partial class IslandWindow : Window
     private bool _isDotVisible;
     private IslandShape _shape = IslandMetrics.Compact;
 
+    // Oculta por pantalla completa; al principio, hasta que se sabe dónde va.
+    private bool _isConcealed = true;
+
+    // Cada desvanecimiento o cambio de monitor invalida lo que quedaba pendiente del anterior.
+    private int _transition;
+    private bool _isSuspended;
+
     public IslandWindow(IslandController controller)
     {
         InitializeComponent();
@@ -84,6 +91,108 @@ public partial class IslandWindow : Window
     /// <summary>El mouse salió de la isla y pasó la espera.</summary>
     public event Action? HoverEnded;
 
+    /// <summary>Monitor donde está; null hasta la primera llamada a PlaceOn.</summary>
+    public MonitorInfo? Monitor { get; private set; }
+
+    /// <summary>La lleva a un monitor. Si estaba a la vista en otro, desaparece y reaparece allá.</summary>
+    public void PlaceOn(MonitorInfo monitor)
+    {
+        if (monitor == Monitor)
+            return;
+
+        bool isJump = Monitor is not null && Monitor.Device != monitor.Device && IsVisible && !_isConcealed;
+        Monitor = monitor;
+
+        if (!isJump)
+        {
+            Reposition();
+            return;
+        }
+
+        // Deslizarse por la pantalla hasta el otro monitor se vería raro: salta con un fundido.
+        CollapseHover();
+        int transition = ++_transition;
+
+        FadeRoot(0, 1, IslandMetrics.MonitorFadeDuration, () =>
+        {
+            if (transition != _transition)
+                return;
+
+            Reposition();
+            FadeRoot(1, 1, IslandMetrics.MonitorFadeDuration);
+        });
+    }
+
+    /// <summary>La oculta con un fundido, o la vuelve a mostrar.</summary>
+    public void SetConcealed(bool isConcealed)
+    {
+        if (isConcealed == _isConcealed)
+            return;
+
+        _isConcealed = isConcealed;
+        int transition = ++_transition;
+
+        if (isConcealed)
+        {
+            CollapseHover();
+
+            // Oculta del todo al terminar: así no se dibuja nada mientras tanto.
+            FadeRoot(0, IslandMetrics.ConcealedScale, IslandMetrics.ConcealDuration, () =>
+            {
+                if (transition != _transition)
+                    return;
+
+                Hide();
+                SuspendLayers(true);
+            });
+            return;
+        }
+
+        if (!IsVisible)
+        {
+            SuspendLayers(false);
+            Reposition();
+            Show();
+            ReaffirmTopmost();
+        }
+
+        FadeRoot(1, 1, IslandMetrics.ConcealDuration);
+    }
+
+    /// <summary>Oculta, nada se anima: las vistas creen que no se ven.</summary>
+    private void SuspendLayers(bool isSuspended)
+    {
+        _isSuspended = isSuspended;
+
+        foreach (ActivityLayer layer in AllLayers())
+            layer.SetSuspended(isSuspended);
+    }
+
+    private IEnumerable<ActivityLayer> AllLayers() =>
+        _layers.Values.Concat(_rows.Values.OfType<ActivityLayer>()).Append(_indicatorLayer);
+
+    /// <summary>Vuelve a ponerla encima de todo, por si otra app se le puso delante.</summary>
+    public void ReaffirmTopmost()
+    {
+        if (_handle != IntPtr.Zero)
+            WindowEvents.ReaffirmTopmost(_handle);
+    }
+
+    private void FadeRoot(double opacity, double scale, TimeSpan duration, Action? completed = null)
+    {
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fade = new DoubleAnimation(opacity, duration) { EasingFunction = easing };
+
+        if (completed is not null)
+            fade.Completed += (_, _) => completed();
+
+        var grow = new DoubleAnimation(scale, duration) { EasingFunction = easing };
+
+        Root.BeginAnimation(OpacityProperty, fade);
+        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+    }
+
     /// <summary>Muestra un aviso sobre cualquier actividad, o lo quita con null.</summary>
     public void SetIndicator(IslandIndicator? indicator)
     {
@@ -108,7 +217,6 @@ public partial class IslandWindow : Window
         HwndSource.FromHwnd(_handle).AddHook(WndProc);
 
         Reposition();
-        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
     }
 
     /// <summary>Impide que un clic en los controles le quite el foco a la ventana activa.</summary>
@@ -131,8 +239,6 @@ public partial class IslandWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        // Es un evento estático: sin esto, retendría la ventana en memoria.
-        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         _handle = IntPtr.Zero;
         _hoverTimer.Stop();
         _shapeTimer.Stop();
@@ -142,13 +248,10 @@ public partial class IslandWindow : Window
         base.OnClosed(e);
     }
 
-    private void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
-        Dispatcher.BeginInvoke(Reposition);
-
     private void Reposition()
     {
-        if (_handle != IntPtr.Zero)
-            ScreenPositioner.PlaceAtTopCenter(_handle, IslandMetrics.CanvasWidth, IslandMetrics.CanvasHeight);
+        if (_handle != IntPtr.Zero && Monitor is not null)
+            ScreenPositioner.PlaceAtTopCenter(_handle, Monitor, IslandMetrics.CanvasWidth, IslandMetrics.CanvasHeight);
     }
 
     private void Island_MouseEnter(object sender, MouseEventArgs e)
@@ -238,20 +341,36 @@ public partial class IslandWindow : Window
     private void OnHoverTimerTick(object? sender, EventArgs e)
     {
         _hoverTimer.Stop();
-        _isExpanded = !_isExpanded;
 
-        if (!_isExpanded)
+        if (_isExpanded)
         {
-            _bubbleClickArea = null;
-            _controller.EndPeek();
-            HoverEnded?.Invoke();
+            CollapseHover();
+            return;
         }
-        else if (_isHoverFromBubble)
+
+        _isExpanded = true;
+
+        if (_isHoverFromBubble)
         {
             _bubbleClickArea = GetBubbleArea();
             _controller.Peek();
         }
 
+        UpdateIsland();
+    }
+
+    /// <summary>Se contrae como si el mouse hubiera salido.</summary>
+    private void CollapseHover()
+    {
+        _hoverTimer.Stop();
+
+        if (!_isExpanded)
+            return;
+
+        _isExpanded = false;
+        _bubbleClickArea = null;
+        _controller.EndPeek();
+        HoverEnded?.Invoke();
         UpdateIsland();
     }
 
@@ -411,6 +530,7 @@ public partial class IslandWindow : Window
                 _ => activity.CreateBubbleView(),
             });
 
+            layer.SetSuspended(_isSuspended);
             (slot == Slot.Bubble ? BubbleContent : PillContent).Children.Add(layer);
             _layers[(activity, slot)] = layer;
         }
@@ -434,6 +554,7 @@ public partial class IslandWindow : Window
             if (activity.CreateRowView() is { } view)
             {
                 row = new ActivityLayer(view);
+                row.SetSuspended(_isSuspended);
                 PillContent.Children.Add(row);
             }
 
