@@ -10,7 +10,7 @@ public interface IAlarmSound
     void Stop();
 }
 
-/// <summary>Alarma de Windows, en bucle.</summary>
+/// <summary>Windows alarm sound, on a loop.</summary>
 public sealed class AlarmSound : IAlarmSound
 {
     private static readonly string SoundPath = Path.Combine(
@@ -27,8 +27,8 @@ public sealed class AlarmSound : IAlarmSound
         }
         catch (Exception ex)
         {
-            // Sin el archivo o sin dispositivo de audio, la alerta sigue siendo visible.
-            Debug.WriteLine($"No se pudo reproducir la alarma: {ex.Message}");
+            // Without the file or without an audio device, the alert is still visible.
+            Debug.WriteLine($"Couldn't play the alarm: {ex.Message}");
         }
     }
 

@@ -7,7 +7,7 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Fila de miniaturas de la bandeja. Si no caben, se desplaza con la rueda.</summary>
+/// <summary>Row of shelf thumbnails. If they don't fit, the wheel scrolls it.</summary>
 public partial class ShelfView : UserControl, IIslandView
 {
     private const double WheelNotch = 120;
@@ -39,7 +39,7 @@ public partial class ShelfView : UserControl, IIslandView
             if (!_isShown)
                 return;
 
-            // Pudieron mover o borrar archivos mientras no se veía.
+            // Files may have been moved or deleted while it wasn't visible.
             foreach (ShelfItemView view in Row.Children)
                 view.Refresh();
         }
@@ -47,11 +47,11 @@ public partial class ShelfView : UserControl, IIslandView
 
     private void UpdateItems()
     {
-        // Al vaciarse, conserva las miniaturas mientras se desvanece.
+        // When cleared, it keeps the thumbnails while it fades out.
         if (!_isShown || !_shelf.IsActive)
             return;
 
-        // Se reutilizan las vistas para no volver a generar las miniaturas.
+        // The views are reused so as not to generate the thumbnails again.
         Dictionary<ShelfItem, ShelfItemView> existing = Row.Children.Cast<ShelfItemView>().ToDictionary(view => view.Item);
 
         for (int i = 0; i < _shelf.Items.Count; i++)
@@ -74,7 +74,7 @@ public partial class ShelfView : UserControl, IIslandView
 
     private void OnMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        // Aquí la rueda desplaza la fila, no cambia el volumen, aunque todo quepa.
+        // Here the wheel scrolls the row and doesn't change the volume, even if everything fits.
         e.Handled = true;
         ScrollTo(_offset.Target + e.Delta / WheelNotch * IslandMetrics.ShelfItemWidth);
     }

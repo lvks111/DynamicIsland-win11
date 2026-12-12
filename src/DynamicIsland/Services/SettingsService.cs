@@ -5,10 +5,10 @@ using DynamicIsland.Activities;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Guarda los ajustes en %AppData%\DynamicIsland\settings.json y avisa cuando cambian.</summary>
+/// <summary>Stores the settings in %AppData%\DynamicIsland\settings.json and reports when they change.</summary>
 public sealed class SettingsService
 {
-    // Un slider cambia el valor muchas veces seguidas: se guarda cuando se queda quieto.
+    // A slider changes the value many times in a row: it is saved once it stays still.
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
 
     private readonly string _path;
@@ -21,9 +21,9 @@ public sealed class SettingsService
     {
     }
 
-    /// <param name="path">El archivo.</param>
-    /// <param name="schedule">Espera antes de guardar; null para guardar al instante.</param>
-    /// <param name="setStartup">Activa o desactiva el inicio con Windows; devuelve si se pudo. null para no tocarlo.</param>
+    /// <param name="path">The file.</param>
+    /// <param name="schedule">Delay before saving; null to save right away.</param>
+    /// <param name="setStartup">Turns starting with Windows on or off; returns whether it could. null to leave it alone.</param>
     public SettingsService(string path, Scheduler? schedule = null, Func<bool, bool>? setStartup = null)
     {
         _path = path;
@@ -41,12 +41,12 @@ public sealed class SettingsService
         }
     }
 
-    /// <summary>Siempre es el mismo objeto. Para cambiarlo, usar Update.</summary>
+    /// <summary>Always the same object. To change it, use Update.</summary>
     public AppSettings Current { get; }
 
     public event Action? Changed;
 
-    /// <summary>Cambia los ajustes, avisa al instante y los guarda poco después.</summary>
+    /// <summary>Changes the settings, reports it right away and saves them shortly after.</summary>
     public void Update(Action<AppSettings> change)
     {
         bool startsWithWindows = Current.StartWithWindows;
@@ -54,7 +54,7 @@ public sealed class SettingsService
         change(Current);
         Current.Normalize();
 
-        // Vive en el registro: si Windows no lo permitió, el ajuste vuelve a como estaba.
+        // It lives in the registry: if Windows didn't allow it, the setting goes back to how it was.
         if (Current.StartWithWindows != startsWithWindows && !_setStartup(Current.StartWithWindows))
             Current.StartWithWindows = startsWithWindows;
 
@@ -62,7 +62,7 @@ public sealed class SettingsService
         Changed?.Invoke();
     }
 
-    /// <summary>Guarda lo que estuviera esperando.</summary>
+    /// <summary>Saves whatever was waiting.</summary>
     public void Flush()
     {
         if (_cancelSave is not null)
@@ -86,11 +86,11 @@ public sealed class SettingsService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudieron guardar los ajustes: {ex.Message}");
+            Debug.WriteLine($"Couldn't save the settings: {ex.Message}");
         }
     }
 
-    /// <summary>Valores por defecto si el archivo no existe o está dañado.</summary>
+    /// <summary>Default values if the file doesn't exist or is damaged.</summary>
     private AppSettings Load(out bool isMigrated)
     {
         isMigrated = false;
@@ -102,7 +102,7 @@ public sealed class SettingsService
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException or IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudieron leer los ajustes: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the settings: {ex.Message}");
         }
 
         return new AppSettings();

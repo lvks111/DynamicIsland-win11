@@ -14,7 +14,7 @@
         <Grid Width="{x:Static local:IslandMetrics.ShelfThumbnailSize}"
               Height="{x:Static local:IslandMetrics.ShelfThumbnailSize}">
             <Grid x:Name="Picture">
-                <!-- Ícono genérico, hasta que esté la miniatura. -->
+                <!-- Generic icon, until the thumbnail is ready. -->
                 <Border x:Name="Placeholder" Background="#2C2C2E" CornerRadius="10">
                     <TextBlock x:Name="Icon" Style="{StaticResource Glyph}" FontSize="20" Foreground="#8E8E93" />
                 </Border>

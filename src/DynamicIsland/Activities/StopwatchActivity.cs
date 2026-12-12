@@ -32,10 +32,10 @@ public sealed class StopwatchActivity : IIslandActivity
 
     public event EventHandler? Changed;
 
-    /// <summary>Cambió el segundo.</summary>
+    /// <summary>The second changed.</summary>
     public event EventHandler? Ticked;
 
-    /// <summary>Lo inicia, o lo reanuda si estaba en pausa.</summary>
+    /// <summary>Starts it, or resumes it if it was paused.</summary>
     public void Start()
     {
         IsActive = true;
@@ -56,7 +56,7 @@ public sealed class StopwatchActivity : IIslandActivity
         Update();
     }
 
-    /// <summary>Vuelve a cero y se cierra.</summary>
+    /// <summary>Goes back to zero and closes.</summary>
     public void Reset()
     {
         IsActive = false;
@@ -82,7 +82,7 @@ public sealed class StopwatchActivity : IIslandActivity
         if (!IsRunning)
             return;
 
-        // Justo en el cambio de segundo.
+        // Right when the second changes.
         TimeSpan delay = Second - TimeSpan.FromTicks(Elapsed.Ticks % Second.Ticks);
 
         _cancelTick = _schedule(delay, () =>

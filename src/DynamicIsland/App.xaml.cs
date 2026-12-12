@@ -7,7 +7,7 @@ namespace DynamicIsland;
 
 public partial class App : Application
 {
-    // Se conserva durante toda la ejecución: mientras exista, ninguna otra isla se abre.
+    // Kept for the whole run: while it exists, no other island opens.
     private Mutex? _instanceMutex;
     private IslandHost? _host;
     private TrayIcon? _tray;
@@ -18,7 +18,7 @@ public partial class App : Application
         base.OnStartup(e);
         ListenForErrors();
 
-        // Con --demo no se usa ningún servicio real, así que puede abrirse junto a la isla normal.
+        // With --demo no real service is used, so it can open next to the normal island.
         if (DemoScript.IsRequested(e.Args))
         {
             new DemoScript(DemoScript.IsLoopRequested(e.Args)).Start();
@@ -47,21 +47,21 @@ public partial class App : Application
 
     private void ListenForErrors()
     {
-        // En el hilo de la interfaz: se registra y la app sigue, porque casi siempre falla solo una acción.
+        // On the UI thread: it is logged and the app goes on, because usually just one action fails.
         DispatcherUnhandledException += (_, e) =>
         {
-            _log.Write("Interfaz", e.Exception);
+            _log.Write("UI", e.Exception);
             e.Handled = true;
         };
 
-        // Una tarea que falló sin que nadie esperara su resultado.
+        // A task that failed with nobody waiting for its result.
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
-            _log.Write("Tarea", e.Exception);
+            _log.Write("Task", e.Exception);
             e.SetObserved();
         };
 
-        // En otro hilo no hay forma de seguir: al menos queda registrado.
+        // On another thread there is no way to go on: at least it gets logged.
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             if (e.ExceptionObject is Exception exception)

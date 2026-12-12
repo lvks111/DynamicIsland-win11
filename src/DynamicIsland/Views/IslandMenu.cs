@@ -5,12 +5,12 @@ using DynamicIsland.Native;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Menú contextual de la isla, con el mismo aspecto que el de la bandeja del sistema.</summary>
+/// <summary>Context menu of the island, with the same look as the system tray one.</summary>
 public sealed class IslandMenu : ContextMenu
 {
     private static readonly TimeSpan WatchInterval = TimeSpan.FromMilliseconds(50);
 
-    // La isla nunca se activa, así que Windows no avisa de los clics afuera: se vigilan mientras está abierto.
+    // The island is never activated, so Windows doesn't report clicks outside: they are watched while it is open.
     private readonly DispatcherTimer _watch = new() { Interval = WatchInterval };
 
     public IslandMenu()
@@ -31,7 +31,7 @@ public sealed class IslandMenu : ContextMenu
     {
         base.OnOpened(e);
 
-        // Descarta las pulsaciones anteriores, como el clic que lo abrió.
+        // Discards previous presses, like the click that opened it.
         Win32.WasMouseClicked();
         Win32.WasEscapePressed();
         _watch.Start();

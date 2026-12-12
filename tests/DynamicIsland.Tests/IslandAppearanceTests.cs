@@ -9,18 +9,18 @@ public class IslandAppearanceTests
     [InlineData(IslandBounce.Soft, 0.9)]
     [InlineData(IslandBounce.Normal, 0.78)]
     [InlineData(IslandBounce.Strong, 0.65)]
-    public void Cada_rebote_tiene_su_amortiguacion(IslandBounce bounce, double dampingRatio) =>
+    public void Each_bounce_has_its_damping(IslandBounce bounce, double dampingRatio) =>
         Assert.Equal(dampingRatio, IslandAppearance.From(new AppSettings { Bounce = bounce }).DampingRatio);
 
     [Theory]
     [InlineData(IslandSpeed.Slow, 0.5)]
     [InlineData(IslandSpeed.Normal, 0.38)]
     [InlineData(IslandSpeed.Fast, 0.28)]
-    public void Cada_velocidad_tiene_su_duracion(IslandSpeed speed, double response) =>
+    public void Each_speed_has_its_duration(IslandSpeed speed, double response) =>
         Assert.Equal(response, IslandAppearance.From(new AppSettings { Speed = speed }).Response);
 
     [Fact]
-    public void Mas_rebote_se_pasa_mas_y_mas_velocidad_llega_antes()
+    public void More_bounce_overshoots_more_and_more_speed_arrives_sooner()
     {
         Assert.True(Overshoot(IslandBounce.Soft) < Overshoot(IslandBounce.Normal));
         Assert.True(Overshoot(IslandBounce.Normal) < Overshoot(IslandBounce.Strong));
@@ -33,7 +33,7 @@ public class IslandAppearanceTests
     [InlineData(80, 0, 400, 176)]
     [InlineData(100, 6, 500, 226)]
     [InlineData(130, 16, 650, 302)]
-    public void La_ventana_crece_con_el_tamano_y_la_separacion_no_se_escala(int size, int margin, double width, double height)
+    public void The_window_grows_with_the_size_and_the_margin_is_not_scaled(int size, int margin, double width, double height)
     {
         var window = IslandAppearance.From(new AppSettings { IslandSize = size, TopMargin = margin }).WindowSize;
 
@@ -42,9 +42,9 @@ public class IslandAppearanceTests
     }
 
     [Fact]
-    public void En_el_lienzo_cabe_la_isla_mas_grande_con_el_mayor_rebote()
+    public void The_canvas_fits_the_largest_island_with_the_largest_bounce()
     {
-        // La música expandida, con la burbuja a un lado y las dos filas extra abajo.
+        // The expanded music, with the bubble on one side and the two extra rows below.
         IslandShape largest = IslandMetrics.ExpandedMusic;
         double height = largest.Height + IslandMetrics.IndicatorRowHeight + IslandMetrics.ActivityRowHeight;
         double bounce = 1 + Overshoot(IslandBounce.Strong);
@@ -56,7 +56,7 @@ public class IslandAppearanceTests
         Assert.True(IslandMetrics.Compact.Height + (height - IslandMetrics.Compact.Height) * bounce <= IslandMetrics.CanvasHeight);
     }
 
-    /// <summary>Cuánto se pasa del destino, como fracción del recorrido.</summary>
+    /// <summary>How far it goes past the target, as a fraction of the distance.</summary>
     private static double Overshoot(IslandBounce bounce)
     {
         var spring = CreateSpring(new AppSettings { Bounce = bounce });

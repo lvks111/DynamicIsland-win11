@@ -29,7 +29,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Sin_musica_el_temporizador_va_en_la_pildora_y_el_cronometro_en_la_burbuja()
+    public void Without_music_the_timer_goes_in_the_pill_and_the_stopwatch_in_the_bubble()
     {
         _stopwatch.Start();
         _timer.Start(TimeSpan.FromMinutes(1));
@@ -38,7 +38,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Con_musica_el_cronometro_va_en_la_burbuja()
+    public void With_music_the_stopwatch_goes_in_the_bubble()
     {
         _stopwatch.Start();
         _music.Set(true);
@@ -47,7 +47,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Con_musica_y_ambos_el_temporizador_gana_la_burbuja()
+    public void With_music_and_both_the_timer_wins_the_bubble()
     {
         _stopwatch.Start();
         _timer.Start(TimeSpan.FromMinutes(1));
@@ -57,7 +57,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Al_terminar_la_alerta_tapa_la_musica_y_suena()
+    public void When_done_the_alert_covers_the_music_and_sounds()
     {
         _music.Set(true);
         Finish();
@@ -67,7 +67,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Al_terminar_pasa_directo_a_la_alerta()
+    public void When_done_goes_straight_to_the_alert()
     {
         _timer.Start(TimeSpan.FromMinutes(1));
 
@@ -79,7 +79,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void El_volumen_no_tapa_la_alerta()
+    public void The_volume_does_not_cover_the_alert()
     {
         Finish();
         _volume.Set(true);
@@ -88,7 +88,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void El_lanzador_no_tapa_la_alerta()
+    public void The_launcher_does_not_cover_the_alert()
     {
         Finish();
         _launcher.Toggle();
@@ -97,7 +97,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Detener_silencia_y_devuelve_la_musica()
+    public void Stopping_silences_it_and_gives_the_music_back()
     {
         _music.Set(true);
         Finish();
@@ -109,7 +109,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Si_nadie_la_toca_se_detiene_al_minuto()
+    public void If_nobody_touches_it_stops_after_a_minute()
     {
         Finish();
 
@@ -123,7 +123,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Un_minuto_mas_silencia_y_vuelve_a_contar()
+    public void One_more_minute_silences_it_and_counts_again()
     {
         Finish();
         _alert.AddMinute();
@@ -138,7 +138,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Una_segunda_alerta_vuelve_a_durar_un_minuto_completo()
+    public void A_second_alert_lasts_a_whole_minute_again()
     {
         Finish();
         _clock.Advance(50);
@@ -150,7 +150,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Iniciar_otro_temporizador_silencia_la_alerta()
+    public void Starting_another_timer_silences_the_alert()
     {
         Finish();
         _launcher.StartTimer(5);
@@ -160,7 +160,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void El_lanzador_tapa_la_musica_y_se_cierra_con_otro_clic()
+    public void The_launcher_covers_the_music_and_closes_with_another_click()
     {
         _music.Set(true);
 
@@ -172,7 +172,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Elegir_en_el_lanzador_lo_cierra()
+    public void Choosing_in_the_launcher_closes_it()
     {
         _launcher.Toggle();
         _launcher.StartStopwatch();

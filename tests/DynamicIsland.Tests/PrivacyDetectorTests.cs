@@ -12,7 +12,7 @@ public class PrivacyDetectorTests
     private static readonly ConsentEntry NeverUsed = new("Microsoft.ScreenSketch_8wekyb3d8bbwe", IsPackaged: true, null);
 
     [Fact]
-    public void Sin_registros_no_hay_nada_en_uso()
+    public void Without_records_nothing_is_in_use()
     {
         PrivacyUsage usage = Detect([], []);
 
@@ -22,66 +22,66 @@ public class PrivacyDetectorTests
     }
 
     [Fact]
-    public void Las_apps_que_ya_terminaron_o_nunca_lo_usaron_no_cuentan()
+    public void Apps_that_already_finished_or_never_used_it_do_not_count()
     {
         Assert.Equal(PrivacyUsage.None, Detect([IdleTeams, NeverUsed], [IdleTeams, NeverUsed]));
     }
 
     [Fact]
-    public void Detecta_el_microfono()
+    public void Detects_the_microphone()
     {
         PrivacyUsage usage = Detect([IdleTeams, Discord, NeverUsed], []);
 
         Assert.True(usage.IsMicrophoneInUse);
         Assert.False(usage.IsCameraInUse);
-        Assert.Equal("Micrófono en uso · Discord", usage.Description);
+        Assert.Equal("Microphone in use · Discord", usage.Description);
     }
 
     [Fact]
-    public void Detecta_la_camara()
+    public void Detects_the_camera()
     {
         PrivacyUsage usage = Detect([], [Zoom]);
 
         Assert.False(usage.IsMicrophoneInUse);
         Assert.True(usage.IsCameraInUse);
-        Assert.Equal("Cámara en uso · Zoom", usage.Description);
+        Assert.Equal("Camera in use · Zoom", usage.Description);
     }
 
     [Fact]
-    public void La_misma_app_con_ambos_se_nombra_una_sola_vez()
+    public void The_same_app_with_both_is_named_only_once()
     {
-        Assert.Equal("Cámara y micrófono en uso · Zoom", Detect([Zoom], [Zoom]).Description);
+        Assert.Equal("Camera and microphone in use · Zoom", Detect([Zoom], [Zoom]).Description);
     }
 
     [Fact]
-    public void Varias_apps_se_nombran_todas()
+    public void Several_apps_are_all_named()
     {
-        Assert.Equal("Micrófono en uso · Discord, Zoom", Detect([Discord, Zoom], []).Description);
+        Assert.Equal("Microphone in use · Discord, Zoom", Detect([Discord, Zoom], []).Description);
     }
 
     [Fact]
-    public void Sin_nombre_de_app_muestra_solo_el_dispositivo()
+    public void Without_an_app_name_shows_only_the_device()
     {
         PrivacyUsage usage = PrivacyDetector.Detect([Discord], [], _ => "");
 
-        Assert.Equal("Micrófono en uso", usage.Description);
+        Assert.Equal("Microphone in use", usage.Description);
     }
 
     [Fact]
-    public void Dos_lecturas_iguales_son_iguales()
+    public void Two_equal_readings_are_equal()
     {
-        // De esto depende que un aviso del registro sin cambios reales no actualice la píldora.
+        // This is what keeps a registry notification without real changes from updating the pill.
         Assert.Equal(Detect([Discord], [Zoom]), Detect([Discord], [Zoom]));
     }
 
     [Fact]
-    public void Al_dejar_de_usarlo_cambia()
+    public void Changes_when_it_stops_being_used()
     {
         Assert.NotEqual(Detect([Discord], []), Detect([Discord with { LastUsedTimeStop = SomeTime }], []));
     }
 
     [Fact]
-    public void Recupera_la_ruta_del_ejecutable()
+    public void Gets_the_executable_path_back()
     {
         Assert.Equal(@"C:\Apps\Discord\Discord.exe", PrivacyDetector.GetExecutablePath(Discord));
     }
@@ -90,33 +90,33 @@ public class PrivacyDetectorTests
     [InlineData("C:#Apps#Discord#Discord.exe", false, "Discord")]
     [InlineData("Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe", true, "WindowsSoundRecorder")]
     [InlineData("SpotifyAB.SpotifyMusic_zpdnekdrzrea0", true, "SpotifyMusic")]
-    public void Deduce_un_nombre_de_la_subclave(string keyName, bool isPackaged, string expected)
+    public void Deduces_a_name_from_the_subkey(string keyName, bool isPackaged, string expected)
     {
         Assert.Equal(expected, PrivacyDetector.GetFallbackName(new ConsentEntry(keyName, isPackaged, 0)));
     }
 
     [Fact]
-    public void Si_el_registro_no_anota_el_uso_valen_los_procesos_que_graban()
+    public void If_the_registry_does_not_record_the_usage_the_recording_processes_count()
     {
-        List<ConsentEntry> merged = PrivacyDetector.MergeMicrophone([IdleTeams, NeverUsed], [@"C:\Apps\Grabadora.exe"]);
+        List<ConsentEntry> merged = PrivacyDetector.MergeMicrophone([IdleTeams, NeverUsed], [@"C:\Apps\Recorder.exe"]);
 
-        Assert.Equal("Micrófono en uso · Grabadora", Detect([.. merged], []).Description);
+        Assert.Equal("Microphone in use · Recorder", Detect([.. merged], []).Description);
     }
 
     [Fact]
-    public void Si_el_registro_anota_el_uso_se_prefiere()
+    public void If_the_registry_records_the_usage_it_is_preferred()
     {
-        List<ConsentEntry> merged = PrivacyDetector.MergeMicrophone([Discord], [@"C:\Apps\Discord\otro.exe"]);
+        List<ConsentEntry> merged = PrivacyDetector.MergeMicrophone([Discord], [@"C:\Apps\Discord\other.exe"]);
 
-        Assert.Equal("Micrófono en uso · Discord", Detect([.. merged], []).Description);
+        Assert.Equal("Microphone in use · Discord", Detect([.. merged], []).Description);
     }
 
     [Fact]
-    public void Un_proceso_sin_ruta_conocida_tambien_cuenta()
+    public void A_process_without_a_known_path_also_counts()
     {
         List<ConsentEntry> merged = PrivacyDetector.MergeMicrophone([], [""]);
 
-        Assert.Equal("Micrófono en uso", Detect([.. merged], []).Description);
+        Assert.Equal("Microphone in use", Detect([.. merged], []).Description);
     }
 
     private static PrivacyUsage Detect(ConsentEntry[] microphone, ConsentEntry[] camera) =>

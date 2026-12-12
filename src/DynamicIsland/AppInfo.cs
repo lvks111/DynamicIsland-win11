@@ -11,12 +11,12 @@ public static class AppInfo
 
     private const string WeatherSiteUrl = "https://open-meteo.com/";
 
-    /// <summary>La del .csproj, o la del tag al publicar. Sin el sufijo con el commit que agrega el SDK.</summary>
+    /// <summary>The one in the .csproj, or the one of the tag when publishing. Without the commit suffix the SDK adds.</summary>
     public static string Version { get; } =
         (Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
             .Split('+')[0];
 
-    /// <summary>Donde se guardan los ajustes, la bandeja de archivos, el último clima y los logs.</summary>
+    /// <summary>Where the settings, the file shelf, the last weather and the logs are stored.</summary>
     public static string DataFolder { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Name);
 
@@ -24,13 +24,13 @@ public static class AppInfo
 
     public static string NameAndVersion => $"{Name} {Version}";
 
-    /// <summary>Abre el repositorio en el navegador predeterminado.</summary>
+    /// <summary>Opens the repository in the default browser.</summary>
     public static void OpenRepository() => Open(RepositoryUrl);
 
-    /// <summary>Abre el sitio del servicio del clima.</summary>
+    /// <summary>Opens the website of the weather service.</summary>
     public static void OpenWeatherSite() => Open(WeatherSiteUrl);
 
-    /// <summary>Abre la carpeta de logs. Si nunca hubo un error, todavía no existe: la crea vacía.</summary>
+    /// <summary>Opens the log folder. If there was never an error it doesn't exist yet: it is created empty.</summary>
     public static void OpenLogs()
     {
         Directory.CreateDirectory(LogsFolder);

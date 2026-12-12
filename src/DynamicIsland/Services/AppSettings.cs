@@ -4,16 +4,16 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Cuánto rebota la isla al cambiar de forma.</summary>
+/// <summary>How much the island bounces when it changes shape.</summary>
 public enum IslandBounce { Soft, Normal, Strong }
 
-/// <summary>Cuánto tarda la isla en cambiar de forma.</summary>
+/// <summary>How long the island takes to change shape.</summary>
 public enum IslandSpeed { Slow, Normal, Fast }
 
-/// <summary>Los valores iniciales son los valores por defecto.</summary>
+/// <summary>The initial values are the default values.</summary>
 public sealed class AppSettings
 {
-    // Límites de lo que se puede elegir; también se aplican a un archivo editado a mano.
+    // Limits of what can be chosen; they also apply to a file edited by hand.
     public const int MinIslandSize = 80;
     public const int MaxIslandSize = 130;
     public const int MaxTopMargin = 16;
@@ -23,39 +23,40 @@ public sealed class AppSettings
     public const int MinVolumeStep = 1;
     public const int MaxVolumeStep = 10;
 
-    /// <summary>Versión del formato del archivo. Ver SettingsFile.</summary>
+    /// <summary>Version of the file format. See SettingsFile.</summary>
     public int SchemaVersion { get; set; } = SettingsFile.CurrentVersion;
 
     // General.
+    public AppLanguage Language { get; set; } = AppLanguage.Automatic;
     public bool StartWithWindows { get; set; }
     public FullscreenMode FullscreenMode { get; set; } = FullscreenMode.OnlyAlerts;
     public MonitorMode MonitorMode { get; set; } = MonitorMode.Primary;
 
-    /// <summary>Nombre del dispositivo (\\.\DISPLAY2) con MonitorMode.Fixed.</summary>
+    /// <summary>Device name (\\.\DISPLAY2) with MonitorMode.Fixed.</summary>
     public string? MonitorDevice { get; set; }
 
-    // Apariencia.
+    // Appearance.
 
-    /// <summary>En porcentaje.</summary>
+    /// <summary>As a percentage.</summary>
     public int IslandSize { get; set; } = 100;
 
-    /// <summary>Separación del borde superior, en DIP.</summary>
+    /// <summary>Distance from the top edge, in DIP.</summary>
     public int TopMargin { get; set; } = 6;
 
     public IslandBounce Bounce { get; set; } = IslandBounce.Normal;
     public IslandSpeed Speed { get; set; } = IslandSpeed.Normal;
 
-    // Comportamiento. Las esperas, en milisegundos.
+    // Behavior. Delays in milliseconds.
     public int ExpandDelay { get; set; } = 60;
     public int CollapseDelay { get; set; } = 350;
     public bool WheelChangesVolume { get; set; } = true;
 
-    /// <summary>Lo que cambia el volumen con cada paso de la rueda, en porcentaje.</summary>
+    /// <summary>How much each wheel step changes the volume, as a percentage.</summary>
     public int VolumeStep { get; set; } = 2;
 
     public bool ClickOpensApp { get; set; } = true;
 
-    // Actividades.
+    // Activities.
     public bool MusicEnabled { get; set; } = true;
     public bool VolumeEnabled { get; set; } = true;
     public bool MicrophoneEnabled { get; set; } = true;
@@ -63,25 +64,25 @@ public sealed class AppSettings
     public bool ShelfEnabled { get; set; } = true;
     public bool TimersEnabled { get; set; } = true;
 
-    /// <summary>Si un elemento se quita de la bandeja de archivos después de soltarlo en otra app.</summary>
+    /// <summary>Whether an item leaves the file shelf after dropping it in another app.</summary>
     public bool ShelfRemoveAfterDrag { get; set; } = true;
 
-    // Clima.
+    // Weather.
 
-    /// <summary>Desactivado, no hay ninguna petición de red.</summary>
+    /// <summary>When off, there are no network requests at all.</summary>
     public bool WeatherEnabled { get; set; } = true;
 
     public WeatherCity WeatherCity { get; set; } = WeatherCity.Default;
     public bool RainAlertEnabled { get; set; } = true;
 
-    /// <summary>En la píldora vacía, sin el mouse encima.</summary>
+    /// <summary>On the empty pill, without the mouse over it.</summary>
     public bool ShowTemperature { get; set; }
 
-    /// <summary>Lo que escribió una versión más nueva: se conserva al guardar.</summary>
+    /// <summary>What a newer version wrote: it is kept when saving.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Unknown { get; set; }
 
-    /// <summary>Lleva cada valor a su rango permitido.</summary>
+    /// <summary>Brings each value into its allowed range.</summary>
     public void Normalize()
     {
         IslandSize = Math.Clamp(IslandSize, MinIslandSize, MaxIslandSize);
@@ -94,7 +95,7 @@ public sealed class AppSettings
             WeatherCity = WeatherCity.Default;
     }
 
-    /// <summary>Vuelve a los valores por defecto sin cambiar de objeto, porque otros guardan la referencia.</summary>
+    /// <summary>Goes back to the default values without changing the object, because others hold the reference.</summary>
     public void Reset()
     {
         var defaults = new AppSettings();

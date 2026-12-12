@@ -5,7 +5,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Avisos de los audífonos: se conectaron, se desconectaron o les queda poca batería.</summary>
+/// <summary>Headphone notices: they connected, disconnected or are running low on battery.</summary>
 public sealed class HeadphonesActivity : IIslandActivity
 {
     private readonly IHeadphonesSource _source;
@@ -21,35 +21,35 @@ public sealed class HeadphonesActivity : IIslandActivity
     public string Id => "headphones";
     public int Priority => 900;
 
-    /// <summary>Solo desde el primer aviso.</summary>
+    /// <summary>Only from the first notice on.</summary>
     public bool IsActive => Device is not null;
 
     public bool IsTransient => true;
     public TimeSpan Duration => IsDisconnected ? IslandMetrics.HeadphonesDisconnectedDuration : IslandMetrics.HeadphonesDuration;
 
-    /// <summary>Uno solo, y solo si queda poca batería.</summary>
+    /// <summary>Just one, and only when the battery is low.</summary>
     public int PulsesOnShow => _notice == HeadphonesChange.Battery ? 1 : 0;
 
     public IslandShape CompactShape => IslandMetrics.Headphones;
     public IslandShape ExpandedShape => IslandMetrics.Headphones;
 
-    /// <summary>El dispositivo del último aviso, con su batería al día.</summary>
+    /// <summary>The device of the last notice, with its battery up to date.</summary>
     public Headphones? Device { get; private set; }
 
     public bool IsJustConnected => _notice == HeadphonesChange.Connected;
 
     public bool IsDisconnected => _notice == HeadphonesChange.Disconnected;
 
-    /// <summary>El último que se conectó y sigue conectado; null si no hay.</summary>
+    /// <summary>The last one that connected and still is; null if there is none.</summary>
     public Headphones? Current => _source.Connected.LastOrDefault();
 
-    /// <summary>Hay un aviso que mostrar.</summary>
+    /// <summary>There is a notice to show.</summary>
     public event EventHandler? Changed;
 
-    /// <summary>Cambió Device o Current, haya aviso o no.</summary>
+    /// <summary>Device or Current changed, with or without a notice.</summary>
     public event EventHandler? Updated;
 
-    /// <summary>Olvida todo y quita el aviso: la fuente se detuvo.</summary>
+    /// <summary>Forgets everything and removes the notice: the source stopped.</summary>
     public void Clear()
     {
         Device = null;
@@ -87,7 +87,7 @@ public sealed class HeadphonesActivity : IIslandActivity
     {
         if (change == HeadphonesChange.Disconnected)
         {
-            // La próxima conexión parte de cero: su aviso ya muestra cuánto queda.
+            // The next connection starts from scratch: its notice already shows how much is left.
             _watches.Remove(device.Id);
             return false;
         }

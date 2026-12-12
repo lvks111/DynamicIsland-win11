@@ -11,7 +11,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland;
 
-/// <summary>Arma la isla: conecta los servicios con las actividades y la ventana, y les aplica los ajustes.</summary>
+/// <summary>Puts the island together: connects the services with the activities and the window, and applies the settings to them.</summary>
 public sealed class IslandHost : IDisposable
 {
     private static readonly Color MicrophoneColor = Color.FromRgb(0xFF, 0x9F, 0x0A);
@@ -43,15 +43,18 @@ public sealed class IslandHost : IDisposable
     private readonly ConnectionWatcher _connection;
     private readonly ScreenCoordinator _screen;
 
-    // Qué está encendido ahora. Al empezar, nada: ApplyActivities enciende lo que corresponda.
+    // What is turned on now. Nothing at first: ApplyActivities turns on whatever it should.
     private readonly Dictionary<string, bool> _enabled = [];
     private IslandAppearance _appearance = IslandAppearance.Default;
     private (FullscreenMode, MonitorMode, string?) _screenSettings;
     private SettingsWindow? _settingsWindow;
 
-    /// <param name="weatherPath">Dónde se guarda el último clima.</param>
+    /// <param name="weatherPath">Where the last weather is stored.</param>
     public IslandHost(Dispatcher dispatcher, SettingsService settings, Shelf shelf, IWeatherClient weatherClient, string weatherPath)
     {
+        // Before any view or menu is created.
+        Localizer.Current.SetLanguage(settings.Current.Language);
+
         _settings = settings;
         _shelf = shelf;
         _media = new MediaService(dispatcher);
@@ -85,11 +88,11 @@ public sealed class IslandHost : IDisposable
 #if DEBUG
         var test = new TestActivity();
         _controller.Add(test);
-        Menu.AddToggle("Probar burbuja", isOn => test.IsActive = isOn);
+        Menu.AddToggle("Test bubble", isOn => test.IsActive = isOn);
 #endif
 
         ConnectWindow();
-        _privacy.Changed += (_, _) => Window.SetIndicator(CreateIndicator(_privacy.Current));
+        _privacy.Changed += (_, _) => ShowIndicator();
         _connection.Restored += _weather.RefreshSoon;
         _weather.RainExpected += minutes =>
         {
@@ -109,14 +112,14 @@ public sealed class IslandHost : IDisposable
         ApplyAppearance();
         _screenSettings = GetScreenSettings();
 
-        // Se muestra sola cuando ya sabe en qué monitor va, y solo si no hay pantalla completa.
+        // It shows itself once it knows which monitor it goes on, and only if nothing is full screen.
         new WindowInteropHelper(Window).EnsureHandle();
         _screen.Start();
 
         ApplyActivities();
     }
 
-    /// <summary>Abre la ventana de ajustes, o trae al frente la que ya está abierta.</summary>
+    /// <summary>Opens the settings window, or brings to the front the one already open.</summary>
     public void ShowSettings()
     {
         if (_settingsWindow is { } open)
@@ -130,7 +133,7 @@ public sealed class IslandHost : IDisposable
         _settingsWindow.Activate();
     }
 
-    /// <summary>La crea sin mostrarla.</summary>
+    /// <summary>Creates it without showing it.</summary>
     internal SettingsWindow CreateSettingsWindow()
     {
         var window = new SettingsWindow(_settings, () => _screen.Monitors, _weatherClient);
@@ -138,7 +141,7 @@ public sealed class IslandHost : IDisposable
         {
             _settingsWindow = null;
 
-            // Cuando WPF haya terminado de soltarla.
+            // Once WPF is done letting go of it.
             window.Dispatcher.BeginInvoke(ReleaseMemory, DispatcherPriority.ApplicationIdle);
         };
         return window;
@@ -190,11 +193,17 @@ public sealed class IslandHost : IDisposable
             Window.Reveal(_shelfActivity);
 
         if (result.IsFull)
-            _notice.Show($"Bandeja llena (máximo {Shelf.MaxItems})");
+            _notice.Show(Localizer.Current.Format("ShelfFull", Shelf.MaxItems));
     }
+
+    private void ShowIndicator() => Window.SetIndicator(CreateIndicator(_privacy.Current));
 
     private void OnSettingsChanged()
     {
+        // The other views update on their own, or the next time they are shown.
+        if (Localizer.Current.SetLanguage(_settings.Current.Language))
+            ShowIndicator();
+
         ApplyBehavior();
         ApplyActivities();
 
@@ -220,7 +229,7 @@ public sealed class IslandHost : IDisposable
         _music.OpensSourceApp = settings.ClickOpensApp;
     }
 
-    /// <returns>Si cambió algo.</returns>
+    /// <returns>Whether something changed.</returns>
     private bool ApplyAppearance()
     {
         IslandAppearance appearance = IslandAppearance.From(_settings.Current);
@@ -235,18 +244,18 @@ public sealed class IslandHost : IDisposable
 
     private void ShowPreview()
     {
-        // Si ya hay algo en la isla, la muestra es con eso.
+        // If there is already something on the island, that is what the preview shows.
         if (_controller.Underlying is null)
             _preview.Show();
 
         Window.Preview();
 
-        // Oculta por pantalla completa, no hay muestra que termine.
+        // Hidden because of a full-screen app, there is no preview that will end.
         if (!Window.IsVisible)
             _preview.Hide();
     }
 
-    /// <summary>Enciende o apaga lo que cambió. Una actividad apagada no deja ningún servicio funcionando.</summary>
+    /// <summary>Turns on or off what changed. An activity that is off leaves no service running.</summary>
     private void ApplyActivities()
     {
         AppSettings settings = _settings.Current;
@@ -300,8 +309,8 @@ public sealed class IslandHost : IDisposable
         : null;
 
     /// <summary>
-    /// Devuelve a Windows lo que ocupó la ventana de ajustes. La isla casi no crea objetos, así que sin esto
-    /// la limpieza automática podría tardar horas.
+    /// Gives back to Windows what the settings window took. The island creates almost no objects, so without this
+    /// the automatic collection could take hours.
     /// </summary>
     private static void ReleaseMemory()
     {

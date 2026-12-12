@@ -6,17 +6,17 @@ using Windows.Devices.Bluetooth.Advertisement;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// Escucha la batería que anuncian unos AirPods, hasta que se libere. Solo existe mientras están conectados:
-/// escuchar anuncios mantiene despierta la radio Bluetooth.
+/// Listens to the battery that some AirPods announce, until disposed. It only exists while they are connected:
+/// listening to advertisements keeps the Bluetooth radio awake.
 /// </summary>
 internal sealed class AppleBatteryWatcher : IDisposable
 {
-    // Los AirPods en uso están al lado; más débil que esto es de otra persona.
+    // AirPods in use are close by; anything weaker than this belongs to someone else.
     private const short MinSignal = -80;
     private const short LostSignal = -90;
 
-    // Al conectar, y al entrar o salir del estuche, los datos cambian rápido: al guardarlos, quedan unos 5 s para
-    // leer el nivel del estuche antes de que se desconecten. El resto del tiempo basta una muestra cada tanto.
+    // When connecting, and when going in or out of the case, the data changes fast: when they are put away, there are
+    // about 5 s to read the level of the case before they disconnect. The rest of the time an occasional sample is enough.
     private static readonly TimeSpan FastSampling = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan SlowSampling = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan FastPeriod = TimeSpan.FromSeconds(15);
@@ -33,9 +33,9 @@ internal sealed class AppleBatteryWatcher : IDisposable
     private bool _isFast;
     private bool _isDisposed;
 
-    /// <param name="model">Solo cuentan los anuncios de este modelo.</param>
-    /// <param name="airPodsCase">Lo que se sabe del estuche, que se conserva entre conexiones.</param>
-    /// <param name="report">Recibe cada cambio, desde un hilo cualquiera.</param>
+    /// <param name="model">Only the advertisements of this model count.</param>
+    /// <param name="airPodsCase">What is known about the case, which is kept between connections.</param>
+    /// <param name="report">Receives each change, from any thread.</param>
     public AppleBatteryWatcher(ushort model, AirPodsCaseMemory airPodsCase, Action<AirPodsBattery> report)
     {
         _model = model;
@@ -70,7 +70,7 @@ internal sealed class AppleBatteryWatcher : IDisposable
         }
     }
 
-    /// <summary>Empieza a escuchar, o cambia cada cuánto. El intervalo queda fijo al iniciar: hay que crear otro.</summary>
+    /// <summary>Starts listening, or changes how often. The interval is fixed on start: a new one has to be created.</summary>
     private void Listen(TimeSpan sampling)
     {
         lock (_lock)
@@ -83,7 +83,7 @@ internal sealed class AppleBatteryWatcher : IDisposable
                 StopListening();
                 _isFast = sampling == FastSampling;
 
-                // Pasivo: solo escucha, sin pedirle nada a los dispositivos cercanos.
+                // Passive: it only listens, without asking nearby devices for anything.
                 _watcher = new BluetoothLEAdvertisementWatcher { ScanningMode = BluetoothLEScanningMode.Passive };
                 _watcher.AdvertisementFilter.Advertisement.ManufacturerData.Add(
                     new BluetoothLEManufacturerData(AppleProximity.CompanyId, AppleProximity.Prefix.AsBuffer()));
@@ -96,8 +96,8 @@ internal sealed class AppleBatteryWatcher : IDisposable
             }
             catch (Exception ex)
             {
-                // Sin Bluetooth LE, o recién apagado: quedan sin porcentaje.
-                Debug.WriteLine($"No se pueden escuchar los anuncios de AirPods: {ex.Message}");
+                // Without Bluetooth LE, or just turned off: they are left without a percentage.
+                Debug.WriteLine($"Can't listen to AirPods advertisements: {ex.Message}");
             }
         }
     }
@@ -127,7 +127,7 @@ internal sealed class AppleBatteryWatcher : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Anuncio de AirPods que no se pudo leer: {ex.Message}");
+            Debug.WriteLine($"AirPods advertisement that couldn't be read: {ex.Message}");
         }
     }
 
@@ -137,7 +137,7 @@ internal sealed class AppleBatteryWatcher : IDisposable
 
         lock (_lock)
         {
-            // La señal 0 o de -127 es el aviso de que dejó de oírse.
+            // A signal of 0 or -127 means it is no longer heard.
             if (signal is >= 0 or <= -127 || !_tracker.IsOwn(address, signal, _clock.Elapsed))
                 return;
 
@@ -150,7 +150,7 @@ internal sealed class AppleBatteryWatcher : IDisposable
             _last = battery;
         }
 
-        // Fuera de este evento: cambiar el ritmo detiene al que lo está entregando.
+        // Outside this event: changing the pace stops the one that is delivering it.
         if (hasMoved)
             Task.Run(ListenFast);
 

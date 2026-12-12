@@ -2,13 +2,13 @@ using System.Text.Json.Serialization;
 
 namespace DynamicIsland.Models;
 
-/// <summary>Una ciudad del buscador.</summary>
-/// <param name="Region">Vacía si no se conoce, igual que el país.</param>
+/// <summary>A city from the search.</summary>
+/// <param name="Region">Empty if unknown, same as the country.</param>
 public sealed record WeatherCity(string Name, string Region, string Country, double Latitude, double Longitude)
 {
     public static readonly WeatherCity Default = new("Santiago", "Región Metropolitana", "Chile", -33.45694, -70.64827);
 
-    /// <summary>"Región, País".</summary>
+    /// <summary>"Region, Country".</summary>
     [JsonIgnore]
     public string Place => string.Join(", ", new[] { Region, Country }.Where(part => !string.IsNullOrWhiteSpace(part)));
 
@@ -16,18 +16,18 @@ public sealed record WeatherCity(string Name, string Region, string Country, dou
     public string FullName => Place.Length > 0 ? $"{Name}, {Place}" : Name;
 }
 
-/// <param name="Code">Código WMO. Ver WeatherCode.</param>
+/// <param name="Code">WMO code. See WeatherCode.</param>
 public sealed record HourForecast(DateTimeOffset Time, double Temperature, int Code, bool IsDay);
 
-/// <param name="Time">El comienzo del día.</param>
+/// <param name="Time">The beginning of the day.</param>
 public sealed record DayForecast(DateTimeOffset Time, double Max, double Min);
 
-/// <summary>Un cuarto de hora del pronóstico.</summary>
-/// <param name="End">Cuándo termina: la precipitación es la de los 15 minutos anteriores.</param>
-/// <param name="Precipitation">En mm.</param>
+/// <summary>A quarter of an hour of the forecast.</summary>
+/// <param name="End">When it ends: the precipitation is that of the previous 15 minutes.</param>
+/// <param name="Precipitation">In mm.</param>
 public sealed record RainForecast(DateTimeOffset End, double Precipitation, int Code);
 
-/// <summary>El clima de una ciudad en el momento en que se consultó. Las horas vienen en su zona horaria.</summary>
+/// <summary>The weather of a city at the moment it was requested. The times come in its time zone.</summary>
 public sealed record WeatherReport(
     WeatherCity City,
     DateTimeOffset UpdatedAt,
@@ -38,7 +38,7 @@ public sealed record WeatherReport(
     IReadOnlyList<HourForecast> Hours,
     IReadOnlyList<RainForecast> Rain)
 {
-    /// <summary>Máxima y mínima del día; null si el pronóstico ya no lo cubre.</summary>
+    /// <summary>High and low of the day; null if the forecast no longer covers it.</summary>
     public DayForecast? GetDay(DateTimeOffset now) => Days.LastOrDefault(day => day.Time <= now && now < day.Time.AddDays(1));
 
     public IEnumerable<HourForecast> GetNextHours(DateTimeOffset now, int count) => Hours.Where(hour => hour.Time > now).Take(count);

@@ -21,13 +21,13 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Sin_actividades_activas_esta_vacia()
+    public void Without_active_activities_it_is_empty()
     {
         AssertShowing(main: null, secondary: null);
     }
 
     [Fact]
-    public void Una_sola_actividad_va_en_la_pildora_sin_burbuja()
+    public void A_single_activity_goes_in_the_pill_without_a_bubble()
     {
         _test.Set(true);
 
@@ -35,9 +35,9 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Una_actividad_ya_activa_se_muestra_al_agregarla()
+    public void An_activity_already_active_is_shown_when_added()
     {
-        var active = new FakeActivity("otra", priority: 1);
+        var active = new FakeActivity("another", priority: 1);
         active.Set(true);
 
         _controller.Add(active);
@@ -46,7 +46,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void La_de_mayor_prioridad_va_en_la_pildora_y_la_segunda_en_la_burbuja()
+    public void The_highest_priority_goes_in_the_pill_and_the_second_in_the_bubble()
     {
         _test.Set(true);
         _music.Set(true);
@@ -55,7 +55,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Con_tres_activas_la_tercera_no_se_muestra()
+    public void With_three_active_the_third_is_not_shown()
     {
         _test.Set(true);
         _music.Set(true);
@@ -65,7 +65,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Al_terminar_la_principal_sube_la_de_la_burbuja()
+    public void When_the_main_one_ends_the_one_in_the_bubble_moves_up()
     {
         _music.Set(true);
         _timer.Set(true);
@@ -77,7 +77,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Una_temporal_cubre_la_pildora_y_al_expirar_vuelve_la_anterior()
+    public void A_transient_one_covers_the_pill_and_the_previous_one_returns_when_it_expires()
     {
         _music.Set(true);
 
@@ -92,7 +92,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Bajo_una_temporal_se_sabe_que_actividad_espera()
+    public void Under_a_transient_one_the_waiting_activity_is_known()
     {
         _music.Set(true);
 
@@ -103,7 +103,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Una_temporal_no_cambia_la_burbuja()
+    public void A_transient_one_does_not_change_the_bubble()
     {
         _music.Set(true);
         _test.Set(true);
@@ -114,7 +114,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Una_temporal_sin_nada_debajo_deja_la_pildora_vacia_al_expirar()
+    public void A_transient_one_with_nothing_below_leaves_the_pill_empty_when_it_expires()
     {
         _volume.Set(true);
         _clock.Advance(2);
@@ -123,7 +123,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Si_la_temporal_se_repite_reinicia_su_duracion()
+    public void If_the_transient_one_repeats_it_restarts_its_duration()
     {
         _music.Set(true);
         _volume.Set(true);
@@ -138,7 +138,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Si_la_temporal_se_desactiva_antes_se_retira_de_inmediato()
+    public void If_the_transient_one_is_deactivated_early_it_leaves_immediately()
     {
         _music.Set(true);
         _volume.Set(true);
@@ -149,7 +149,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Entre_dos_temporales_manda_la_de_mayor_prioridad()
+    public void Between_two_transient_ones_the_higher_priority_wins()
     {
         _battery.Set(true);
         _volume.Set(true);
@@ -160,7 +160,7 @@ public class IslandControllerTests
     }
 
     [Fact]
-    public void Avisa_cuando_expira_una_temporal()
+    public void Reports_when_a_transient_one_expires()
     {
         _volume.Set(true);
         int changes = 0;

@@ -4,12 +4,12 @@ using DynamicIsland.Native;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// App de origen de una sesión multimedia, deducida de su SourceAppUserModelId. Puede ser de la Tienda
-/// ("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify") o de escritorio ("Spotify.exe", "Brave", "Chrome.UserData.Profile1").
+/// Source app of a media session, deduced from its SourceAppUserModelId. It can be a Store app
+/// ("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify") or a desktop one ("Spotify.exe", "Brave", "Chrome.UserData.Profile1").
 /// </summary>
 public sealed class SourceApp
 {
-    // Firefox se identifica con un código fijo, en vez de su nombre.
+    // Firefox identifies itself with a fixed code instead of its name.
     private const string FirefoxId = "308046B0AF4A39CB";
 
     private SourceApp(string? packageFamily, IReadOnlyList<string> processNames)
@@ -18,10 +18,10 @@ public sealed class SourceApp
         ProcessNames = processNames;
     }
 
-    /// <summary>Familia del paquete; null si es una app de escritorio.</summary>
+    /// <summary>Package family; null if it is a desktop app.</summary>
     public string? PackageFamily { get; }
 
-    /// <summary>Posibles nombres de proceso de una app de escritorio, sin .exe.</summary>
+    /// <summary>Possible process names of a desktop app, without .exe.</summary>
     public IReadOnlyList<string> ProcessNames { get; }
 
     public static SourceApp Parse(string appId)
@@ -34,7 +34,7 @@ public sealed class SourceApp
         if (appId.Equals(FirefoxId, StringComparison.OrdinalIgnoreCase))
             return new SourceApp(null, ["firefox"]);
 
-        // Puede venir con ruta, con extensión, o con partes separadas por puntos.
+        // It may come with a path, with an extension, or with parts separated by dots.
         string name = appId.Split('\\', '/')[^1];
 
         if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
@@ -61,7 +61,7 @@ public sealed class SourceApp
         }
         catch (ArgumentException)
         {
-            // El proceso ya terminó.
+            // The process already ended.
             return false;
         }
     }

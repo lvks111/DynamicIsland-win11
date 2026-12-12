@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Actividad de prueba, para ver la burbuja secundaria. Solo existe en builds DEBUG.</summary>
+/// <summary>Test activity, to see the secondary bubble. It only exists in DEBUG builds.</summary>
 public sealed class TestActivity : IIslandActivity
 {
     private bool _isActive;

@@ -6,19 +6,16 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Ventana de ajustes. Cada cambio se aplica al instante, y refleja los que se hacen desde la bandeja.</summary>
+/// <summary>Settings window. Each change is applied right away, and it reflects those made from the tray.</summary>
 public partial class SettingsWindow : Window
 {
-    private const string ResetDescription = "No borra lo que hay en la bandeja de archivos.";
-    private const string ResetWarning = "¿Restaurar todos los ajustes? También se desactiva Iniciar con Windows.";
-
     private readonly SettingsService _settings;
     private readonly Func<IReadOnlyList<MonitorInfo>> _monitors;
 
-    // Cada una lleva un ajuste a su control.
+    // Each one takes a setting to its control.
     private readonly List<Action<AppSettings>> _readers = [];
 
-    // Mientras se llenan los controles, sus avisos de cambio no son del usuario.
+    // While the controls are being filled, their change events aren't from the user.
     private bool _isRefreshing;
 
     public SettingsWindow(SettingsService settings, Func<IReadOnlyList<MonitorInfo>> monitors, IWeatherClient weather)
@@ -29,6 +26,7 @@ public partial class SettingsWindow : Window
         _monitors = monitors;
         VersionRow.Title = AppInfo.NameAndVersion;
 
+        Bind(LanguageBox, s => s.Language, (s, value) => s.Language = value);
         Bind(StartupToggle, s => s.StartWithWindows, (s, value) => s.StartWithWindows = value);
         Bind(FullscreenBox, s => s.FullscreenMode, (s, value) => s.FullscreenMode = value);
         BindMonitors();
@@ -59,11 +57,12 @@ public partial class SettingsWindow : Window
         CityBox.CityChanged += () => Write(s => s.WeatherCity = CityBox.City);
         _readers.Add(s => CityBox.City = s.WeatherCity);
 
-        // Lo que depende de otro ajuste.
+        // What depends on another setting.
         _readers.Add(s =>
         {
+            ShowResetConfirmation(ResetConfirmation.IsVisible);
             WheelRow.IsEnabled = s.VolumeEnabled;
-            WheelRow.Description = s.VolumeEnabled ? null : "Necesita la actividad Volumen.";
+            WheelRow.Description = s.VolumeEnabled ? null : Localizer.Current.Get("WheelNeedsVolume");
             StepRow.IsEnabled = s is { VolumeEnabled: true, WheelChangesVolume: true };
             ShelfRemoveRow.IsEnabled = s.ShelfEnabled;
             CityRow.IsEnabled = RainRow.IsEnabled = TemperatureRow.IsEnabled = s.WeatherEnabled;
@@ -78,16 +77,16 @@ public partial class SettingsWindow : Window
     {
         base.OnSourceInitialized(e);
 
-        // Por software: con la GPU, Windows retiene unos 30 MB después de cerrarla.
+        // In software: with the GPU, Windows holds on to about 30 MB after closing it.
         ((HwndSource)PresentationSource.FromVisual(this)).CompositionTarget.RenderMode = RenderMode.SoftwareOnly;
 
-        // Sin Mica, queda el fondo gris oscuro del XAML.
+        // Without Mica, the dark gray background of the XAML remains.
         WindowBackdrop.TryApply(this);
     }
 
     protected override void OnClosed(EventArgs e)
     {
-        // Si no, los ajustes la mantendrían en memoria.
+        // Otherwise the settings would keep it in memory.
         _settings.Changed -= Refresh;
         base.OnClosed(e);
     }
@@ -116,11 +115,15 @@ public partial class SettingsWindow : Window
 
     private void Bind(SliderBox slider, Func<AppSettings, int> read, Action<AppSettings, int> write)
     {
-        _readers.Add(settings => slider.Value = read(settings));
+        _readers.Add(settings =>
+        {
+            slider.Value = read(settings);
+            slider.ShowValue();
+        });
         slider.ValueChanged += () => Write(settings => write(settings, slider.Value));
     }
 
-    /// <summary>Cada opción lleva su valor en Tag.</summary>
+    /// <summary>Each option carries its value in Tag.</summary>
     private void Bind<T>(ComboBox box, Func<AppSettings, T> read, Action<AppSettings, T> write) where T : struct, Enum
     {
         _readers.Add(settings => box.SelectedItem = box.Items.Cast<ComboBoxItem>().First(item => read(settings).Equals(item.Tag)));
@@ -135,7 +138,7 @@ public partial class SettingsWindow : Window
     {
         _readers.Add(_ => FillMonitors());
 
-        // Los monitores pueden cambiar con la ventana abierta.
+        // The monitors can change while the window is open.
         MonitorBox.DropDownOpened += (_, _) => Refresh();
         MonitorBox.SelectionChanged += (_, _) =>
         {
@@ -165,7 +168,7 @@ public partial class SettingsWindow : Window
 
     private void ShowResetConfirmation(bool isVisible)
     {
-        ResetRow.Description = isVisible ? ResetWarning : ResetDescription;
+        ResetRow.Description = Localizer.Current.Get(isVisible ? "RestoreWarning" : "RestoreDescription");
         ResetButton.Visibility = isVisible ? Visibility.Collapsed : Visibility.Visible;
         ResetConfirmation.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -174,7 +177,7 @@ public partial class SettingsWindow : Window
     {
         ShowResetConfirmation(true);
 
-        // Para que un Enter de más no restaure.
+        // So that one Enter too many doesn't restore.
         CancelResetButton.Focus();
     }
 

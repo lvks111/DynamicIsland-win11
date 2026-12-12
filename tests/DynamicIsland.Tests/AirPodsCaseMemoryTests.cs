@@ -11,10 +11,10 @@ public class AirPodsCaseMemoryTests
     public AirPodsCaseMemoryTests() => _memory = new AirPodsCaseMemory(_clock);
 
     [Fact]
-    public void Sin_haberlo_oido_nunca_no_hay_dato() => Assert.Null(_memory.Update(null));
+    public void Without_ever_hearing_it_there_is_no_data() => Assert.Null(_memory.Update(null));
 
     [Fact]
-    public void Recuerda_el_nivel_pero_no_si_se_estaba_cargando()
+    public void Remembers_the_level_but_not_whether_it_was_charging()
     {
         Assert.Equal(new BatteryPart(80, true), _memory.Update(new(80, true)));
 
@@ -22,7 +22,7 @@ public class AirPodsCaseMemoryTests
     }
 
     [Fact]
-    public void Olvida_un_nivel_que_ya_no_es_reciente()
+    public void Forgets_a_level_that_is_no_longer_recent()
     {
         _memory.Update(new(80, false));
 

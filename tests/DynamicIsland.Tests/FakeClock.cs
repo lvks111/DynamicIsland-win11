@@ -1,6 +1,6 @@
 namespace DynamicIsland.Tests;
 
-/// <summary>Reloj manual, para probar esperas sin esperar.</summary>
+/// <summary>Manual clock, to test delays without waiting.</summary>
 internal sealed class FakeClock : TimeProvider
 {
     private readonly List<(TimeSpan Due, Action Action)> _pending = [];
@@ -8,12 +8,12 @@ internal sealed class FakeClock : TimeProvider
 
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
-    /// <summary>Esperas sin cumplir: lo que en la app serían timers activos.</summary>
+    /// <summary>Delays not yet due: what in the app would be active timers.</summary>
     public int PendingCount => _pending.Count;
 
     public override long GetTimestamp() => _now.Ticks;
 
-    // Mediodía en UTC: los saltos de un día no cruzan otra fecha por la zona horaria.
+    // Noon in UTC: jumps of one day don't cross another date because of the time zone.
     public override DateTimeOffset GetUtcNow() => new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero) + _now;
 
     public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
@@ -29,7 +29,7 @@ internal sealed class FakeClock : TimeProvider
     {
         TimeSpan end = _now + TimeSpan.FromSeconds(seconds);
 
-        // De a una y en orden, porque cada acción puede programar o cancelar otras.
+        // One by one and in order, because each action can schedule or cancel others.
         while (_pending.Any(entry => entry.Due <= end))
         {
             var next = _pending.MinBy(entry => entry.Due);
@@ -41,6 +41,6 @@ internal sealed class FakeClock : TimeProvider
         _now = end;
     }
 
-    /// <summary>Pasa el tiempo sin que se cumpla ninguna espera, como si la app se congelara.</summary>
+    /// <summary>Time passes without any delay coming due, as if the app froze.</summary>
     public void Freeze(double seconds) => _now += TimeSpan.FromSeconds(seconds);
 }

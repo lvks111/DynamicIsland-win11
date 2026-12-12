@@ -2,10 +2,10 @@ using DynamicIsland.Native;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Sigue la ventana en primer plano y sus cambios de tamaño o posición. Sin polling.</summary>
+/// <summary>Follows the foreground window and its size or position changes. No polling.</summary>
 public sealed class ForegroundWatcher : IDisposable
 {
-    // Se guardan en campos: si el recolector se llevara los delegados, Windows llamaría a memoria liberada.
+    // Kept in fields: if the collector took the delegates away, Windows would call freed memory.
     private readonly WindowEvents.WinEventProc _onForeground;
     private readonly WindowEvents.WinEventProc _onLocation;
     private IntPtr _foregroundHook;
@@ -13,18 +13,18 @@ public sealed class ForegroundWatcher : IDisposable
 
     public ForegroundWatcher()
     {
-        // Se consulta la ventana real: el aviso a veces llega por una ventana interna de la app.
+        // The real window is queried: the event sometimes arrives through an internal window of the app.
         _onForeground = (_, _, _, _, _, _, _) => Follow(WindowEvents.Foreground);
         _onLocation = OnLocationChange;
     }
 
-    /// <summary>Ventana en primer plano de otra app; IntPtr.Zero si no hay.</summary>
+    /// <summary>Foreground window of another app; IntPtr.Zero if there is none.</summary>
     public IntPtr Current { get; private set; }
 
-    /// <summary>Cambió la ventana en primer plano, o se movió o cambió de tamaño.</summary>
+    /// <summary>The foreground window changed, or it moved or changed size.</summary>
     public event EventHandler? Changed;
 
-    /// <summary>Solo cambió la ventana en primer plano.</summary>
+    /// <summary>Only the foreground window changed.</summary>
     public event EventHandler? Switched;
 
     public void Start()
@@ -40,7 +40,7 @@ public sealed class ForegroundWatcher : IDisposable
 
         Current = hwnd;
 
-        // Solo los movimientos del hilo de esa ventana: Windows ni siquiera avisa de los demás.
+        // Only the movements of the thread of that window: Windows doesn't even report the others.
         WindowEvents.Unhook(_locationHook);
         _locationHook = IntPtr.Zero;
 
@@ -56,7 +56,7 @@ public sealed class ForegroundWatcher : IDisposable
 
     private void OnLocationChange(IntPtr hook, uint eventType, IntPtr hwnd, int objectId, int childId, uint thread, uint time)
     {
-        // El mismo hilo también avisa del cursor de texto y de controles internos: se descartan enseguida.
+        // The same thread also reports the text cursor and internal controls: they are discarded right away.
         if (hwnd != Current || objectId != WindowEvents.OBJID_WINDOW || childId != WindowEvents.CHILDID_SELF)
             return;
 

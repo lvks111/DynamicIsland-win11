@@ -7,10 +7,10 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Buscador de ciudades: se escribe, y se elige una de las sugerencias.</summary>
+/// <summary>City search: type, and choose one of the suggestions.</summary>
 public partial class CityBox : UserControl
 {
-    // Espera a que se deje de escribir, para no hacer una petición por letra.
+    // Waits until the typing stops, so as not to make one request per letter.
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(300);
 
     private WeatherCity _city = WeatherCity.Default;
@@ -27,7 +27,7 @@ public partial class CityBox : UserControl
         ShowCity();
     }
 
-    /// <summary>Busca en internet. Sin ella, no hay sugerencias.</summary>
+    /// <summary>Searches the internet. Without it, there are no suggestions.</summary>
     public Func<string, CancellationToken, Task<IReadOnlyList<WeatherCity>>>? Search { get; set; }
 
     public WeatherCity City
@@ -35,7 +35,7 @@ public partial class CityBox : UserControl
         get => _city;
         set
         {
-            // Otro ajuste cambió: no hay que borrar lo que se está escribiendo.
+            // Another setting changed: what is being typed must not be erased.
             if (value == _city)
                 return;
 
@@ -44,7 +44,7 @@ public partial class CityBox : UserControl
         }
     }
 
-    /// <summary>Se eligió otra ciudad.</summary>
+    /// <summary>Another city was chosen.</summary>
     public event Action? CityChanged;
 
     private void ShowCity()
@@ -56,7 +56,7 @@ public partial class CityBox : UserControl
         _isSettingText = false;
     }
 
-    /// <summary>Cierra las sugerencias y olvida la búsqueda en curso.</summary>
+    /// <summary>Closes the suggestions and forgets the search in progress.</summary>
     private void Cancel()
     {
         _cancelDelay?.Invoke();
@@ -84,7 +84,7 @@ public partial class CityBox : UserControl
         var request = new CancellationTokenSource();
         _request = request;
         IReadOnlyList<WeatherCity> cities = [];
-        string message = "Sin resultados";
+        string message = Localizer.Current.Get("NoCities");
 
         try
         {
@@ -92,11 +92,11 @@ public partial class CityBox : UserControl
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo buscar la ciudad: {ex.Message}");
-            message = "No se pudo buscar. Revisa tu conexión.";
+            Debug.WriteLine($"Couldn't search for the city: {ex.Message}");
+            message = Localizer.Current.Get("CitySearchFailed");
         }
 
-        // Mientras tanto se siguió escribiendo, o se salió del cuadro.
+        // Meanwhile the typing went on, or the box was left.
         if (request != _request)
             return;
 
@@ -152,7 +152,7 @@ public partial class CityBox : UserControl
             Choose(city);
     }
 
-    // Al entrar queda todo seleccionado: lo normal es escribir otra ciudad, no corregir la que está.
+    // Everything is selected on entry: usually you want to type another city, not correct this one.
     private void Box_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => Box.SelectAll();
 
     private void Box_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -160,14 +160,14 @@ public partial class CityBox : UserControl
         if (Box.IsKeyboardFocusWithin)
             return;
 
-        // Si no, el clic quitaría la selección.
+        // Otherwise the click would remove the selection.
         e.Handled = true;
         Box.Focus();
     }
 
-    // Sin elegir ninguna, vuelve la que estaba.
+    // If none was chosen, the previous one comes back.
     private void Box_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => ShowCity();
 
-    // Las sugerencias no siguen a la ventana.
+    // The suggestions don't follow the window.
     private void OnWindowMoved(object? sender, EventArgs e) => Suggestions.IsOpen = false;
 }

@@ -11,10 +11,10 @@ using Windows.Storage.Streams;
 
 namespace DynamicIsland.Services;
 
-/// <summary>De dónde sale la música que se muestra.</summary>
+/// <summary>Where the music that is shown comes from.</summary>
 public interface IMediaSource
 {
-    /// <summary>null si no hay nada que mostrar.</summary>
+    /// <summary>null if there is nothing to show.</summary>
     NowPlaying? Current { get; }
 
     event EventHandler? Changed;
@@ -25,8 +25,8 @@ public interface IMediaSource
 }
 
 /// <summary>
-/// Informa qué suena en la sesión multimedia actual de Windows, solo con eventos.
-/// WinRT avisa desde otros hilos: todo se traslada al Dispatcher, así que el estado vive en un único hilo.
+/// Reports what is playing in the current Windows media session, only with events.
+/// WinRT reports from other threads: everything moves to the Dispatcher, so the state lives on a single thread.
 /// </summary>
 public sealed class MediaService : IMediaSource, IDisposable
 {
@@ -51,7 +51,7 @@ public sealed class MediaService : IMediaSource, IDisposable
 
     public event EventHandler? Changed;
 
-    /// <summary>Debe llamarse desde el hilo de la interfaz, igual que Stop.</summary>
+    /// <summary>Must be called from the UI thread, same as Stop.</summary>
     public async Task StartAsync()
     {
         _isRunning = true;
@@ -60,7 +60,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         {
             var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
 
-            // Se detuvo mientras esperaba, o ya se volvió a iniciar.
+            // It was stopped while waiting, or was already started again.
             if (!_isRunning || _manager is not null)
                 return;
 
@@ -70,7 +70,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Servicio multimedia no disponible: {ex.Message}");
+            Debug.WriteLine($"Media service not available: {ex.Message}");
         }
     }
 
@@ -80,7 +80,7 @@ public sealed class MediaService : IMediaSource, IDisposable
 
     public Task SkipNextAsync() => SendAsync(session => session.TrySkipNextAsync());
 
-    /// <summary>Deja de escuchar a Windows y olvida lo que sonaba. Se puede volver a iniciar.</summary>
+    /// <summary>Stops listening to Windows and forgets what was playing. It can be started again.</summary>
     public void Stop()
     {
         _isRunning = false;
@@ -132,7 +132,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo abrir la sesión multimedia: {ex.Message}");
+            Debug.WriteLine($"Couldn't open the media session: {ex.Message}");
             DetachSession();
         }
 
@@ -155,14 +155,14 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            // La app que reproducía puede haberse cerrado.
-            Debug.WriteLine($"La sesión multimedia ya no existe: {ex.Message}");
+            // The app that was playing may have closed.
+            Debug.WriteLine($"The media session no longer exists: {ex.Message}");
         }
     }
 
     private async Task RefreshAsync()
     {
-        // Si llega otro cambio mientras esperamos, este resultado queda obsoleto y se descarta.
+        // If another change arrives while waiting, this result is outdated and gets discarded.
         int version = ++_refreshVersion;
         NowPlaying? nowPlaying = null;
 
@@ -173,7 +173,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo leer la sesión multimedia: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the media session: {ex.Message}");
         }
 
         if (version == _refreshVersion && _isRunning)
@@ -191,11 +191,11 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo leer el estado de reproducción: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the playback state: {ex.Message}");
         }
     }
 
-    /// <summary>Si la música desaparece, la oculta solo tras una espera, por si vuelve enseguida.</summary>
+    /// <summary>If the music goes away, hides it only after a delay, in case it comes right back.</summary>
     private void PublishOrHide(NowPlaying? nowPlaying)
     {
         if (nowPlaying is not null)
@@ -226,7 +226,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"La app no aceptó el control: {ex.Message}");
+            Debug.WriteLine($"The app didn't accept the command: {ex.Message}");
         }
     }
 
@@ -261,7 +261,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         return WithPlayback(song, session);
     }
 
-    /// <summary>Copia la canción con el estado, los controles y la posición actuales de la sesión.</summary>
+    /// <summary>Copies the song with the current state, controls and position of the session.</summary>
     private NowPlaying WithPlayback(NowPlaying song, GlobalSystemMediaTransportControlsSession session)
     {
         var info = session.GetPlaybackInfo();
@@ -289,8 +289,8 @@ public sealed class MediaService : IMediaSource, IDisposable
         TimeSpan duration = properties.EndTime - properties.StartTime;
         var reported = (properties.Position, properties.LastUpdatedTime);
 
-        // Sin datos nuevos de la app, se continúa desde la posición calculada. Importa al pausar y reanudar:
-        // el tiempo en pausa no debe contar como reproducido.
+        // Without new data from the app, it continues from the computed position. It matters when pausing and resuming:
+        // the paused time must not count as played.
         if (reported == _lastReported && Current is { Timeline: { } previous } && previous.Duration == duration)
         {
             if (isPlaying == Current.IsPlaying)
@@ -302,12 +302,12 @@ public sealed class MediaService : IMediaSource, IDisposable
 
         _lastReported = reported;
 
-        // Algunas apps no informan la hora: queda en 1601.
+        // Some apps don't report the time: it stays in 1601.
         DateTimeOffset updatedAt = properties.LastUpdatedTime.Year < 2000 ? DateTimeOffset.Now : properties.LastUpdatedTime;
         return new MediaTimeline(properties.Position - properties.StartTime, duration, updatedAt);
     }
 
-    /// <summary>Una portada ausente o dañada no impide mostrar el título.</summary>
+    /// <summary>A missing or damaged cover doesn't prevent showing the title.</summary>
     private static async Task<BitmapSource?> LoadThumbnailAsync(IRandomAccessStreamReference? reference)
     {
         if (reference is null)
@@ -333,7 +333,7 @@ public sealed class MediaService : IMediaSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo cargar la portada: {ex.Message}");
+            Debug.WriteLine($"Couldn't load the cover: {ex.Message}");
             return null;
         }
     }

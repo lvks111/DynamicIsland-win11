@@ -1,4 +1,4 @@
-# Compilación
+# Build
 [Bb]in/
 [Oo]bj/
 [Dd]ebug/
@@ -6,7 +6,7 @@
 artifacts/
 publish/
 
-# IDE y archivos de usuario
+# IDE and user files
 .vs/
 .vscode/
 .idea/
@@ -18,12 +18,12 @@ publish/
 *.nupkg
 *.snupkg
 
-# Pruebas y logs
+# Tests and logs
 [Tt]est[Rr]esults/
 *.trx
 *.log
 *.binlog
 
-# Sistema operativo
+# Operating system
 Thumbs.db
 Desktop.ini

@@ -7,7 +7,7 @@ public class AudioLevelsTests
     private const double Frame = 1 / 30.0;
 
     [Fact]
-    public void El_nivel_sube_mas_rapido_de_lo_que_baja()
+    public void The_level_rises_faster_than_it_falls()
     {
         var follower = new LevelFollower();
 
@@ -23,7 +23,7 @@ public class AudioLevelsTests
     }
 
     [Fact]
-    public void El_nivel_no_depende_de_los_fps()
+    public void The_level_does_not_depend_on_the_frame_rate()
     {
         var slow = new LevelFollower();
         var fast = new LevelFollower();
@@ -37,7 +37,7 @@ public class AudioLevelsTests
     }
 
     [Fact]
-    public void En_silencio_las_barras_bajan_a_cero()
+    public void In_silence_the_bars_fall_to_zero()
     {
         var levels = new AudioLevels();
         Feed(levels, peak: 0.8, frames: 30);
@@ -49,7 +49,7 @@ public class AudioLevelsTests
     }
 
     [Fact]
-    public void Las_barras_no_suben_todas_iguales()
+    public void The_bars_do_not_all_rise_the_same()
     {
         var levels = new AudioLevels();
         Feed(levels, peak: 0.8, frames: 30);
@@ -59,7 +59,7 @@ public class AudioLevelsTests
     }
 
     [Fact]
-    public void Una_app_a_bajo_volumen_mueve_las_barras_igual_que_una_fuerte()
+    public void A_quiet_app_moves_the_bars_as_much_as_a_loud_one()
     {
         var quiet = new AudioLevels();
         var loud = new AudioLevels();
@@ -70,7 +70,7 @@ public class AudioLevelsTests
     }
 
     [Fact]
-    public void Las_barras_nunca_se_salen_de_rango()
+    public void The_bars_never_go_out_of_range()
     {
         var levels = new AudioLevels();
         var random = new Random(1);

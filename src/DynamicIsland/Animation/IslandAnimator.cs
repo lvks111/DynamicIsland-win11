@@ -5,7 +5,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Animation;
 
-/// <summary>Anima la forma de la píldora y la burbuja secundaria.</summary>
+/// <summary>Animates the shape of the pill and the secondary bubble.</summary>
 public sealed class IslandAnimator
 {
     private readonly Border _pill;
@@ -17,18 +17,18 @@ public sealed class IslandAnimator
     private readonly Spring _height;
     private readonly Spring _radius;
 
-    // En porcentaje (0 dentro de la píldora, 100 afuera): los umbrales del resorte son para valores de esa magnitud.
+    // As a percentage (0 inside the pill, 100 outside): the spring's thresholds are meant for values of that magnitude.
     private readonly Spring _bubble = new(0);
     private readonly Spring _scale = new(100);
     private readonly SpringRunner _runner;
     private Action? _cancelPulse;
 
-    /// <param name="pill">La píldora.</param>
-    /// <param name="contentClip">Recorte del contenido, en coordenadas del lienzo.</param>
-    /// <param name="bubbleScale">Escala de la burbuja.</param>
-    /// <param name="bubbleOffset">Desplazamiento de la burbuja desde el centro de la píldora.</param>
-    /// <param name="islandScale">Escala de la píldora completa, con su contenido.</param>
-    /// <param name="initial">Forma inicial.</param>
+    /// <param name="pill">The pill.</param>
+    /// <param name="contentClip">Clip of the content, in canvas coordinates.</param>
+    /// <param name="bubbleScale">Scale of the bubble.</param>
+    /// <param name="bubbleOffset">Offset of the bubble from the center of the pill.</param>
+    /// <param name="islandScale">Scale of the whole pill, with its content.</param>
+    /// <param name="initial">Initial shape.</param>
     public IslandAnimator(
         Border pill,
         RectangleGeometry contentClip,
@@ -50,7 +50,7 @@ public sealed class IslandAnimator
         ApplyShape();
     }
 
-    /// <summary>Velocidad y rebote de todos los movimientos.</summary>
+    /// <summary>Speed and bounce of every movement.</summary>
     public void Configure(double response, double dampingRatio)
     {
         foreach (Spring spring in new[] { _width, _height, _radius, _bubble, _scale })
@@ -66,7 +66,7 @@ public sealed class IslandAnimator
         _runner.Start();
     }
 
-    /// <summary>Saca la burbuja por el borde derecho de la píldora, o la vuelve a meter.</summary>
+    /// <summary>Brings the bubble out of the right edge of the pill, or puts it back in.</summary>
     public void ShowBubble(bool isVisible)
     {
         double target = isVisible ? 100 : 0;
@@ -78,7 +78,7 @@ public sealed class IslandAnimator
         _runner.Start();
     }
 
-    /// <summary>Crece un poco y vuelve, varias veces.</summary>
+    /// <summary>Grows a little and comes back, several times.</summary>
     public void Pulse(int times)
     {
         StopPulse();
@@ -130,7 +130,7 @@ public sealed class IslandAnimator
         _pill.Width = width;
         _pill.Height = height;
 
-        // El rebote puede dejar el alto por debajo del destino: el radio nunca supera la cápsula.
+        // The bounce can take the height below the target: the radius never exceeds the capsule.
         double radius = Math.Min(_radius.Value, height / 2);
         _pill.CornerRadius = new CornerRadius(radius);
 

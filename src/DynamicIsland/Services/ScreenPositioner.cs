@@ -8,8 +8,8 @@ public static class ScreenPositioner
     private const double DefaultDpi = 96;
 
     /// <summary>
-    /// Centra la ventana en el borde superior del monitor, con el tamaño que le corresponde a su escala.
-    /// Trabaja en píxeles físicos para no depender del DPI del monitor en que esté la ventana ahora.
+    /// Centers the window on the top edge of the monitor, with the size that matches its scale.
+    /// It works in physical pixels so as not to depend on the DPI of the monitor the window is on now.
     /// </summary>
     public static void PlaceAtTopCenter(IntPtr hwnd, MonitorInfo monitor, double widthDip, double heightDip)
     {

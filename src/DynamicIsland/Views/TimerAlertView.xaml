@@ -14,7 +14,7 @@
                        FontSize="16"
                        Foreground="{StaticResource Accent}"
                        Margin="0,0,8,0" />
-            <TextBlock Text="Temporizador terminado"
+            <TextBlock Text="{views:Loc TimerDone}"
                        FontSize="15"
                        FontWeight="SemiBold"
                        Foreground="White" />
@@ -24,11 +24,11 @@
             <views:SpringButton Style="{StaticResource CapsuleButton}"
                                 Background="{StaticResource Accent}"
                                 Foreground="Black"
-                                Content="Detener"
+                                Content="{views:Loc StopAlarm}"
                                 Click="StopButton_Click" />
             <views:SpringButton Style="{StaticResource CapsuleButton}"
                                 Margin="8,0,0,0"
-                                Content="+1 min"
+                                Content="{views:Loc AddMinuteShort}"
                                 Click="AddMinuteButton_Click" />
         </StackPanel>
     </StackPanel>

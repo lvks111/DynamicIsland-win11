@@ -3,17 +3,17 @@ using System.Windows.Media.Imaging;
 
 namespace DynamicIsland.Models;
 
-/// <summary>Lo que está sonando.</summary>
+/// <summary>What is playing.</summary>
 public sealed record NowPlaying
 {
     public required string Title { get; init; }
     public required string Artist { get; init; }
     public required string SourceAppId { get; init; }
 
-    /// <summary>null si la app no entrega portada.</summary>
+    /// <summary>null if the app provides no cover.</summary>
     public BitmapSource? Thumbnail { get; init; }
 
-    /// <summary>Color dominante de la portada; blanco si no hay.</summary>
+    /// <summary>Dominant color of the cover; white if there is none.</summary>
     public Color AccentColor { get; init; } = Colors.White;
 
     public bool IsPlaying { get; init; }
@@ -21,6 +21,6 @@ public sealed record NowPlaying
     public bool CanSkipPrevious { get; init; }
     public bool CanSkipNext { get; init; }
 
-    /// <summary>null si la app no informa una duración válida.</summary>
+    /// <summary>null if the app doesn't report a valid duration.</summary>
     public MediaTimeline? Timeline { get; init; }
 }

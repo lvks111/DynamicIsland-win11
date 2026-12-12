@@ -8,7 +8,7 @@ public class VolumeActivityTests
     [Theory]
     [InlineData(1)]
     [InlineData(10)]
-    public void Cada_paso_de_la_rueda_cambia_lo_elegido(int step)
+    public void Each_wheel_step_changes_the_chosen_amount(int step)
     {
         var control = new FakeVolume();
         var volume = new VolumeActivity(control) { Step = step };

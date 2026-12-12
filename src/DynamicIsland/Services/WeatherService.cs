@@ -6,30 +6,30 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <summary>De dónde sale el clima que se muestra.</summary>
+/// <summary>Where the weather that is shown comes from.</summary>
 public interface IWeatherSource
 {
-    /// <summary>null mientras no haya datos.</summary>
+    /// <summary>null while there is no data.</summary>
     WeatherReport? Current { get; }
 
-    /// <summary>No se ha podido actualizar: hay que mostrar de qué hora es.</summary>
+    /// <summary>It couldn't be updated: the time of the data has to be shown.</summary>
     bool IsStale { get; }
 
     event Action? Changed;
 }
 
 /// <summary>
-/// Mantiene al día el clima de una ciudad. Entre consultas solo queda un timer esperando.
-/// Debe usarse siempre desde el hilo de la interfaz.
+/// Keeps the weather of a city up to date. Between requests there is only a waiting timer.
+/// Always use it from the UI thread.
 /// </summary>
 public sealed class WeatherService : IWeatherSource, IDisposable
 {
     public static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(30);
 
-    /// <summary>Si el equipo despierta o vuelve internet, un dato más nuevo que esto todavía sirve.</summary>
+    /// <summary>If the computer wakes up or internet comes back, data newer than this is still good.</summary>
     private static readonly TimeSpan FreshTime = TimeSpan.FromMinutes(5);
 
-    // Al volver, la conexión suele tardar un momento. También junta varios avisos seguidos en una sola consulta.
+    // The connection usually takes a moment to come back. It also merges several events in a row into a single request.
     private static readonly TimeSpan WakeDelay = TimeSpan.FromSeconds(3);
 
     private static readonly TimeSpan[] RetryDelays = [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15)];
@@ -57,7 +57,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
 
     public bool IsStale => Current is not null && (_failures > 0 || Age > RefreshInterval + FreshTime);
 
-    /// <summary>Al cambiarla, olvida el clima de la anterior y consulta el de la nueva.</summary>
+    /// <summary>Changing it forgets the weather of the previous one and requests that of the new one.</summary>
     public WeatherCity City
     {
         get => _city;
@@ -78,15 +78,15 @@ public sealed class WeatherService : IWeatherSource, IDisposable
 
     public event Action? Changed;
 
-    /// <summary>Va a llover, en los minutos indicados.</summary>
+    /// <summary>It is going to rain, in the given minutes.</summary>
     public event Action<int>? RainExpected;
 
-    /// <summary>Un dato "del futuro", porque se corrigió el reloj del equipo, cuenta como viejo.</summary>
+    /// <summary>Data "from the future", because the clock of the computer was corrected, counts as old.</summary>
     private TimeSpan Age => Current is { } report && _time.GetUtcNow() >= report.UpdatedAt
         ? _time.GetUtcNow() - report.UpdatedAt
         : TimeSpan.MaxValue;
 
-    /// <summary>Muestra lo último que se guardó y lo actualiza.</summary>
+    /// <summary>Shows the last stored weather and updates it.</summary>
     public void Start()
     {
         _isRunning = true;
@@ -95,14 +95,14 @@ public sealed class WeatherService : IWeatherSource, IDisposable
         if (Current is not null)
             Changed?.Invoke();
 
-        // Al abrir la app dos veces seguidas no hace falta consultar de nuevo.
+        // Opening the app twice in a row doesn't need another request.
         if (Age < FreshTime)
             Schedule(RefreshInterval - Age);
         else
             _ = RefreshAsync();
     }
 
-    /// <summary>Desde aquí no hay peticiones de red. Se puede volver a iniciar.</summary>
+    /// <summary>From here on there are no network requests. It can be started again.</summary>
     public void Stop()
     {
         _isRunning = false;
@@ -119,7 +119,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>El equipo despertó o volvió internet: actualiza sin esperar el próximo turno.</summary>
+    /// <summary>The computer woke up or internet came back: updates without waiting for the next turn.</summary>
     public void RefreshSoon()
     {
         if (_isRunning && (_failures > 0 || Age > FreshTime))
@@ -128,7 +128,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
 
     public void Dispose() => Stop();
 
-    /// <param name="failures">Cuántas consultas seguidas fallaron.</param>
+    /// <param name="failures">How many requests in a row failed.</param>
     public static TimeSpan GetRetryDelay(int failures) => RetryDelays[Math.Clamp(failures, 1, RetryDelays.Length) - 1];
 
     private void Schedule(TimeSpan delay)
@@ -142,7 +142,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
         _cancelTimer?.Invoke();
         _request?.Cancel();
 
-        // Si otra consulta la reemplaza, o se detiene, su resultado se descarta.
+        // If another request replaces it, or the service stops, its result is discarded.
         var request = new CancellationTokenSource();
         _request = request;
         WeatherReport? report = null;
@@ -153,7 +153,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo consultar el clima: {ex.Message}");
+            Debug.WriteLine($"Couldn't get the weather: {ex.Message}");
         }
 
         if (request != _request)
@@ -185,7 +185,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
             if (!File.Exists(_cachePath) || JsonSerializer.Deserialize<Cache>(File.ReadAllText(_cachePath)) is not { Report: { } report } cache)
                 return;
 
-            // De otra ciudad, o editado a mano.
+            // From another city, or edited by hand.
             if (report.City != _city || report is not { Days: not null, Hours: not null, Rain: not null })
                 return;
 
@@ -194,7 +194,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudo leer el clima guardado: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the stored weather: {ex.Message}");
         }
     }
 
@@ -206,7 +206,7 @@ public sealed class WeatherService : IWeatherSource, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudo guardar el clima: {ex.Message}");
+            Debug.WriteLine($"Couldn't store the weather: {ex.Message}");
         }
     }
 

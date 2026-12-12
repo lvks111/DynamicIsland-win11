@@ -4,7 +4,7 @@ namespace DynamicIsland.Services;
 
 public static class SafeFile
 {
-    /// <summary>Reemplaza el archivo de una vez: si la app se corta a la mitad, queda el anterior.</summary>
+    /// <summary>Replaces the file in one go: if the app is cut off halfway, the previous one remains.</summary>
     public static void Write(string path, string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

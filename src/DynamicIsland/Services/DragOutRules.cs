@@ -3,21 +3,21 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Qué puede hacer otra app con lo que se arrastra desde la bandeja de archivos.</summary>
+/// <summary>What another app can do with what is dragged from the file shelf.</summary>
 public static class DragOutRules
 {
-    /// <summary>Copiar, salvo que se pida mover con Shift. Un link no se mueve: solo se copia o se enlaza.</summary>
+    /// <summary>Copy, unless Shift asks to move. A link isn't moved: it is only copied or linked.</summary>
     public static DragDropEffects GetAllowedEffects(ShelfItemKind kind, bool isShiftDown)
     {
         if (kind == ShelfItemKind.Link)
             return DragDropEffects.Copy | DragDropEffects.Link;
 
-        // Con Shift también se permite copiar, para las apps que no saben mover.
+        // With Shift, copying is also allowed, for the apps that don't know how to move.
         return isShiftDown ? DragDropEffects.Copy | DragDropEffects.Move : DragDropEffects.Copy;
     }
 
-    /// <summary>Si el elemento sale de la bandeja después de soltarlo.</summary>
-    /// <param name="exists">Al mover, el Explorador puede responder None aunque sí lo movió: el archivo ya no está.</param>
+    /// <summary>Whether the item leaves the shelf after being dropped.</summary>
+    /// <param name="exists">When moving, Explorer may answer None even though it did move it: the file is no longer there.</param>
     public static bool ShouldRemove(DragDropEffects effect, bool exists, bool removeAfterDrag) =>
         effect.HasFlag(DragDropEffects.Move) || !exists || (effect != DragDropEffects.None && removeAfterDrag);
 }

@@ -3,7 +3,7 @@ using System.Windows.Media.Imaging;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Color dominante de una portada, apto para dibujar sobre negro.</summary>
+/// <summary>Dominant color of a cover, suitable for drawing on black.</summary>
 public static class ArtworkColor
 {
     private const int SampleSize = 16;
@@ -11,7 +11,7 @@ public static class ArtworkColor
     private const int NearWhite = 225;
     private const double MinLuminance = 0.45;
 
-    /// <summary>Blanco si la portada no tiene ningún color aprovechable.</summary>
+    /// <summary>White if the cover has no usable color.</summary>
     public static Color GetDominant(BitmapSource image)
     {
         var reduced = new TransformedBitmap(image, new ScaleTransform(
@@ -52,14 +52,14 @@ public static class ArtworkColor
 
         if (luminance < MinLuminance)
         {
-            // Primero sube el brillo, que conserva el tono.
+            // Raise the brightness first, which keeps the hue.
             double max = Math.Max(red, Math.Max(green, blue));
             double gain = Math.Min(MinLuminance / luminance, 255 / max);
             red *= gain;
             green *= gain;
             blue *= gain;
 
-            // Si no alcanza (los azules, por ejemplo), mezcla con blanco lo que falte.
+            // If that isn't enough (blues, for example), mix in the white that is missing.
             luminance = Luminance(red, green, blue);
             double white = Math.Max(0, (MinLuminance - luminance) / (1 - luminance));
             red += (255 - red) * white;

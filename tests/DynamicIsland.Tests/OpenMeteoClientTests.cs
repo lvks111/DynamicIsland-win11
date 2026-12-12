@@ -7,7 +7,7 @@ namespace DynamicIsland.Tests;
 
 public class OpenMeteoClientTests
 {
-    // Respuestas reales, recortadas. La primera hora son las 23:00 en Santiago, y el segundo día empieza con la siguiente.
+    // Real answers, trimmed. The first hour is 11 PM in Santiago, and the second day starts with the next one.
     private const string Forecast = """
         {"latitude":-33.427067,"longitude":-70.64276,"utc_offset_seconds":-10800,"timezone":"America/Santiago",
         "current":{"time":1797041700,"interval":900,"temperature_2m":16.8,"weather_code":53,"is_day":0},
@@ -28,7 +28,7 @@ public class OpenMeteoClientTests
     private static readonly DateTimeOffset Now = DateTimeOffset.FromUnixTimeSeconds(1797041800);
 
     [Fact]
-    public void Lee_el_clima_actual_en_la_hora_de_la_ciudad()
+    public void Reads_the_current_weather_in_the_time_of_the_city()
     {
         WeatherReport report = OpenMeteoClient.ParseForecast(Forecast, WeatherCity.Default, Now);
 
@@ -40,7 +40,7 @@ public class OpenMeteoClientTests
     }
 
     [Fact]
-    public void Las_horas_sin_datos_se_saltan()
+    public void Hours_without_data_are_skipped()
     {
         WeatherReport report = OpenMeteoClient.ParseForecast(Forecast, WeatherCity.Default, Now);
 
@@ -50,7 +50,7 @@ public class OpenMeteoClientTests
     }
 
     [Fact]
-    public void Las_proximas_horas_no_incluyen_la_que_esta_corriendo()
+    public void The_next_hours_do_not_include_the_current_one()
     {
         WeatherReport report = OpenMeteoClient.ParseForecast(Forecast, WeatherCity.Default, Now);
 
@@ -59,7 +59,7 @@ public class OpenMeteoClientTests
     }
 
     [Fact]
-    public void La_maxima_y_la_minima_son_las_del_dia_en_curso()
+    public void The_high_and_the_low_are_those_of_the_current_day()
     {
         WeatherReport report = OpenMeteoClient.ParseForecast(Forecast, WeatherCity.Default, Now);
         DateTimeOffset midnight = DateTimeOffset.FromUnixTimeSeconds(1797044400);
@@ -74,11 +74,11 @@ public class OpenMeteoClientTests
     [InlineData("""{"current":{"temperature_2m":null,"weather_code":3,"is_day":1},"hourly":{"time":[]},"daily":{"time":[]}}""")]
     [InlineData("null")]
     [InlineData("<html>")]
-    public void Una_respuesta_sin_lo_esperado_es_un_error(string json) =>
+    public void An_answer_without_what_is_expected_is_an_error(string json) =>
         Assert.Throws<JsonException>(() => OpenMeteoClient.ParseForecast(json, WeatherCity.Default, Now));
 
     [Fact]
-    public void Las_sugerencias_son_solo_ciudades()
+    public void The_suggestions_are_only_cities()
     {
         IReadOnlyList<WeatherCity> cities = OpenMeteoClient.ParseCities(Cities);
 
@@ -87,11 +87,11 @@ public class OpenMeteoClientTests
     }
 
     [Fact]
-    public void Sin_coincidencias_no_hay_sugerencias() =>
+    public void Without_matches_there_are_no_suggestions() =>
         Assert.Empty(OpenMeteoClient.ParseCities("""{"generationtime_ms":0.4}"""));
 
     [Fact]
-    public void Las_direcciones_no_dependen_del_idioma()
+    public void The_addresses_do_not_depend_on_the_culture()
     {
         CultureInfo previous = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = new CultureInfo("es-CL");
@@ -99,7 +99,7 @@ public class OpenMeteoClientTests
         try
         {
             Assert.Contains("latitude=-33.45694&longitude=-70.64827&", OpenMeteoClient.GetForecastUrl(WeatherCity.Default));
-            Assert.Contains("name=Vi%C3%B1a%20del%20Mar&", OpenMeteoClient.GetSearchUrl(" Viña del Mar "));
+            Assert.Contains("name=Vi%C3%B1a%20del%20Mar&count=20&language=en&", OpenMeteoClient.GetSearchUrl(" Viña del Mar ", new CultureInfo("en-US")));
         }
         finally
         {

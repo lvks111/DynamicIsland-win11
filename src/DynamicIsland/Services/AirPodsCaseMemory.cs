@@ -3,19 +3,19 @@ using DynamicIsland.Models;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// Último nivel que se supo del estuche. Los AirPods solo lo anuncian con algún auricular adentro,
-/// así que al conectarse ya no lo dicen.
+/// Last known level of the case. AirPods only announce it with an earbud inside,
+/// so by the time they connect they no longer report it.
 /// </summary>
 public sealed class AirPodsCaseMemory(TimeProvider time)
 {
-    /// <summary>Después de esto, el estuche pudo cargarse y el dato ya no sirve.</summary>
+    /// <summary>After this, the case may have been charged and the value is no longer useful.</summary>
     public static readonly TimeSpan Duration = TimeSpan.FromHours(1);
 
     private BatteryPart? _last;
     private DateTimeOffset _seenAt;
 
-    /// <param name="announced">Lo que dice el anuncio; null si no habla del estuche.</param>
-    /// <returns>Lo anunciado o, si no hay, lo último que se supo, siempre que sea reciente.</returns>
+    /// <param name="announced">What the advertisement says; null if it doesn't mention the case.</param>
+    /// <returns>What was announced or, failing that, the last known level, as long as it is recent.</returns>
     public BatteryPart? Update(BatteryPart? announced)
     {
         if (announced is not null)
@@ -25,7 +25,7 @@ public sealed class AirPodsCaseMemory(TimeProvider time)
             return announced;
         }
 
-        // No se sabe si sigue cargándose.
+        // Whether it is still charging is unknown.
         return time.GetUtcNow() - _seenAt <= Duration && _last is not null ? _last with { IsCharging = false } : null;
     }
 }

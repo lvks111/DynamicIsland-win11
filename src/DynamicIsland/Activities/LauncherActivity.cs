@@ -3,7 +3,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Menú para iniciar el cronómetro o un temporizador.</summary>
+/// <summary>Menu to start the stopwatch or a timer.</summary>
 public sealed class LauncherActivity(StopwatchActivity stopwatch, TimerActivity timer) : IIslandActivity
 {
     public string Id => "launcher";
@@ -21,7 +21,7 @@ public sealed class LauncherActivity(StopwatchActivity stopwatch, TimerActivity 
 
     public void Close() => SetActive(false);
 
-    // Primero inicia y luego se cierra: así la píldora pasa directo a lo elegido.
+    // Start first and close afterwards: that way the pill goes straight to what was chosen.
     public void StartStopwatch()
     {
         stopwatch.Start();

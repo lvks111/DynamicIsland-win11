@@ -12,7 +12,7 @@
 Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador, bandeja de archivos, batería de audífonos Bluetooth y clima, con una ventana de ajustes.
 
 - **Stack:** C#, .NET 8, WPF, sin frameworks MVVM. Paquetes: H.NotifyIcon.Wpf y NAudio.Wasapi. Tests con xUnit.
-- **Textos y comentarios** en español.
+- **Idiomas:** Commits y comentarios en inglés de aquí en adelante; textos visibles siempre en los .resx de ambos idiomas.
 
 Carpetas de `src/DynamicIsland`:
 
@@ -24,9 +24,12 @@ Carpetas de `src/DynamicIsland`:
 | `Animation` | Resortes propios |
 | `Native` | Llamadas a Windows |
 | `Models` | Datos que comparten las demás |
+| `Resources` | Textos visibles: `Strings.resx` (inglés, por defecto) y `Strings.es.resx` (español) |
 | `Demo` | Guion de `--demo`, para grabar el GIF del README |
 
 `IslandHost.cs` conecta servicios, actividades y ventana, y les aplica los ajustes; `App.xaml.cs` solo lo inicia. Al agregar un ajuste: va en `AppSettings`, con su valor por defecto, y en `SettingsWindow`. Si cambia el formato de algo ya guardado, subir `SettingsFile.CurrentVersion` y agregar el paso de migración.
+
+Un texto nuevo va con la misma clave en los dos `.resx`. Se usa con `{views:Loc Clave}` en XAML y con `Localizer.Current` en C#; así cambia al instante al elegir otro idioma. Las horas, fechas y porcentajes también se formatean con `Localizer`. Los tests fallan si falta o sobra una clave.
 
 El clima es lo único que usa internet. Desactivado, no debe haber ninguna petición de red.
 
@@ -46,4 +49,4 @@ dotnet run --project src/DynamicIsland
 
 La app admite una sola instancia: si la isla ya está abierta, otra se cierra sola (`--demo` no tiene ese límite).
 
-**Publicar:** subir `Version` en `DynamicIsland.csproj`, actualizar el README, commit y push a `main`. Con el CI en verde, crear y subir el tag `vX.Y.Z`: GitHub Actions compila y publica el Release con los dos zips (completa y lite).
+**Publicar:** subir `Version` en `DynamicIsland.csproj`, actualizar `README.md` (inglés) y `README.es.md` (español) con el mismo contenido, commit y push a `main`. Con el CI en verde, crear y subir el tag `vX.Y.Z`: GitHub Actions compila y publica el Release con los dos zips (completa y lite).

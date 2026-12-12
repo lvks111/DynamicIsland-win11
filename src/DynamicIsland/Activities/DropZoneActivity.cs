@@ -3,7 +3,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>"Suelta aquí": ocupa la isla mientras se arrastra algo sobre ella.</summary>
+/// <summary>"Drop here": takes over the island while something is dragged over it.</summary>
 public sealed class DropZoneActivity : IIslandActivity
 {
     public string Id => "drop-zone";

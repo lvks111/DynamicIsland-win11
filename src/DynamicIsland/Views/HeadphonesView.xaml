@@ -16,14 +16,14 @@
 
         <TextBlock x:Name="DisconnectedText"
                    DockPanel.Dock="Right"
-                   Text="Desconectado"
+                   Text="{views:Loc Disconnected}"
                    FontSize="12"
                    Foreground="White"
                    VerticalAlignment="Center" />
 
         <StackPanel x:Name="Battery" DockPanel.Dock="Right" Orientation="Horizontal">
             <TextBlock x:Name="Level" Style="{StaticResource Digits}" FontSize="13" Margin="0,0,8,0" />
-            <!-- Invertido: se llena en el sentido del reloj, en vez de vaciarse como el del temporizador. -->
+            <!-- Mirrored: it fills clockwise, instead of emptying like the timer one. -->
             <views:ProgressRing x:Name="Ring" Width="22" Height="22" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                 <views:ProgressRing.RenderTransform>
                     <ScaleTransform ScaleX="-1" />

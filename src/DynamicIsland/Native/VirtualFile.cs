@@ -7,19 +7,19 @@ using ComDataObject = System.Runtime.InteropServices.ComTypes.IDataObject;
 
 namespace DynamicIsland.Native;
 
-/// <summary>Archivos que se arrastran sin existir en el disco, como las imágenes de un navegador.</summary>
+/// <summary>Files that are dragged without existing on disk, like the images of a browser.</summary>
 internal static class VirtualFile
 {
     public const string DescriptorFormat = "FileGroupDescriptorW";
     public const string ContentsFormat = "FileContents";
 
-    // FILEGROUPDESCRIPTORW: una cantidad y luego un FILEDESCRIPTORW por archivo, que termina con el nombre.
+    // FILEGROUPDESCRIPTORW: a count and then a FILEDESCRIPTORW per file, which ends with the name.
     private const int CountSize = 4;
     private const int NameOffset = 72;
     private const int NameSize = 520;
     private const int DescriptorSize = CountSize + NameOffset + NameSize;
 
-    /// <summary>Nombre del primer archivo; null si no hay ninguno.</summary>
+    /// <summary>Name of the first file; null if there is none.</summary>
     public static string? ReadName(System.Windows.IDataObject data)
     {
         if (data.GetData(DescriptorFormat) is not MemoryStream stream || stream.Length < DescriptorSize)
@@ -35,16 +35,16 @@ internal static class VirtualFile
         byte[] descriptor = new byte[DescriptorSize];
         descriptor[0] = 1;
 
-        // Siempre queda al menos un carácter nulo al final.
+        // There is always at least one null character at the end.
         int length = Math.Min(fileName.Length, NameSize / 2 - 1);
         Encoding.Unicode.GetBytes(fileName, 0, length, descriptor, CountSize + NameOffset);
         return descriptor;
     }
 
-    /// <summary>Contenido del primer archivo; null si no se pudo leer.</summary>
+    /// <summary>Content of the first file; null if it couldn't be read.</summary>
     public static byte[]? ReadContents(System.Windows.IDataObject data)
     {
-        // WPF no deja elegir cuál archivo leer, y los navegadores exigen indicar el primero.
+        // WPF doesn't let you choose which file to read, and browsers require asking for the first one.
         if (data is not ComDataObject source)
             return null;
 
@@ -83,7 +83,7 @@ internal static class VirtualFile
             using var result = new MemoryStream();
             byte[] buffer = new byte[81920];
 
-            // El navegador puede entregar el flujo ya leído hasta el final.
+            // The browser may hand over the stream already read to the end.
             stream.Seek(0, 0, IntPtr.Zero);
 
             while (true)

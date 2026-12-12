@@ -7,12 +7,12 @@ namespace DynamicIsland.Services;
 
 public interface IVolumeControl
 {
-    /// <summary>De 0 a 100.</summary>
+    /// <summary>From 0 to 100.</summary>
     int Level { get; }
 
     bool IsMuted { get; }
 
-    /// <summary>Cambió el volumen o el silencio.</summary>
+    /// <summary>The volume or the mute state changed.</summary>
     event EventHandler? Changed;
 
     void ChangeBy(int amount);
@@ -20,8 +20,8 @@ public interface IVolumeControl
 }
 
 /// <summary>
-/// Volumen maestro del dispositivo de salida por defecto. Sigue al dispositivo si cambia.
-/// Windows avisa desde otros hilos: todo se traslada al Dispatcher, así que el estado vive en un único hilo.
+/// Master volume of the default output device. It follows the device if it changes.
+/// Windows reports from other threads: everything moves to the Dispatcher, so the state lives on a single thread.
 /// </summary>
 public sealed class VolumeService : IVolumeControl, IDisposable
 {
@@ -53,7 +53,7 @@ public sealed class VolumeService : IVolumeControl, IDisposable
 
     public bool IsMuted { get; private set; }
 
-    /// <summary>Cambió el volumen o el silencio, desde aquí o desde cualquier parte del sistema.</summary>
+    /// <summary>The volume or the mute state changed, from here or from anywhere in the system.</summary>
     public event EventHandler? Changed;
 
     public void ChangeBy(int amount) => Try(() =>
@@ -61,14 +61,14 @@ public sealed class VolumeService : IVolumeControl, IDisposable
         if (_device?.AudioEndpointVolume is not { } volume)
             return;
 
-        // Igual que las teclas de Windows: subir el volumen quita el silencio.
+        // Same as the Windows keys: turning the volume up unmutes.
         if (amount > 0 && volume.Mute)
             volume.Mute = false;
 
         volume.MasterVolumeLevelScalar = Math.Clamp(Level + amount, 0, 100) / 100f;
         ReadState();
 
-        // Siempre avisa, aunque ya estuviera en el tope: el usuario espera ver una respuesta.
+        // It always reports, even if it was already at the limit: the user expects to see a response.
         Changed?.Invoke(this, EventArgs.Empty);
     });
 
@@ -82,7 +82,7 @@ public sealed class VolumeService : IVolumeControl, IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     });
 
-    /// <summary>Suelta el dispositivo: hasta volver a iniciar, no avisa ni cambia el volumen.</summary>
+    /// <summary>Lets go of the device: until it is started again, it neither reports nor changes the volume.</summary>
     public void Stop()
     {
         _isRunning = false;
@@ -101,7 +101,7 @@ public sealed class VolumeService : IVolumeControl, IDisposable
 
         Try(() =>
         {
-            // Sin ningún dispositivo de salida, lanza una excepción.
+            // Without any output device, it throws an exception.
             _device = _enumerator?.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
 
             if (_device is null)
@@ -117,13 +117,13 @@ public sealed class VolumeService : IVolumeControl, IDisposable
         MMDevice? device = _device;
         _device = null;
 
-        // El dispositivo puede haberse desconectado.
+        // The device may have been disconnected.
         Try(() => device?.Dispose());
     }
 
     private void OnVolumeNotification(AudioVolumeNotificationData data) => RunOnUiThread(() =>
     {
-        // No se usan los datos del aviso: al girar rápido la rueda pueden llegar atrasados.
+        // The event data isn't used: when turning the wheel fast it can arrive late.
         (int level, bool isMuted) = (Level, IsMuted);
         Try(ReadState);
 
@@ -155,11 +155,11 @@ public sealed class VolumeService : IVolumeControl, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Error de audio: {ex.Message}");
+            Debug.WriteLine($"Audio error: {ex.Message}");
         }
     }
 
-    /// <summary>Avisa cuando cambia el dispositivo de salida por defecto.</summary>
+    /// <summary>Reports when the default output device changes.</summary>
     private sealed class DeviceListener(Action onDefaultChanged) : IMMNotificationClient
     {
         public void OnDefaultDeviceChanged(DataFlow flow, Role role, string defaultDeviceId)

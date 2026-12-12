@@ -8,7 +8,7 @@
 
     <SolidColorBrush x:Key="Accent" Color="#FF9F0A" />
 
-    <!-- Hora o duración, con dígitos que no bailan. -->
+    <!-- Time or duration, with digits that don't jump around. -->
     <Style x:Key="Digits" TargetType="TextBlock">
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FontSize" Value="14" />

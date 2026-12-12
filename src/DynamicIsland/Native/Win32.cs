@@ -5,7 +5,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace DynamicIsland.Native;
 
-/// <summary>Llamadas a la API de Windows.</summary>
+/// <summary>Calls to the Windows API.</summary>
 internal static class Win32
 {
     public const long WS_EX_TOOLWINDOW = 0x00000080;
@@ -66,14 +66,14 @@ internal static class Win32
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(current | styles));
     }
 
-    /// <summary>Quita los botones de título de Windows, para los de una barra propia. Alt+F4 sigue funcionando.</summary>
+    /// <summary>Removes the Windows title buttons, for those of a custom bar. Alt+F4 still works.</summary>
     public static void RemoveCaptionButtons(IntPtr hwnd)
     {
         long current = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64();
         SetWindowLongPtr(hwnd, GWL_STYLE, new IntPtr(current & ~WS_SYSMENU));
     }
 
-    /// <summary>Límites completos del monitor (no el área de trabajo), en píxeles físicos.</summary>
+    /// <summary>Full bounds of the monitor (not the work area), in physical pixels.</summary>
     public static bool TryGetMonitorBounds(IntPtr monitor, out RECT bounds)
     {
         var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
@@ -85,14 +85,14 @@ internal static class Win32
     public static uint GetMonitorDpi(IntPtr monitor) =>
         GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, out uint dpiX, out _) == 0 ? dpiX : 96;
 
-    /// <summary>Si se hizo clic desde la última llamada, en cualquier ventana.</summary>
-    // Sin cortocircuito: hay que leer los dos para descartar su estado pendiente.
+    /// <summary>Whether there was a click since the last call, in any window.</summary>
+    // No short-circuit: both must be read to discard their pending state.
     public static bool WasMouseClicked() => GetAsyncKeyState(VK_LBUTTON) != 0 | GetAsyncKeyState(VK_RBUTTON) != 0;
 
-    /// <summary>Si se presionó Esc desde la última llamada, en cualquier ventana.</summary>
+    /// <summary>Whether Esc was pressed since the last call, in any window.</summary>
     public static bool WasEscapePressed() => GetAsyncKeyState(VK_ESCAPE) != 0;
 
-    /// <summary>Trae una ventana al frente, restaurándola si está minimizada.</summary>
+    /// <summary>Brings a window to the front, restoring it if it is minimized.</summary>
     public static void BringToFront(IntPtr hwnd)
     {
         if (IsIconic(hwnd))
@@ -101,7 +101,7 @@ internal static class Win32
         if (SetForegroundWindow(hwnd) && GetForegroundWindow() == hwnd)
             return;
 
-        // Windows suele negárselo a quien no está al frente. Al unirse al hilo que sí lo está, lo permite.
+        // Windows usually denies it to whoever isn't in front. Attached to the thread that is, it allows it.
         uint foregroundThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
         uint currentThread = GetCurrentThreadId();
         bool isAttached = foregroundThread != currentThread && AttachThreadInput(currentThread, foregroundThread, true);
@@ -118,7 +118,7 @@ internal static class Win32
         }
     }
 
-    /// <summary>Familia del paquete de un proceso; null si no es una app de la Tienda.</summary>
+    /// <summary>Package family of a process; null if it isn't a Store app.</summary>
     public static string? GetPackageFamily(int processId)
     {
         IntPtr process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
@@ -181,7 +181,7 @@ internal static class Win32
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetPackageFamilyName(IntPtr process, ref uint length, StringBuilder family);
 
-    /// <summary>Activa el evento la próxima vez que cambie la clave o alguna subclave. Sirve una sola vez.</summary>
+    /// <summary>Signals the event the next time the key or any subkey changes. It works only once.</summary>
     public static void NotifyOnRegistryChange(SafeRegistryHandle key, SafeWaitHandle changed)
     {
         const uint filter = REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET;

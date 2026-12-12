@@ -20,7 +20,7 @@ public partial class StopwatchExpandedView : UserControl
 
     private void Update()
     {
-        // Al cerrarse, conserva el tiempo mientras se desvanece.
+        // When it closes, it keeps the time while it fades out.
         if (!_stopwatch.IsActive)
             return;
 

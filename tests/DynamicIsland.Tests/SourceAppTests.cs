@@ -5,7 +5,7 @@ namespace DynamicIsland.Tests;
 public class SourceAppTests
 {
     [Fact]
-    public void Reconoce_una_app_de_la_tienda()
+    public void Recognizes_a_Store_app()
     {
         SourceApp app = SourceApp.Parse("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify");
 
@@ -21,7 +21,7 @@ public class SourceAppTests
     [InlineData("com.squirrel.Discord.Discord", "Discord")]
     [InlineData(@"{6D809377-6AF0-444B-8957-A3773F02200E}\VideoLAN\VLC\vlc.exe", "vlc")]
     [InlineData("308046B0AF4A39CB", "firefox")]
-    public void Deduce_el_proceso_de_una_app_de_escritorio(string appId, string expected)
+    public void Deduces_the_process_of_a_desktop_app(string appId, string expected)
     {
         SourceApp app = SourceApp.Parse(appId);
 
@@ -30,12 +30,12 @@ public class SourceAppTests
     }
 
     [Fact]
-    public void Reconoce_sus_propios_procesos()
+    public void Recognizes_its_own_processes()
     {
         using var current = System.Diagnostics.Process.GetCurrentProcess();
 
         Assert.True(SourceApp.Parse(current.ProcessName + ".exe").Owns(current.Id));
-        Assert.False(SourceApp.Parse("otra-app.exe").Owns(current.Id));
-        Assert.False(SourceApp.Parse("Otra.App_123!App").Owns(current.Id));
+        Assert.False(SourceApp.Parse("other-app.exe").Owns(current.Id));
+        Assert.False(SourceApp.Parse("Other.App_123!App").Owns(current.Id));
     }
 }

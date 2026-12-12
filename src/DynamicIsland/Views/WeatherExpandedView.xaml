@@ -8,7 +8,7 @@
     </UserControl.Resources>
 
     <DockPanel Margin="18,0,14,0">
-        <!-- Las próximas horas. Las columnas se crean desde código. -->
+        <!-- The next hours. The columns are created from code. -->
         <StackPanel x:Name="Hours" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" />
 
         <views:WeatherIcon x:Name="Icon" DockPanel.Dock="Left" Width="42" Height="42" VerticalAlignment="Center" />

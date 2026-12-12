@@ -4,7 +4,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Aviso temporal al cambiar el volumen.</summary>
+/// <summary>Transient notice when the volume changes.</summary>
 public sealed class VolumeActivity : IIslandActivity
 {
     private const int WheelNotch = 120;
@@ -25,7 +25,7 @@ public sealed class VolumeActivity : IIslandActivity
     public string Id => "volume";
     public int Priority => 1000;
 
-    /// <summary>Solo desde el primer cambio, para no aparecer al abrir la app.</summary>
+    /// <summary>Only from the first change on, so that it doesn't appear when the app opens.</summary>
     public bool IsActive { get; private set; }
 
     public bool IsTransient => true;
@@ -34,10 +34,10 @@ public sealed class VolumeActivity : IIslandActivity
     public IslandShape CompactShape => IslandMetrics.Volume;
     public IslandShape ExpandedShape => IslandMetrics.Volume;
 
-    /// <summary>Lo que cambia con cada paso de la rueda, en porcentaje.</summary>
+    /// <summary>How much each wheel step changes it, as a percentage.</summary>
     public int Step { get; set; } = 2;
 
-    /// <summary>De 0 a 100.</summary>
+    /// <summary>From 0 to 100.</summary>
     public int Level => _volume.Level;
 
     public bool IsMuted => _volume.IsMuted;
@@ -49,7 +49,7 @@ public sealed class VolumeActivity : IIslandActivity
     public FrameworkElement CreateBubbleView() => new VolumeView(this);
     public FrameworkElement CreateRowView() => new VolumeView(this);
 
-    /// <param name="wheelDelta">Los touchpads envían fracciones de paso: se van sumando.</param>
+    /// <param name="wheelDelta">Touchpads send fractions of a step: they are added up.</param>
     public void Scroll(int wheelDelta)
     {
         _pendingWheel += wheelDelta;

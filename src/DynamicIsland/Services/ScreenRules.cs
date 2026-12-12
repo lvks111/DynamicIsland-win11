@@ -4,7 +4,7 @@ namespace DynamicIsland.Services;
 
 public enum FullscreenMode
 {
-    /// <summary>Se oculta, salvo para la alerta del temporizador y el aviso de volumen.</summary>
+    /// <summary>It hides, except for the timer alert and the volume notice.</summary>
     OnlyAlerts,
     HideAlways,
     ShowAlways,
@@ -14,21 +14,21 @@ public enum MonitorMode
 {
     Primary,
 
-    /// <summary>El monitor de AppSettings.MonitorDevice, o el principal mientras esté desconectado.</summary>
+    /// <summary>The monitor in AppSettings.MonitorDevice, or the primary one while it is disconnected.</summary>
     Fixed,
     FollowActiveWindow,
 }
 
-/// <summary>Un monitor conectado. Bounds en píxeles físicos.</summary>
+/// <summary>A connected monitor. Bounds in physical pixels.</summary>
 public sealed record MonitorInfo(string Device, Rect Bounds, bool IsPrimary)
 {
-    /// <summary>El número que usa Windows: \\.\DISPLAY2 es el 2.</summary>
+    /// <summary>The number Windows uses: \\.\DISPLAY2 is number 2.</summary>
     public int Number => int.TryParse(new string(Device.Reverse().TakeWhile(char.IsDigit).Reverse().ToArray()), out int n) ? n : 0;
 
-    public string Name => $"Monitor {Number} — {Bounds.Width:0}x{Bounds.Height:0}";
+    public string Name => Localizer.Current.Format("MonitorName", Number, (int)Bounds.Width, (int)Bounds.Height);
 }
 
-/// <summary>La ventana en primer plano, en píxeles físicos.</summary>
+/// <summary>The foreground window, in physical pixels.</summary>
 public sealed record ForegroundInfo(
     string ClassName,
     Rect Bounds,
@@ -36,28 +36,28 @@ public sealed record ForegroundInfo(
     Rect MonitorBounds,
     bool IsMaximizedWithCaption);
 
-/// <summary>Decisiones sobre dónde y cuándo mostrar la isla. Sin Windows de por medio, para poder probarlas.</summary>
+/// <summary>Decisions about where and when to show the island. With no Windows involved, so that they can be tested.</summary>
 public static class ScreenRules
 {
-    // Estados de SHQueryUserNotificationState.
+    // States of SHQueryUserNotificationState.
     public const int QunsRunningD3DFullScreen = 3;
     public const int QunsPresentationMode = 4;
 
     private static readonly HashSet<string> ShellClasses =
         ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
-    /// <summary>Si hay algo en pantalla completa en el monitor de la isla.</summary>
+    /// <summary>Whether something is full screen on the monitor of the island.</summary>
     public static bool IsFullscreen(ForegroundInfo? foreground, string? islandMonitor, int notificationState)
     {
         if (foreground is null || foreground.MonitorDevice != islandMonitor || ShellClasses.Contains(foreground.ClassName))
             return false;
 
-        // Juegos en pantalla completa exclusiva y presentaciones, aunque la ventana no cubra el monitor.
+        // Games in exclusive full screen and presentations, even if the window doesn't cover the monitor.
         if (notificationState is QunsRunningD3DFullScreen or QunsPresentationMode)
             return true;
 
-        // Una ventana maximizada se pasa unos píxeles del monitor por sus bordes invisibles, y con la barra
-        // de tareas oculta lo cubre entero: tampoco cuenta.
+        // A maximized window goes a few pixels beyond the monitor because of its invisible borders, and with the
+        // taskbar hidden it covers it entirely: it doesn't count either.
         return !foreground.IsMaximizedWithCaption && Covers(foreground.Bounds, foreground.MonitorBounds);
     }
 
@@ -69,9 +69,9 @@ public static class ScreenRules
         _ => false,
     };
 
-    /// <summary>Monitor donde va la isla; null si no hay ninguno.</summary>
-    /// <param name="foregroundMonitor">Monitor de la ventana activa, si se conoce.</param>
-    /// <param name="currentMonitor">Donde está ahora: siguiendo la ventana activa, se queda si no hay otra.</param>
+    /// <summary>Monitor where the island goes; null if there is none.</summary>
+    /// <param name="foregroundMonitor">Monitor of the active window, if known.</param>
+    /// <param name="currentMonitor">Where it is now: when following the active window, it stays if there is no other.</param>
     public static MonitorInfo? ChooseMonitor(
         MonitorMode mode,
         string? fixedDevice,

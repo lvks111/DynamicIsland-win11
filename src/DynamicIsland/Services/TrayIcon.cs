@@ -6,7 +6,7 @@ using H.NotifyIcon;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Ícono de la bandeja del sistema.</summary>
+/// <summary>System tray icon.</summary>
 public sealed class TrayIcon : IDisposable
 {
     private static readonly Uri IconUri = new("pack://application:,,,/DynamicIsland;component/Assets/app.ico");
@@ -22,7 +22,7 @@ public sealed class TrayIcon : IDisposable
             ContextMenu = menu,
         };
 
-        // El modo de eficiencia de Windows ralentizaría las animaciones.
+        // Windows efficiency mode would slow down the animations.
         _icon.ForceCreate(enablesEfficiencyMode: false);
     }
 

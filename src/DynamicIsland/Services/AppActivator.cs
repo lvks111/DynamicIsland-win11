@@ -3,10 +3,10 @@ using DynamicIsland.Native;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Trae al frente la app que está sonando.</summary>
+/// <summary>Brings the app that is playing to the front.</summary>
 public static class AppActivator
 {
-    /// <summary>No espera ni avisa si falla: solo lo anota en el log de depuración.</summary>
+    /// <summary>It doesn't wait or report a failure: it only writes it to the debug log.</summary>
     public static void Activate(string appId) => Task.Run(() =>
     {
         try
@@ -16,23 +16,23 @@ public static class AppActivator
             if (app.PackageFamily is not null)
                 ActivatePackaged(appId);
             else if (!ActivateDesktop(app))
-                Debug.WriteLine($"No se encontró la ventana de {appId}.");
+                Debug.WriteLine($"The window of {appId} was not found.");
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo abrir {appId}: {ex.Message}");
+            Debug.WriteLine($"Couldn't open {appId}: {ex.Message}");
         }
     });
 
     private static void ActivatePackaged(string appId)
     {
-        // Cede a la app el derecho a ponerse al frente, que esta tiene por haber recibido el clic.
+        // Gives the app the right to come to the front, which this one has for receiving the click.
         Win32.AllowSetForegroundWindow(Win32.ASFW_ANY);
 
         int result = ApplicationActivation.CreateManager().ActivateApplication(appId, null, 0, out _);
 
         if (result < 0)
-            Debug.WriteLine($"Windows no activó {appId}: 0x{result:X8}");
+            Debug.WriteLine($"Windows didn't activate {appId}: 0x{result:X8}");
     }
 
     private static bool ActivateDesktop(SourceApp app)
@@ -43,7 +43,7 @@ public static class AppActivator
 
             try
             {
-                // MainWindowHandle solo considera ventanas visibles.
+                // MainWindowHandle only considers visible windows.
                 IntPtr window = processes
                     .Select(process => process.MainWindowHandle)
                     .FirstOrDefault(handle => handle != IntPtr.Zero);

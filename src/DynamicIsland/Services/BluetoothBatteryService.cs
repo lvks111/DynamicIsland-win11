@@ -8,8 +8,8 @@ using Windows.Devices.Enumeration;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// Vigila los dispositivos Bluetooth de audio emparejados y su batería. Todo llega por eventos de Windows,
-/// así que en reposo no consume CPU. El estado solo se toca en el hilo de la interfaz.
+/// Watches the paired Bluetooth audio devices and their battery. Everything arrives through Windows events,
+/// so it uses no CPU at rest. The state is only touched on the UI thread.
 /// </summary>
 public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 {
@@ -18,7 +18,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
     private const string AddressProperty = "System.Devices.Aep.DeviceAddress";
     private const string InstanceIdProperty = "System.Devices.DeviceInstanceId";
 
-    // Batería que Windows recibe por manos libres y anota en el nodo del dispositivo.
+    // Battery that Windows gets through hands-free and writes in the node of the device.
     private const string BatteryProperty = "{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
     private const string BluetoothNodes = InstanceIdProperty + ":~<\"BTHENUM\"";
 
@@ -26,10 +26,10 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
     private readonly List<DeviceWatcher> _watchers = [];
     private readonly Dictionary<string, Endpoint> _endpoints = [];
 
-    // Nodo -> dirección y último nivel.
+    // Node -> address and last level.
     private readonly Dictionary<string, (string Address, int? Level)> _nodes = [];
 
-    // Por dirección: los que son de Apple, y quién lee la batería de los conectados.
+    // By address: the Apple ones, and who reads the battery of those connected.
     private readonly Dictionary<string, ushort> _appleModels = [];
     private readonly Dictionary<string, AppleBatteryWatcher> _apple = [];
     private readonly Dictionary<string, GattBattery> _gatt = [];
@@ -37,7 +37,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
     private readonly Dictionary<string, AirPodsCaseMemory> _cases = [];
     private readonly List<Headphones> _connected = [];
 
-    // Cambia en cada inicio y detención: así se descarta lo que llega de los vigilantes anteriores.
+    // Changes on every start and stop: this is how whatever arrives from previous watchers is discarded.
     private int _run;
 
     public BluetoothBatteryService(Dispatcher dispatcher)
@@ -53,7 +53,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
     {
         try
         {
-            // Primero los nodos: así la batería suele estar lista cuando aparece el dispositivo.
+            // The nodes first: that way the battery is usually ready when the device appears.
             Watch(
                 BluetoothNodes,
                 [BatteryProperty, InstanceIdProperty],
@@ -67,11 +67,11 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se puede vigilar el Bluetooth: {ex.Message}");
+            Debug.WriteLine($"Can't watch Bluetooth: {ex.Message}");
         }
     }
 
-    /// <summary>Deja de vigilar y olvida los dispositivos, sin avisar que se desconectaron. Se puede volver a iniciar.</summary>
+    /// <summary>Stops watching and forgets the devices, without reporting that they disconnected. It can be started again.</summary>
     public void Stop()
     {
         _run++;
@@ -113,7 +113,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
     {
         DeviceWatcher watcher = DeviceInformation.CreateWatcher(selector, properties, kind);
 
-        // Hasta que termina de enumerar, lo que aparece ya estaba antes de abrir la app.
+        // Until the enumeration ends, whatever appears was there before the app opened.
         bool isInitial = true;
         int run = _run;
         watcher.Added += (_, device) => Post(run, () => added(device, isInitial));
@@ -125,7 +125,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         watcher.Start();
     }
 
-    /// <summary>Pasa al hilo de la interfaz. Un dispositivo raro no debe afectar al resto.</summary>
+    /// <summary>Moves to the UI thread. One odd device must not affect the rest.</summary>
     private void Post(int run, Action action) => _dispatcher.BeginInvoke(() =>
     {
         if (run != _run)
@@ -137,7 +137,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Error con un dispositivo Bluetooth: {ex.Message}");
+            Debug.WriteLine($"Error with a Bluetooth device: {ex.Message}");
         }
     });
 
@@ -155,7 +155,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         int run = _run;
 
-        // Se agrega antes de consultar qué es, para no perder los cambios que lleguen mientras tanto.
+        // Added before asking what it is, so as not to miss the changes that arrive in the meantime.
         _endpoints[device.Id] = endpoint;
 
         try
@@ -164,7 +164,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo saber qué es {device.Name}: {ex.Message}");
+            Debug.WriteLine($"Couldn't find out what {device.Name} is: {ex.Message}");
         }
 
         Post(run, () => Refresh(endpoint.Address));
@@ -187,7 +187,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         if (!_endpoints.TryGetValue(update.Id, out Endpoint? endpoint))
             return;
 
-        // Solo vienen las propiedades que cambiaron.
+        // Only the properties that changed are included.
         if (update.Properties.ContainsKey(IsConnectedProperty))
             endpoint.IsConnected = IsTrue(update.Properties, IsConnectedProperty);
 
@@ -203,10 +203,10 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
             Refresh(endpoint.Address);
     }
 
-    /// <summary>Compara el estado de un dispositivo con lo último que se avisó.</summary>
+    /// <summary>Compares the state of a device with the last thing reported.</summary>
     private void Refresh(string address)
     {
-        // Un mismo dispositivo puede aparecer dos veces: si tiene Bluetooth clásico, por ahí va el audio.
+        // The same device can appear twice: if it has classic Bluetooth, that is where the audio goes.
         Endpoint? endpoint = _endpoints.Values
             .Where(candidate => candidate.Address == address && candidate is { IsAudio: true, IsPaired: true })
             .MinBy(candidate => candidate.IsLowEnergy);
@@ -214,7 +214,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         bool isConnected = endpoint is { IsConnected: true };
         int index = _connected.FindIndex(device => device.Id == address);
 
-        // La próxima conexión ya será una novedad.
+        // The next connection will be news.
         if (endpoint is { IsConnected: false })
             endpoint.WasAlreadyConnected = false;
 
@@ -233,7 +233,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         _connected.Add(device);
 
-        // Los de Apple no informan su batería por las vías estándar.
+        // Apple devices don't report their battery through the standard ways.
         if (_appleModels.ContainsKey(address))
             WatchApple(address);
         else
@@ -243,7 +243,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         Changed?.Invoke(endpoint.WasAlreadyConnected ? HeadphonesChange.AlreadyConnected : HeadphonesChange.Connected, device);
 
-        // Por si el nivel cambió sin que Windows avisara.
+        // In case the level changed without Windows reporting it.
         _ = ReloadNodesAsync();
     }
 
@@ -292,7 +292,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
             if (BluetoothAudio.GetAppleModel(instanceId) is { } model)
                 _appleModels[address] = model;
 
-            // Al emparejarlos, sus nodos aparecen después de la conexión.
+            // When they are paired, their nodes appear after the connection.
             if (_appleModels.ContainsKey(address) && _connected.Exists(device => device.Id == address))
                 WatchApple(address);
         }
@@ -330,7 +330,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo releer la batería: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the battery again: {ex.Message}");
         }
     }
 
@@ -343,7 +343,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         Headphones device = _connected[index];
 
-        // Van de menos a más detallada: manos libres suele ir de 10 en 10, y la de Apple separa cada auricular.
+        // From least to most detailed: hands-free usually goes in steps of 10, and the Apple one separates each earbud.
         if (source < device.Source)
             return;
 
@@ -363,7 +363,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         Headphones device = _connected[index];
 
-        // Con ambos auriculares fuera de alcance, vale el último nivel conocido.
+        // With both earbuds out of range, the last known level counts.
         _connected[index] = device with
         {
             Battery = battery.Lowest ?? device.Battery,

@@ -1,6 +1,6 @@
 namespace DynamicIsland.Animation;
 
-/// <summary>Sigue un nivel de audio: sube rápido y baja lento, como un vúmetro.</summary>
+/// <summary>Follows an audio level: it rises fast and falls slowly, like a VU meter.</summary>
 public sealed class LevelFollower
 {
     private const double AttackSeconds = 0.04;
@@ -12,7 +12,7 @@ public sealed class LevelFollower
     {
         double time = target > Value ? AttackSeconds : ReleaseSeconds;
 
-        // Exponencial: el resultado no depende de los FPS.
+        // Exponential: the result doesn't depend on the frame rate.
         Value += (target - Value) * (1 - Math.Exp(-seconds / time));
     }
 

@@ -15,7 +15,7 @@ public partial class StopwatchCompactView : UserControl
 
         void Update()
         {
-            // Al cerrarse, conserva el tiempo mientras se desvanece.
+            // When it closes, it keeps the time while it fades out.
             if (stopwatch.IsActive)
                 Time.Text = stopwatch.Text;
         }

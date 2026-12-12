@@ -5,7 +5,7 @@ using DynamicIsland.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Parlante y barra de volumen.</summary>
+/// <summary>Speaker and volume bar.</summary>
 public partial class VolumeView : UserControl
 {
     private const string MutedGlyph = "\uE74F";
@@ -50,7 +50,7 @@ public partial class VolumeView : UserControl
 
     private void ApplyFill()
     {
-        // El rebote puede pasarse un poco de los extremos.
+        // The bounce can go slightly past the ends.
         double percent = Math.Clamp(_fill.Value, 0, 100);
         FilledColumn.Width = new GridLength(percent, GridUnitType.Star);
         EmptyColumn.Width = new GridLength(100 - percent, GridUnitType.Star);

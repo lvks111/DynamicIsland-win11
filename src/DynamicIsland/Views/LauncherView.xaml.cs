@@ -6,7 +6,7 @@ using DynamicIsland.Activities;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Elige entre cronómetro y temporizador, y luego los minutos.</summary>
+/// <summary>Choose between stopwatch and timer, and then the minutes.</summary>
 public partial class LauncherView : UserControl, IIslandView
 {
     private const int WheelNotch = 120;
@@ -31,7 +31,7 @@ public partial class LauncherView : UserControl, IIslandView
     {
         set
         {
-            // Siempre se abre en la primera página.
+            // It always opens on the first page.
             if (value)
                 ShowPage(chooseMinutes: false, TimeSpan.Zero);
         }
@@ -53,7 +53,7 @@ public partial class LauncherView : UserControl, IIslandView
         if (!_isChoosingMinutes)
             return;
 
-        // Aquí la rueda ajusta los minutos, no el volumen.
+        // Here the wheel adjusts the minutes, not the volume.
         e.Handled = true;
 
         _pendingWheel += e.Delta;

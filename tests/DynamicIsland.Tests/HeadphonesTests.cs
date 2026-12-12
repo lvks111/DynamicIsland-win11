@@ -24,7 +24,7 @@ public class HeadphonesTests
     [InlineData(10, "#FFFFD60A")]
     [InlineData(9, "#FFFF453A")]
     [InlineData(0, "#FFFF453A")]
-    public void El_color_depende_del_nivel(int level, string expected) =>
+    public void The_color_depends_on_the_level(int level, string expected) =>
         Assert.Equal(expected, BatteryLevels.GetColor(level).ToString());
 
     [Theory]
@@ -37,7 +37,7 @@ public class HeadphonesTests
     [InlineData("15 14 12", "")]
     [InlineData("8 7", "")]
     [InlineData("10 60 20", "20")]
-    public void Avisa_una_sola_vez_por_cruce(string levels, string expectedWarnings)
+    public void Reports_once_per_crossing(string levels, string expectedWarnings)
     {
         var watch = new LowBatteryWatch();
 
@@ -47,7 +47,7 @@ public class HeadphonesTests
     }
 
     [Fact]
-    public void Al_conectar_avisa_cuatro_segundos_sin_pulso()
+    public void On_connection_notifies_for_four_seconds_without_a_pulse()
     {
         _source.Raise(HeadphonesChange.Connected, 76);
 
@@ -59,7 +59,7 @@ public class HeadphonesTests
     }
 
     [Fact]
-    public void Al_desconectar_avisa_dos_segundos()
+    public void On_disconnection_notifies_for_two_seconds()
     {
         _source.Raise(HeadphonesChange.Connected, 76);
         _source.Raise(HeadphonesChange.Disconnected, 76);
@@ -71,7 +71,7 @@ public class HeadphonesTests
     }
 
     [Fact]
-    public void Sin_bateria_igual_se_muestra_y_el_nivel_puede_llegar_despues()
+    public void Without_battery_it_still_shows_and_the_level_can_arrive_later()
     {
         _source.Raise(HeadphonesChange.Connected, null);
         Assert.Equal(1, _notices);
@@ -87,7 +87,7 @@ public class HeadphonesTests
     }
 
     [Fact]
-    public void Los_que_ya_estaban_conectados_no_avisan_hasta_quedar_con_poca_bateria()
+    public void Those_already_connected_do_not_notify_until_their_battery_is_low()
     {
         _source.Raise(HeadphonesChange.AlreadyConnected, 30);
         Assert.False(_activity.IsActive);
@@ -102,7 +102,7 @@ public class HeadphonesTests
     }
 
     [Fact]
-    public void Al_reconectar_con_poca_bateria_no_avisa_dos_veces()
+    public void Reconnecting_with_low_battery_does_not_notify_twice()
     {
         _source.Raise(HeadphonesChange.Connected, 30);
         _source.Raise(HeadphonesChange.Disconnected, 30);
@@ -113,7 +113,7 @@ public class HeadphonesTests
     }
 
     [Fact]
-    public void Va_entre_el_volumen_y_la_musica()
+    public void Goes_between_the_volume_and_the_music()
     {
         Assert.InRange(_activity.Priority, 101, 999);
     }
@@ -124,18 +124,18 @@ public class HeadphonesTests
     [InlineData(BluetoothMajorClass.AudioVideo, BluetoothMinorClass.AudioVideoVideoDisplayAndLoudspeaker, false)]
     [InlineData(BluetoothMajorClass.Peripheral, BluetoothMinorClass.AudioVideoHandsFree, false)]
     [InlineData(BluetoothMajorClass.Phone, BluetoothMinorClass.Uncategorized, false)]
-    public void Solo_cuentan_los_dispositivos_de_audio(BluetoothMajorClass major, BluetoothMinorClass minor, bool expected) =>
+    public void Only_audio_devices_count(BluetoothMajorClass major, BluetoothMinorClass minor, bool expected) =>
         Assert.Equal(expected, BluetoothAudio.IsAudio(major, minor));
 
     [Theory]
     [InlineData(@"BTHENUM\{0000111E-0000-1000-8000-00805f9b34fb}_VID&00010075_PID&a013\b&1&0&aabbccddeeff_C00000000", "AABBCCDDEEFF")]
     [InlineData(@"BTHENUM\Dev_AABBCCDDEEFF\b&1&0&BluetoothDevice_AABBCCDDEEFF", "AABBCCDDEEFF")]
     [InlineData(@"BTH\MS_BTHBRB\A&19565C58&0&1", null)]
-    public void Encuentra_la_direccion_en_el_id_del_nodo(string id, string? expected) =>
+    public void Finds_the_address_in_the_node_id(string id, string? expected) =>
         Assert.Equal(expected, BluetoothAudio.GetAddress(id));
 
     [Fact]
-    public void Al_detener_la_fuente_se_quita_el_aviso()
+    public void Stopping_the_source_removes_the_notice()
     {
         _source.Raise(HeadphonesChange.Connected, 80);
         Assert.True(_activity.IsActive);
@@ -155,7 +155,7 @@ public class HeadphonesTests
 
         public void Raise(HeadphonesChange change, int? battery)
         {
-            var device = new Headphones("1", "Audífonos", battery);
+            var device = new Headphones("1", "Headphones", battery);
             _connected.Clear();
 
             if (change != HeadphonesChange.Disconnected)

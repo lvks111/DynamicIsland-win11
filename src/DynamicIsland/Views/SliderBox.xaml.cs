@@ -1,9 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
+using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Slider de números enteros con su valor escrito al lado.</summary>
+/// <summary>Slider for whole numbers with its value written next to it.</summary>
 public partial class SliderBox : UserControl
 {
     private string _unit = "";
@@ -22,7 +23,7 @@ public partial class SliderBox : UserControl
         set => Bar.Maximum = value;
     }
 
-    /// <summary>Cuánto cambia con cada paso, también con las flechas del teclado.</summary>
+    /// <summary>How much each step changes it, also with the arrow keys.</summary>
     public int Step
     {
         get => (int)Bar.TickFrequency;
@@ -34,7 +35,7 @@ public partial class SliderBox : UserControl
         }
     }
 
-    /// <summary>Lo que se escribe después del número.</summary>
+    /// <summary>What is written after the number.</summary>
     public string Unit
     {
         get => _unit;
@@ -53,7 +54,8 @@ public partial class SliderBox : UserControl
 
     public event Action? ValueChanged;
 
-    private void ShowValue() => ValueText.Text = $"{Value} {_unit}";
+    /// <summary>Writes the number in the current language.</summary>
+    public void ShowValue() => ValueText.Text = _unit == "%" ? Localizer.Current.FormatPercent(Value) : $"{Value} {_unit}";
 
     private void Bar_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

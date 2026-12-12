@@ -19,17 +19,17 @@
 
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
             <views:SpringButton Style="{StaticResource RoundButton}"
-                                AutomationProperties.Name="Pausar o reanudar"
+                                AutomationProperties.Name="{views:Loc PauseResume}"
                                 Click="PauseButton_Click">
                 <TextBlock x:Name="PauseGlyph" Style="{StaticResource Glyph}" FontSize="16" />
             </views:SpringButton>
             <views:SpringButton Style="{StaticResource RoundButton}"
                                 Margin="8,0"
-                                AutomationProperties.Name="Agregar un minuto"
+                                AutomationProperties.Name="{views:Loc AddMinute}"
                                 Content="+1"
                                 Click="AddMinuteButton_Click" />
             <views:SpringButton Style="{StaticResource RoundButton}"
-                                AutomationProperties.Name="Cancelar"
+                                AutomationProperties.Name="{views:Loc Cancel}"
                                 Click="CancelButton_Click">
                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE711;" FontSize="14" />
             </views:SpringButton>

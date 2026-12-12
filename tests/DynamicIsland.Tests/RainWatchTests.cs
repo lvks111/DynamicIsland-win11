@@ -18,11 +18,11 @@ public class RainWatchTests
     [InlineData(22, 20)]
     [InlineData(1, 5)]
     [InlineData(60, 60)]
-    public void Avisa_si_va_a_llover_en_la_proxima_hora(int minutes, int announced) =>
+    public void Warns_if_it_is_going_to_rain_within_the_hour(int minutes, int announced) =>
         Assert.Equal(announced, Update(at: 0, rainIn: minutes));
 
     [Fact]
-    public void Avisa_una_sola_vez_por_episodio()
+    public void Warns_once_per_episode()
     {
         Assert.Equal(50, Update(at: 0, rainIn: 50));
         Assert.Null(Update(at: 30, rainIn: 20));
@@ -31,7 +31,7 @@ public class RainWatchTests
     }
 
     [Fact]
-    public void Si_la_lluvia_se_atrasa_un_poco_no_vuelve_a_avisar()
+    public void If_the_rain_is_slightly_delayed_does_not_warn_again()
     {
         Update(at: 0, rainIn: 50);
 
@@ -40,7 +40,7 @@ public class RainWatchTests
     }
 
     [Fact]
-    public void Una_pausa_corta_es_el_mismo_episodio()
+    public void A_short_pause_is_the_same_episode()
     {
         Update(at: 0, rainIn: 0, code: Rain);
 
@@ -48,7 +48,7 @@ public class RainWatchTests
     }
 
     [Fact]
-    public void Cuando_deja_de_llover_el_proximo_episodio_se_avisa()
+    public void Once_the_rain_stops_the_next_episode_is_announced()
     {
         Update(at: 0, rainIn: 50);
         Update(at: 60, rainIn: 0, code: Rain);
@@ -58,28 +58,28 @@ public class RainWatchTests
     }
 
     [Fact]
-    public void Si_ya_esta_lloviendo_no_avisa()
+    public void If_it_is_already_raining_does_not_warn()
     {
         Assert.Null(Update(at: 0, rainIn: 15, code: Rain));
         Assert.True(_watch.IsInEpisode);
     }
 
     [Fact]
-    public void Lejos_todavia_no_avisa_pero_despues_si()
+    public void Far_ahead_it_does_not_warn_yet_but_later_it_does()
     {
         Assert.Null(Update(at: 0, rainIn: 80));
         Assert.Equal(50, Update(at: 30, rainIn: 50));
     }
 
     [Fact]
-    public void La_nieve_y_la_lluvia_sin_agua_no_cuentan()
+    public void Snow_and_rain_without_water_do_not_count()
     {
         Assert.Null(_watch.Update(Report(0, Cloudy, new RainForecast(Start.AddMinutes(35), 0.4, Code: 73)), null));
         Assert.Null(_watch.Update(Report(0, Cloudy, new RainForecast(Start.AddMinutes(35), 0, Rain)), null));
     }
 
     [Fact]
-    public void Tras_muchas_horas_apagado_empieza_de_cero()
+    public void After_many_hours_off_starts_from_scratch()
     {
         Update(at: 0, rainIn: 50);
 

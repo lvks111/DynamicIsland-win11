@@ -5,7 +5,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Menú de la bandeja del sistema.</summary>
+/// <summary>System tray menu.</summary>
 public partial class TrayMenu : ContextMenu
 {
     private readonly SettingsService _settings;
@@ -32,7 +32,7 @@ public partial class TrayMenu : ContextMenu
         Refresh();
     }
 
-    /// <summary>Agrega una opción con check antes de "Salir".</summary>
+    /// <summary>Adds a checkable option before "Exit".</summary>
     public void AddToggle(string header, Action<bool> onToggled)
     {
         var item = new MenuItem { Header = header, IsCheckable = true };
@@ -46,7 +46,7 @@ public partial class TrayMenu : ContextMenu
         Refresh();
     }
 
-    /// <summary>Los ajustes también cambian en su ventana: se leen cada vez que se abre.</summary>
+    /// <summary>The settings also change in their window: they are read every time it opens.</summary>
     private void Refresh()
     {
         AppSettings settings = _settings.Current;

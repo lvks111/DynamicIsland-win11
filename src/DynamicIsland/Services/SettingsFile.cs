@@ -4,19 +4,19 @@ using System.Text.Json.Serialization;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Formato de settings.json: convierte entre el archivo y AppSettings, y actualiza los de versiones anteriores.</summary>
+/// <summary>Format of settings.json: converts between the file and AppSettings, and updates those of previous versions.</summary>
 public static class SettingsFile
 {
     /// <summary>
-    /// 1: sin número de versión, hasta la 0.2.0.
-    /// 2: agrega apariencia, comportamiento y actividades.
+    /// 1: without a version number, up to 0.2.0.
+    /// 2: adds appearance, behavior and activities.
     /// </summary>
     public const int CurrentVersion = 2;
 
-    // Cada paso lleva el archivo de una versión a la siguiente: el primero, de la 1 a la 2.
+    // Each step takes the file from one version to the next: the first one, from 1 to 2.
     private static readonly Action<JsonObject>[] Migrations =
     [
-        // Solo hay ajustes nuevos, y sus valores por defecto son lo que la isla ya hacía.
+        // There are only new settings, and their default values are what the island already did.
         _ => { },
     ];
 
@@ -24,19 +24,19 @@ public static class SettingsFile
     {
         WriteIndented = true,
 
-        // Por nombre y no por número: el archivo se entiende y resiste que se reordenen.
+        // By name and not by number: the file is readable and withstands reordering.
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) },
     };
 
     public static string Write(AppSettings settings) => JsonSerializer.Serialize(settings, Options);
 
-    /// <param name="json">Contenido del archivo.</param>
-    /// <param name="isMigrated">Si venía de una versión anterior: conviene guardarlo.</param>
-    /// <exception cref="JsonException">No es un objeto JSON.</exception>
+    /// <param name="json">Content of the file.</param>
+    /// <param name="isMigrated">Whether it came from a previous version: it should be saved.</param>
+    /// <exception cref="JsonException">It isn't a JSON object.</exception>
     public static AppSettings Read(string json, out bool isMigrated)
     {
         if (JsonNode.Parse(json) is not JsonObject file)
-            throw new JsonException("Se esperaba un objeto.");
+            throw new JsonException("Expected an object.");
 
         int version = ReadVersion(file);
         isMigrated = version < CurrentVersion;
@@ -44,7 +44,7 @@ public static class SettingsFile
         for (int from = version; from < CurrentVersion; from++)
             Migrations[from - 1](file);
 
-        // El de una versión más nueva conserva su número: así, al volver a ella, sabe que no debe migrarlo.
+        // A file from a newer version keeps its number: when going back to that version, it knows not to migrate it.
         file[nameof(AppSettings.SchemaVersion)] = Math.Max(version, CurrentVersion);
         RemoveInvalid(file);
 
@@ -56,7 +56,7 @@ public static class SettingsFile
     private static int ReadVersion(JsonObject file) =>
         file[nameof(AppSettings.SchemaVersion)] is JsonValue value && value.TryGetValue(out int version) && version > 0 ? version : 1;
 
-    /// <summary>Un valor que no se entiende vuelve al valor por defecto, sin arrastrar a los demás.</summary>
+    /// <summary>A value that can't be understood goes back to its default, without dragging the others along.</summary>
     private static void RemoveInvalid(JsonObject file)
     {
         foreach ((string name, JsonNode? value) in file.ToArray())

@@ -7,13 +7,13 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <param name="Added">Cuántos elementos entraron.</param>
-/// <param name="IsFull">Si alguno quedó afuera por falta de espacio.</param>
+/// <param name="Added">How many items got in.</param>
+/// <param name="IsFull">Whether some were left out for lack of space.</param>
 public readonly record struct ShelfAddResult(int Added, bool IsFull);
 
 /// <summary>
-/// Elementos guardados en la isla. La lista vive en shelf.json y sobrevive a los reinicios;
-/// los textos e imágenes que no existían como archivo se guardan en la carpeta shelf.
+/// Items kept on the island. The list lives in shelf.json and survives restarts;
+/// the texts and images that didn't exist as a file are stored in the shelf folder.
 /// </summary>
 public sealed class Shelf
 {
@@ -42,12 +42,12 @@ public sealed class Shelf
 
     public Shelf(string directory)
     {
-        // Normalizada, porque después se compara con la de cada archivo.
+        // Normalized, because it is later compared with that of each file.
         directory = Path.GetFullPath(directory);
         _listPath = Path.Combine(directory, "shelf.json");
         _folder = Path.Combine(directory, "shelf");
 
-        // Con la lista dañada no se sabe qué archivos sobran: se dejan todos.
+        // With a damaged list there is no telling which files are left over: all of them are kept.
         if (TryLoad())
             DeleteOrphans();
     }
@@ -58,7 +58,7 @@ public sealed class Shelf
 
     public static bool IsImageName(string fileName) => ImageExtensions.Contains(Path.GetExtension(fileName));
 
-    /// <summary>Si lo que guarda el elemento sigue en su lugar. Puede tardar, por ejemplo con un disco de red.</summary>
+    /// <summary>Whether what the item holds is still in place. It may take a while, for example with a network drive.</summary>
     public static bool Exists(ShelfItem item) =>
         item.Kind == ShelfItemKind.Link || File.Exists(item.Value) || Directory.Exists(item.Value);
 
@@ -77,13 +77,13 @@ public sealed class Shelf
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudo guardar en la bandeja: {ex.Message}");
+            Debug.WriteLine($"Couldn't store it on the shelf: {ex.Message}");
             return default;
         }
     }
 
     /// <param name="keepFile">
-    /// Deja el archivo propio por ahora: la app que lo recibió puede estar leyéndolo. Lo borra DeleteOrphans.
+    /// Leaves our own file for now: the app that received it may be reading it. DeleteOrphans deletes it.
     /// </param>
     public void Remove(ShelfItem item, bool keepFile = false)
     {
@@ -110,7 +110,7 @@ public sealed class Shelf
         SaveAndNotify();
     }
 
-    /// <summary>Borra los archivos propios que ya no están en la lista.</summary>
+    /// <summary>Deletes our own files that are no longer on the list.</summary>
     public void DeleteOrphans()
     {
         if (!Directory.Exists(_folder))
@@ -124,7 +124,7 @@ public sealed class Shelf
 
     private ShelfAddResult AddFiles(IReadOnlyList<string> paths)
     {
-        // Firefox entrega las imágenes como un archivo temporal, que borra después: hay que copiarlo.
+        // Firefox hands over images as a temporary file, which it deletes later: it has to be copied.
         if (paths is [var single] && IsImageName(single) && IsTemporary(single) && File.Exists(single))
             return AddOwned(ShelfItemKind.File, Path.GetFileName(single), File.ReadAllBytes(single));
 
@@ -133,7 +133,7 @@ public sealed class Shelf
 
     private ShelfAddResult AddOwned(ShelfItemKind kind, string fileName, byte[] bytes)
     {
-        // Antes de escribir: lleno, no debe quedar un archivo suelto.
+        // Before writing: if it is full, no stray file must be left behind.
         if (_items.Count >= MaxItems)
             return new ShelfAddResult(0, IsFull: true);
 
@@ -151,7 +151,7 @@ public sealed class Shelf
 
         foreach (ShelfItem item in items)
         {
-            // Repetido: ya está a mano.
+            // Repeated: it is already at hand.
             if (_items.Any(existing => string.Equals(existing.Value, item.Value, StringComparison.OrdinalIgnoreCase)))
                 continue;
 
@@ -185,7 +185,7 @@ public sealed class Shelf
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudo leer la bandeja: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the shelf: {ex.Message}");
             return false;
         }
     }
@@ -199,7 +199,7 @@ public sealed class Shelf
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Debug.WriteLine($"No se pudo guardar la bandeja: {ex.Message}");
+            Debug.WriteLine($"Couldn't save the shelf: {ex.Message}");
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -207,7 +207,7 @@ public sealed class Shelf
 
     private void DeleteOwned(ShelfItem item)
     {
-        // La carpeta se comprueba aparte: shelf.json se puede editar a mano, y nunca se debe borrar un archivo ajeno.
+        // The folder is checked separately: shelf.json can be edited by hand, and someone else's file must never be deleted.
         if (item.IsOwned && string.Equals(Path.GetDirectoryName(item.Value), _folder, StringComparison.OrdinalIgnoreCase))
             TryDelete(item.Value);
     }
@@ -220,27 +220,27 @@ public sealed class Shelf
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Abierto en otra app: se borrará al iniciar de nuevo.
-            Debug.WriteLine($"No se pudo borrar {file}: {ex.Message}");
+            // Open in another app: it will be deleted on the next start.
+            Debug.WriteLine($"Couldn't delete {file}: {ex.Message}");
         }
     }
 
     private static bool IsTemporary(string path) =>
         path.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>El nombre del archivo o carpeta; la ruta completa si es un disco.</summary>
+    /// <summary>The name of the file or folder; the whole path if it is a drive.</summary>
     private static string NameOf(string path)
     {
         string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
         return name.Length > 0 ? name : path;
     }
 
-    /// <summary>Las primeras palabras del texto.</summary>
+    /// <summary>The first words of the text.</summary>
     private static string NameFor(string text)
     {
         string[] words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         string name = string.Join(' ', words.Take(MaxNameWords));
-        return name.Length > 0 ? name : "Texto";
+        return name.Length > 0 ? name : Localizer.Current.Get("TextFileName");
     }
 
     private static string NameFor(DropContent.Link link)
@@ -260,9 +260,9 @@ public sealed class Shelf
         if (name.Length > MaxNameLength)
             name = name[..MaxNameLength];
 
-        // Windows no admite puntos ni espacios al final.
+        // Windows doesn't allow dots or spaces at the end.
         name = name.Trim(' ', '.');
-        return (name.Length > 0 ? name : "Sin nombre") + extension;
+        return (name.Length > 0 ? name : Localizer.Current.Get("UntitledFileName")) + extension;
     }
 
     private string UniquePath(string fileName)

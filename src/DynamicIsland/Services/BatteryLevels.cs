@@ -19,18 +19,18 @@ public static class BatteryLevels
     };
 }
 
-/// <summary>Detecta cuándo la batería baja a 20 % y a 10 %, una sola vez por cruce.</summary>
+/// <summary>Detects when the battery drops to 20% and to 10%, once per crossing.</summary>
 public sealed class LowBatteryWatch
 {
     private const int Full = 100;
 
-    // Cuánto debe subir para volver a avisar: el nivel puede oscilar justo en el límite.
+    // How much it must rise to notify again: the level can swing right at the limit.
     private const int RearmMargin = 5;
 
-    // El último límite cruzado; null hasta la primera lectura.
+    // The last limit crossed; null until the first reading.
     private int? _crossed;
 
-    /// <summary>Devuelve true si con esta lectura cruzó un límite. La primera solo sirve de punto de partida.</summary>
+    /// <summary>Returns true if this reading crossed a limit. The first one is only a starting point.</summary>
     public bool Update(int level)
     {
         int zone = level <= BatteryLevels.Critical ? BatteryLevels.Critical

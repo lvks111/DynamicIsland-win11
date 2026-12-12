@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:DynamicIsland">
 
-    <!-- Fondo gris con una nota, visible solo si no hay portada. -->
+    <!-- Gray background with a note, only visible if there is no cover. -->
     <Style x:Key="ArtPlaceholder" TargetType="Border">
         <Setter Property="Background" Value="#2C2C2E" />
         <Setter Property="Visibility" Value="Collapsed" />

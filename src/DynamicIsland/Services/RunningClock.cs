@@ -1,7 +1,7 @@
 namespace DynamicIsland.Services;
 
-/// <summary>Mide tiempo real transcurrido, con pausas. No suma ticks, así que no se desfasa.</summary>
-/// <param name="time">Reloj del sistema, o uno falso en los tests.</param>
+/// <summary>Measures real elapsed time, with pauses. It doesn't add up ticks, so it doesn't drift.</summary>
+/// <param name="time">System clock, or a fake one in the tests.</param>
 public sealed class RunningClock(TimeProvider time)
 {
     private TimeSpan _accumulated;

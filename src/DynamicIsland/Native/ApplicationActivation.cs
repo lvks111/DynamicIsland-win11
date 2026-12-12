@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace DynamicIsland.Native;
 
-/// <summary>Interfaz COM de Windows para abrir apps de la Tienda.</summary>
+/// <summary>Windows COM interface to open Store apps.</summary>
 internal static class ApplicationActivation
 {
     private static readonly Guid ManagerClass = new("45BA127D-10A8-46EA-8AB7-56EA9078943C");

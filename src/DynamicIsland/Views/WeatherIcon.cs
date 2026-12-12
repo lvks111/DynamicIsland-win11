@@ -5,8 +5,8 @@ using DynamicIsland.Services;
 namespace DynamicIsland.Views;
 
 /// <summary>
-/// Ícono del clima. Segoe Fluent Icons tiene sol, luna, nube, gota y rayo, pero no lluvia, tormenta ni nieve:
-/// se arman superponiendo esos glifos.
+/// Weather icon. Segoe Fluent Icons has a sun, a moon, a cloud, a drop and a bolt, but no rain, storm or snow:
+/// they are put together by layering those glyphs.
 /// </summary>
 public sealed class WeatherIcon : FrameworkElement
 {
@@ -25,7 +25,7 @@ public sealed class WeatherIcon : FrameworkElement
     private const string Bolt = "";
     private const string Flake = "";
 
-    /// <summary>Espacio que deja una figura alrededor de sí al tapar a otra, sobre un ícono de lado 1.</summary>
+    /// <summary>Gap a figure leaves around itself when covering another one, on an icon of side 1.</summary>
     private const double Gap = 0.12;
 
     private static readonly Brush SunBrush = CreateBrush(0xFF, 0xD6, 0x0A);
@@ -35,7 +35,7 @@ public sealed class WeatherIcon : FrameworkElement
     private static readonly Brush DropBrush = CreateBrush(0x64, 0xD2, 0xFF);
     private static readonly Brush FogBrush = CreateBrush(0xAE, 0xAE, 0xB2);
 
-    // Cada dibujo se arma una sola vez, la primera vez que hace falta.
+    // Each drawing is built only once, the first time it is needed.
     private static readonly Dictionary<(WeatherKind, bool), Drawing> Drawings = [];
 
     public WeatherKind Kind
@@ -67,7 +67,7 @@ public sealed class WeatherIcon : FrameworkElement
         context.Pop();
     }
 
-    /// <summary>Sobre un cuadrado de lado 1.</summary>
+    /// <summary>On a square of side 1.</summary>
     private static DrawingGroup Draw(WeatherKind kind, bool isDay)
     {
         var drawing = new DrawingGroup();
@@ -136,13 +136,13 @@ public sealed class WeatherIcon : FrameworkElement
             Geometry.Combine(front, front.GetWidenedPathGeometry(new Pen(Brushes.Black, Gap), 0.001, ToleranceType.Absolute), GeometryCombineMode.Union, null, 0.001, ToleranceType.Absolute),
             GeometryCombineMode.Exclude, null, 0.001, ToleranceType.Absolute);
 
-    /// <summary>El glifo relleno, centrado en el rectángulo y sin deformarlo.</summary>
+    /// <summary>The filled glyph, centered in the rectangle and not distorted.</summary>
     private static Geometry Fit(string glyph, Rect area)
     {
         var typeface = new Typeface(new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var text = new FormattedText(glyph, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 100, Brushes.Black, 1);
 
-        // Casi todos son contornos: sin sus huecos quedan rellenos, que a 14 px se distinguen mejor.
+        // Almost all of them are outlines: without their holes they are filled, which reads better at 14 px.
         PathGeometry outline = PathGeometry.CreateFromGeometry(text.BuildGeometry(new Point()));
         var filled = new PathGeometry { FillRule = FillRule.Nonzero };
 

@@ -13,14 +13,14 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void Sin_iniciar_no_esta_activo_ni_usa_timers()
+    public void Not_started_it_is_not_active_and_uses_no_timers()
     {
         Assert.False(_stopwatch.IsActive);
         Assert.Equal(0, _clock.PendingCount);
     }
 
     [Fact]
-    public void Cuenta_el_tiempo()
+    public void Counts_the_time()
     {
         _stopwatch.Start();
         _clock.Advance(72.4);
@@ -29,7 +29,7 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void Avisa_una_vez_por_segundo()
+    public void Reports_once_per_second()
     {
         int ticks = 0;
         _stopwatch.Ticked += (_, _) => ticks++;
@@ -41,7 +41,7 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void Tras_una_pausa_avisa_en_el_cambio_de_segundo()
+    public void After_a_pause_reports_when_the_second_changes()
     {
         _stopwatch.Start();
         _clock.Advance(1.7);
@@ -57,7 +57,7 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void En_pausa_no_avanza_ni_usa_timers()
+    public void Paused_it_does_not_advance_or_use_timers()
     {
         _stopwatch.Start();
         _clock.Advance(3);
@@ -70,7 +70,7 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void Al_reanudar_sigue_desde_donde_estaba()
+    public void Resuming_continues_from_where_it_was()
     {
         _stopwatch.Start();
         _clock.Advance(3);
@@ -83,7 +83,7 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void Si_la_app_se_congela_no_se_desfasa()
+    public void If_the_app_freezes_it_does_not_drift()
     {
         _stopwatch.Start();
         _clock.Freeze(30);
@@ -92,7 +92,7 @@ public class StopwatchActivityTests
     }
 
     [Fact]
-    public void Reiniciar_lo_cierra_y_vuelve_a_cero()
+    public void Resetting_closes_it_and_goes_back_to_zero()
     {
         _stopwatch.Start();
         _clock.Advance(9);

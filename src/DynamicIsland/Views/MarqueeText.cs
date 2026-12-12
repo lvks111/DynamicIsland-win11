@@ -5,13 +5,13 @@ using System.Windows.Media.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Texto de una línea que se desplaza si no cabe.</summary>
+/// <summary>Single-line text that scrolls if it doesn't fit.</summary>
 public sealed class MarqueeText : Decorator
 {
     private const double Speed = 30;
     private const double FadeWidth = 16;
 
-    // A 30 DIP/s equivale a 1 por cuadro: más cuadros no se notan y gastan el doble.
+    // At 30 DIP/s it is 1 per frame: more frames can't be noticed and cost twice as much.
     private const int FrameRate = 30;
 
     private static readonly TimeSpan StartPause = TimeSpan.FromSeconds(1.5);
@@ -23,7 +23,7 @@ public sealed class MarqueeText : Decorator
         nameof(Text), typeof(string), typeof(MarqueeText),
         new FrameworkPropertyMetadata("", OnTextChanged));
 
-    /// <summary>Se hereda: basta con asignarla en el contenedor, para detener todo cuando no está a la vista.</summary>
+    /// <summary>Inherited: setting it on the container is enough to stop everything when it isn't visible.</summary>
     public static readonly DependencyProperty IsRunningProperty = DependencyProperty.RegisterAttached(
         "IsRunning", typeof(bool), typeof(MarqueeText),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits, OnIsRunningChanged));
@@ -39,7 +39,7 @@ public sealed class MarqueeText : Decorator
         Child = _text;
         _text.RenderTransform = _offset;
 
-        // Los elementos que reemplaza CrossfadePanel salen del árbol.
+        // The elements CrossfadePanel replaces leave the tree.
         Loaded += (_, _) => Restart();
         Unloaded += (_, _) => StopScrolling();
     }
@@ -65,7 +65,7 @@ public sealed class MarqueeText : Decorator
         double textWidth = _text.DesiredSize.Width;
         _text.Arrange(new Rect(0, 0, Math.Max(textWidth, size.Width), size.Height));
 
-        // Con margen, por el redondeo a píxeles.
+        // With some slack, because of pixel rounding.
         double overflow = textWidth > size.Width + 1 ? textWidth - size.Width : 0;
 
         if (overflow != _overflow)
@@ -93,7 +93,7 @@ public sealed class MarqueeText : Decorator
 
     private static void OnIsRunningChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
     {
-        // También se llama en los contenedores que heredan el valor.
+        // It is also called on the containers that inherit the value.
         if (element is MarqueeText marquee)
             marquee.Restart();
     }
@@ -108,7 +108,7 @@ public sealed class MarqueeText : Decorator
             return;
         }
 
-        // Al inicio solo se desvanece el borde derecho: a la izquierda está el comienzo del texto.
+        // At the start only the right edge fades: the beginning of the text is on the left.
         double edge = FadeWidth / ActualWidth;
         var leftEdge = new GradientStop(Colors.Black, 0);
         OpacityMask = new LinearGradientBrush(
@@ -125,7 +125,7 @@ public sealed class MarqueeText : Decorator
 
     private void StartScrolling(GradientStop leftEdge)
     {
-        // Avanza un poco más, para que el final del texto no quede bajo el desvanecido.
+        // It goes a little further, so that the end of the text isn't left under the fade.
         double distance = _overflow + FadeWidth;
         TimeSpan start = StartPause;
         TimeSpan arrive = start + TimeSpan.FromSeconds(distance / Speed);
@@ -139,7 +139,7 @@ public sealed class MarqueeText : Decorator
         scroll.KeyFrames.Add(new LinearDoubleKeyFrame(-distance, arrive));
         scroll.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, reset));
 
-        // Al volver al inicio se desvanece, para no dar un salto.
+        // It fades when going back to the start, so as not to jump.
         var fade = new DoubleAnimationUsingKeyFrames { Duration = end };
         fade.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, TimeSpan.Zero));
         fade.KeyFrames.Add(new DiscreteDoubleKeyFrame(1, leave));
@@ -166,7 +166,7 @@ public sealed class MarqueeText : Decorator
 
     private void StopScrolling()
     {
-        // Quitarlo a mano es necesario: un reloj infinito sigue corriendo hasta que pase el recolector de basura.
+        // Removing it by hand is necessary: an endless clock keeps running until the garbage collector comes by.
         _clock?.Controller?.Remove();
         _clock = null;
 

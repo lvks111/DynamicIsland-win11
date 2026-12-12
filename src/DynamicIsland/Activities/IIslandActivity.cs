@@ -2,61 +2,61 @@ using System.Windows;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Algo que puede ocupar la isla: música, un aviso de volumen, un temporizador...</summary>
+/// <summary>Something that can take up the island: music, a volume notice, a timer...</summary>
 public interface IIslandActivity
 {
     string Id { get; }
 
-    /// <summary>Con varias activas, la de mayor valor ocupa la píldora.</summary>
+    /// <summary>When several are active, the one with the highest value takes the pill.</summary>
     int Priority { get; }
 
     bool IsActive { get; }
 
-    /// <summary>Si es temporal: ocupa la píldora durante Duration y se retira sola.</summary>
+    /// <summary>Whether it is temporary: it takes the pill for Duration and leaves on its own.</summary>
     bool IsTransient { get; }
 
-    /// <summary>Solo se usa en las temporales.</summary>
+    /// <summary>Only used by transient ones.</summary>
     TimeSpan Duration { get; }
 
-    /// <summary>Tamaño preferido y tope del radio de esquina en reposo.</summary>
+    /// <summary>Preferred size and maximum corner radius at rest.</summary>
     IslandShape CompactShape { get; }
 
-    /// <summary>Tamaño preferido y tope del radio de esquina con el mouse encima.</summary>
+    /// <summary>Preferred size and maximum corner radius with the mouse over it.</summary>
     IslandShape ExpandedShape { get; }
 
-    /// <summary>Solo se ve si no hay ninguna otra, aparte de las temporales. Nunca va en la burbuja.</summary>
+    /// <summary>Only shown when there is no other, transient ones aside. It never goes in the bubble.</summary>
     bool IsBackground => false;
 
-    /// <summary>Se ve igual con o sin el mouse encima: solo usa la vista y la forma expandidas.</summary>
+    /// <summary>Looks the same with or without the mouse over it: it only uses the expanded view and shape.</summary>
     bool IsAlwaysExpanded => false;
 
-    /// <summary>Mientras sea true, la isla no se contrae aunque salga el mouse.</summary>
+    /// <summary>While true, the island doesn't collapse even if the mouse leaves.</summary>
     bool KeepsExpanded => false;
 
-    /// <summary>Con una app en pantalla completa, en el modo "Solo alertas", la isla reaparece para mostrarla.</summary>
+    /// <summary>With a full-screen app, in "Alerts only" mode, the island comes back to show it.</summary>
     bool ShowsOverFullscreen => false;
 
-    /// <summary>Cuántos pulsos da la isla al mostrarla.</summary>
+    /// <summary>How many times the island pulses when showing it.</summary>
     int PulsesOnShow => 0;
 
-    // Cada vista se crea una sola vez y se reutiliza. Si implementa IIslandView, se le avisa cuándo está a la vista.
+    // Each view is created once and reused. If it implements IIslandView, it is told when it is visible.
     FrameworkElement CreateCompactView();
     FrameworkElement CreateExpandedView();
     FrameworkElement CreateBubbleView();
 
     /// <summary>
-    /// Solo para temporales: fila que se agrega a otra actividad si está expandida, en vez de reemplazarla.
-    /// Con null, la reemplaza.
+    /// Only for transient ones: a row added to another activity if it is expanded, instead of replacing it.
+    /// With null, it replaces it.
     /// </summary>
     FrameworkElement? CreateRowView() => null;
 
     /// <summary>
-    /// Cambió IsActive o el contenido, siempre en el hilo de la interfaz.
-    /// En una temporal activa, además reinicia su cuenta regresiva.
+    /// IsActive or the content changed, always on the UI thread.
+    /// In an active transient one, it also restarts its countdown.
     /// </summary>
     event EventHandler? Changed;
 
-    /// <summary>Pasó algo nuevo, como otra canción: pide volver a la píldora si el usuario dejó otra en su lugar.</summary>
+    /// <summary>Something new happened, like another song: asks for the pill back if the user left another one in its place.</summary>
     event EventHandler? Reclaimed
     {
         add { }

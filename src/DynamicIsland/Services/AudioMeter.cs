@@ -6,16 +6,16 @@ namespace DynamicIsland.Services;
 
 public interface IAudioMeter
 {
-    /// <summary>Nivel instantáneo de una app, de 0 a 1.</summary>
+    /// <summary>Instantaneous level of an app, from 0 to 1.</summary>
     double ReadPeak(string appId);
 }
 
-/// <summary>Nivel de audio instantáneo de una app. Debe usarse siempre desde el hilo de la interfaz.</summary>
+/// <summary>Instantaneous audio level of an app. Always use it from the UI thread.</summary>
 public sealed class AudioMeter : IAudioMeter, IDisposable
 {
     private const float SilenceThreshold = 0.001f;
 
-    // Si la app está en silencio, quizá cambió de sesión o de dispositivo: se la vuelve a buscar.
+    // If the app is silent, maybe it changed its session or device: look for it again.
     private static readonly TimeSpan SearchInterval = TimeSpan.FromSeconds(2);
 
     private readonly List<MMDevice> _devices = [];
@@ -25,7 +25,7 @@ public sealed class AudioMeter : IAudioMeter, IDisposable
     private MMDeviceEnumerator? _enumerator;
     private string? _appId;
 
-    /// <summary>De 0 a 1. Si no se encuentra la app, mide el dispositivo de salida completo.</summary>
+    /// <summary>From 0 to 1. If the app isn't found, it measures the whole output device.</summary>
     public double ReadPeak(string appId)
     {
         try
@@ -45,14 +45,14 @@ public sealed class AudioMeter : IAudioMeter, IDisposable
         }
         catch (Exception ex)
         {
-            // Por ejemplo, se desconectó el dispositivo. Se reintenta tras la espera.
-            Debug.WriteLine($"No se pudo medir el audio: {ex.Message}");
+            // For example, the device was disconnected. It is retried after the wait.
+            Debug.WriteLine($"Couldn't measure the audio: {ex.Message}");
             Release();
             return 0;
         }
     }
 
-    /// <summary>Libera todo. Si se vuelve a usar, busca la app de nuevo.</summary>
+    /// <summary>Releases everything. If it is used again, it looks for the app again.</summary>
     public void Dispose()
     {
         Release();
@@ -70,7 +70,7 @@ public sealed class AudioMeter : IAudioMeter, IDisposable
         _enumerator ??= new MMDeviceEnumerator();
         SourceApp app = SourceApp.Parse(appId);
 
-        // Cualquier dispositivo: Windows permite enviar cada app a uno distinto.
+        // Any device: Windows allows sending each app to a different one.
         foreach (MMDevice device in _enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
         {
             _devices.Add(device);
@@ -106,7 +106,7 @@ public sealed class AudioMeter : IAudioMeter, IDisposable
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"La sesión de audio ya no existe: {ex.Message}");
+                Debug.WriteLine($"The audio session no longer exists: {ex.Message}");
             }
         }
 

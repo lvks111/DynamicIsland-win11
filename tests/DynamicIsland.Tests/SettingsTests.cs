@@ -7,7 +7,7 @@ namespace DynamicIsland.Tests;
 
 public sealed class SettingsTests : IDisposable
 {
-    // Tal como lo escribe la 0.2.0.
+    // Exactly as 0.2.0 writes it.
     private const string Version1 = """
         {
           "StartWithWindows": true,
@@ -22,7 +22,7 @@ public sealed class SettingsTests : IDisposable
     private readonly FakeClock _clock = new();
 
     [Fact]
-    public void Sin_archivo_usa_los_valores_por_defecto()
+    public void Without_a_file_uses_the_default_values()
     {
         AppSettings settings = new SettingsService(_path).Current;
 
@@ -32,7 +32,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Guarda_los_modos_por_nombre_y_los_vuelve_a_leer()
+    public void Stores_the_modes_by_name_and_reads_them_back()
     {
         new SettingsService(_path).Update(settings =>
         {
@@ -54,7 +54,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Migra_un_archivo_sin_version_sin_perder_nada()
+    public void Migrates_a_file_without_a_version_without_losing_anything()
     {
         File.WriteAllText(_path, Version1);
 
@@ -66,7 +66,7 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(MonitorMode.Fixed, settings.MonitorMode);
         Assert.Equal(@"\\.\DISPLAY2", settings.MonitorDevice);
 
-        // Lo nuevo empieza igual a como se comportaba antes.
+        // What is new starts out the same as it behaved before.
         Assert.Equal(IslandAppearance.Default, IslandAppearance.From(settings));
         Assert.Equal(IslandMetrics.ExpandDelay.TotalMilliseconds, settings.ExpandDelay);
         Assert.Equal(IslandMetrics.CollapseDelay.TotalMilliseconds, settings.CollapseDelay);
@@ -78,7 +78,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Al_migrar_deja_el_archivo_en_la_version_actual_con_sus_valores()
+    public void Migrating_leaves_the_file_in_the_current_version_with_its_values()
     {
         File.WriteAllText(_path, Version1);
 
@@ -92,7 +92,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Un_archivo_actual_no_se_migra()
+    public void A_current_file_is_not_migrated()
     {
         SettingsFile.Read(SettingsFile.Write(new AppSettings()), out bool isMigrated);
 
@@ -100,24 +100,24 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Conserva_la_version_y_lo_que_no_conoce_de_una_version_mas_nueva()
+    public void Keeps_the_version_and_whatever_it_does_not_know_from_a_newer_version()
     {
-        AppSettings settings = SettingsFile.Read("""{ "SchemaVersion": 9, "IslandSize": 90, "Futuro": [1, 2] }""", out bool isMigrated);
+        AppSettings settings = SettingsFile.Read("""{ "SchemaVersion": 9, "IslandSize": 90, "Future": [1, 2] }""", out bool isMigrated);
         var file = JsonNode.Parse(SettingsFile.Write(settings))!;
 
         Assert.False(isMigrated);
         Assert.Equal(90, settings.IslandSize);
         Assert.Equal(9, (int)file["SchemaVersion"]!);
-        Assert.Equal(2, (int)file["Futuro"]![1]!);
+        Assert.Equal(2, (int)file["Future"]![1]!);
     }
 
     [Theory]
-    [InlineData("\"Inventado\"")]
+    [InlineData("\"MadeUp\"")]
     [InlineData("99")]
     [InlineData("null")]
-    public void Un_valor_que_no_se_entiende_vuelve_al_valor_por_defecto_sin_arrastrar_a_los_demas(string mode)
+    public void A_value_that_is_not_understood_goes_back_to_its_default_without_dragging_the_others(string mode)
     {
-        File.WriteAllText(_path, $$"""{ "SchemaVersion": "dos", "FullscreenMode": {{mode}}, "StartWithWindows": true }""");
+        File.WriteAllText(_path, $$"""{ "SchemaVersion": "two", "FullscreenMode": {{mode}}, "StartWithWindows": true }""");
 
         AppSettings settings = new SettingsService(_path).Current;
 
@@ -131,7 +131,7 @@ public sealed class SettingsTests : IDisposable
     [InlineData("null")]
     [InlineData("{ \"IslandSize\": ")]
     [InlineData("{ \"IslandSize\": 90, \"IslandSize\": 95 }")]
-    public void Un_archivo_danado_no_impide_abrir(string content)
+    public void A_damaged_file_does_not_prevent_opening(string content)
     {
         File.WriteAllText(_path, content);
 
@@ -139,7 +139,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Lleva_los_numeros_a_su_rango()
+    public void Brings_the_numbers_into_their_range()
     {
         AppSettings settings = SettingsFile.Read(
             """{ "IslandSize": 900, "TopMargin": -5, "ExpandDelay": 9999, "CollapseDelay": 0, "VolumeStep": 0 }""", out _);
@@ -149,7 +149,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Avisa_al_instante_pero_guarda_una_sola_vez_cuando_el_valor_se_queda_quieto()
+    public void Reports_right_away_but_saves_once_when_the_value_stays_still()
     {
         var service = new SettingsService(_path, _clock.Schedule);
         int changes = 0;
@@ -171,7 +171,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Al_cerrar_guarda_lo_que_estaba_esperando()
+    public void Closing_saves_what_was_waiting()
     {
         var service = new SettingsService(_path, _clock.Schedule);
         service.Update(settings => settings.TopMargin = 12);
@@ -183,7 +183,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Si_Windows_no_permite_el_inicio_automatico_el_ajuste_vuelve_a_como_estaba()
+    public void If_Windows_does_not_allow_the_automatic_start_the_setting_goes_back()
     {
         var service = new SettingsService(_path, setStartup: _ => false);
 
@@ -193,7 +193,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Guarda_la_ciudad_del_clima_y_la_vuelve_a_leer()
+    public void Stores_the_weather_city_and_reads_it_back()
     {
         var city = new WeatherCity("Viña del Mar", "Valparaíso", "Chile", -33.02457, -71.55183);
         new SettingsService(_path).Update(settings => settings.WeatherCity = city);
@@ -206,7 +206,7 @@ public sealed class SettingsTests : IDisposable
     [InlineData("\"Lima\"")]
     [InlineData("{}")]
     [InlineData("""{ "Name": "Lima", "Latitude": 912, "Longitude": 0 }""")]
-    public void Una_ciudad_que_no_se_entiende_vuelve_a_la_inicial(string city)
+    public void A_city_that_is_not_understood_goes_back_to_the_initial_one(string city)
     {
         File.WriteAllText(_path, $$"""{ "SchemaVersion": 2, "IslandSize": 115, "WeatherCity": {{city}} }""");
 
@@ -217,7 +217,7 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Restaurar_vuelve_todo_a_los_valores_por_defecto_en_el_mismo_objeto()
+    public void Restoring_takes_everything_back_to_the_defaults_in_the_same_object()
     {
         File.WriteAllText(_path, Version1);
         var startup = new List<bool>();

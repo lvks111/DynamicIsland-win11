@@ -3,10 +3,10 @@ using System.Windows.Media;
 
 namespace DynamicIsland.Animation;
 
-/// <summary>Hace avanzar un grupo de resortes. Solo consume CPU mientras alguno se mueve.</summary>
+/// <summary>Advances a group of springs. It only uses CPU while one of them is moving.</summary>
 public sealed class SpringRunner
 {
-    // Tope por cuadro, para no dar un salto si la app se congela un momento.
+    // Cap per frame, so as not to jump if the app freezes for a moment.
     private const double MaxFrameSeconds = 0.1;
 
     private readonly Action _apply;
@@ -14,8 +14,8 @@ public sealed class SpringRunner
     private readonly Stopwatch _clock = new();
     private bool _isRunning;
 
-    /// <param name="apply">Se llama en cada cuadro, con los resortes ya actualizados.</param>
-    /// <param name="springs">Resortes del grupo.</param>
+    /// <param name="apply">Called on every frame, with the springs already updated.</param>
+    /// <param name="springs">The springs of the group.</param>
     public SpringRunner(Action apply, params Spring[] springs)
     {
         _apply = apply;

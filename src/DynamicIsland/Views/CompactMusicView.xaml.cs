@@ -5,7 +5,7 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Música en la píldora compacta: portada y barras.</summary>
+/// <summary>Music in the compact pill: cover and bars.</summary>
 public partial class CompactMusicView : UserControl, IIslandView
 {
     private readonly MusicActivity _music;
@@ -37,7 +37,7 @@ public partial class CompactMusicView : UserControl, IIslandView
         NowPlaying? previous = _song;
         _song = _music.Song;
 
-        // Si la música terminó, el contenido se conserva mientras se desvanece.
+        // If the music ended, the content stays while it fades out.
         if (_song is not null)
         {
             if (previous is null || previous.Thumbnail != _song.Thumbnail)
@@ -52,6 +52,6 @@ public partial class CompactMusicView : UserControl, IIslandView
 
     private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e) => _music.OpenSourceApp();
 
-    /// <summary>Las barras solo se mueven si suena música y están a la vista.</summary>
+    /// <summary>The bars only move if music is playing and they are visible.</summary>
     private void UpdateEqualizer() => Equalizer.IsAnimating = _isShown && _song is { IsPlaying: true };
 }

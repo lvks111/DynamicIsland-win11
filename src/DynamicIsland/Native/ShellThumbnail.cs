@@ -4,12 +4,12 @@ using System.Windows.Media.Imaging;
 
 namespace DynamicIsland.Native;
 
-/// <summary>Miniaturas del Explorador: la imagen del archivo, o su ícono si no tiene.</summary>
+/// <summary>Explorer thumbnails: the picture of the file, or its icon if it has none.</summary>
 internal static class ShellThumbnail
 {
     private const int SIIGBF_RESIZETOFIT = 0;
 
-    /// <summary>null si Windows no puede generarla. Puede tardar: se llama desde un hilo de fondo.</summary>
+    /// <summary>null if Windows can't generate it. It may take a while: call it from a background thread.</summary>
     public static BitmapSource? Load(string path, int pixelSize)
     {
         Guid id = typeof(IShellItemImageFactory).GUID;
@@ -37,7 +37,7 @@ internal static class ShellThumbnail
         }
     }
 
-    /// <summary>Copia los píxeles a mano: la conversión de WPF pierde la transparencia de los íconos.</summary>
+    /// <summary>Copies the pixels by hand: the WPF conversion loses the transparency of the icons.</summary>
     private static BitmapSource? Convert(IntPtr bitmap)
     {
         if (GetObject(bitmap, Marshal.SizeOf<BITMAP>(), out BITMAP info) == 0)
@@ -48,7 +48,7 @@ internal static class ShellThumbnail
             Size = Marshal.SizeOf<BITMAPINFOHEADER>(),
             Width = info.Width,
 
-            // Negativo: de arriba hacia abajo, como los espera WPF.
+            // Negative: top to bottom, the way WPF expects them.
             Height = -info.Height,
             Planes = 1,
             BitCount = 32,
@@ -68,7 +68,7 @@ internal static class ShellThumbnail
             ReleaseDC(IntPtr.Zero, screen);
         }
 
-        // Sin canal alfa, llega entero en cero.
+        // With no alpha channel, it comes entirely as zero.
         bool hasAlpha = false;
 
         for (int i = 3; i < pixels.Length && !hasAlpha; i += 4)

@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using DynamicIsland.Services;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Contenido de muestra al ajustar la apariencia, para cuando no hay nada más que expandir.</summary>
+/// <summary>Sample content while adjusting the appearance, for when there is nothing else to expand.</summary>
 public sealed class PreviewActivity : IIslandActivity
 {
     public string Id => "preview";
@@ -24,15 +25,20 @@ public sealed class PreviewActivity : IIslandActivity
     public FrameworkElement CreateCompactView() => new Grid();
     public FrameworkElement CreateBubbleView() => new Grid();
 
-    public FrameworkElement CreateExpandedView() => new TextBlock
+    public FrameworkElement CreateExpandedView()
     {
-        Text = "Vista previa",
-        FontSize = IslandMetrics.ExpandedTitleSize,
-        FontWeight = FontWeights.SemiBold,
-        Foreground = Brushes.White,
-        HorizontalAlignment = HorizontalAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+        var text = new TextBlock
+        {
+            FontSize = IslandMetrics.ExpandedTitleSize,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = Brushes.White,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        Changed += (_, _) => text.Text = Localizer.Current.Get("Preview");
+        text.Text = Localizer.Current.Get("Preview");
+        return text;
+    }
 
     private void SetActive(bool isActive)
     {

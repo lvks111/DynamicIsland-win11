@@ -4,16 +4,16 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland;
 
-/// <summary>Lo que se puede personalizar de la isla, ya convertido a los valores que usa la ventana.</summary>
-/// <param name="Scale">Multiplica todas las medidas de IslandMetrics; 1 es el tamaño normal.</param>
-/// <param name="TopMargin">Separación del borde superior, en DIP. No se escala.</param>
-/// <param name="Response">Duración de los resortes, en segundos.</param>
-/// <param name="DampingRatio">Amortiguación de los resortes.</param>
+/// <summary>What can be customized about the island, already converted to the values the window uses.</summary>
+/// <param name="Scale">Multiplies every measure in IslandMetrics; 1 is the normal size.</param>
+/// <param name="TopMargin">Distance from the top edge, in DIP. It isn't scaled.</param>
+/// <param name="Response">Duration of the springs, in seconds.</param>
+/// <param name="DampingRatio">Damping of the springs.</param>
 public sealed record IslandAppearance(double Scale, double TopMargin, double Response, double DampingRatio)
 {
     public static IslandAppearance Default { get; } = From(new AppSettings());
 
-    /// <summary>Tamaño de la ventana, en DIP: el lienzo escalado, más la separación.</summary>
+    /// <summary>Size of the window, in DIP: the scaled canvas, plus the margin.</summary>
     public Size WindowSize => new(IslandMetrics.CanvasWidth * Scale, IslandMetrics.CanvasHeight * Scale + TopMargin);
 
     public static IslandAppearance From(AppSettings settings) => new(

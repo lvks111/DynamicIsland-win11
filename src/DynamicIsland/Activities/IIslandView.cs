@@ -1,6 +1,6 @@
 namespace DynamicIsland.Activities;
 
-/// <summary>Vista que necesita saber si está en pantalla, para no gastar CPU cuando no lo está.</summary>
+/// <summary>A view that needs to know whether it is on screen, so as not to use CPU when it isn't.</summary>
 public interface IIslandView
 {
     bool IsShown { set; }

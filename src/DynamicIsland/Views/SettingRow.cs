@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Fila de la ventana de ajustes: título y descripción a la izquierda, y el control a la derecha.</summary>
+/// <summary>Row of the settings window: title and description on the left, and the control on the right.</summary>
 public sealed class SettingRow : ContentControl
 {
     public static readonly DependencyProperty TitleProperty =
@@ -31,7 +32,7 @@ public sealed class SettingRow : ContentControl
     {
         base.OnInitialized(e);
 
-        // Estos controles no tienen texto propio: un lector de pantalla dice el título de su fila.
+        // These controls have no text of their own: a screen reader says the title of their row.
         DependencyObject? control = Content switch
         {
             SliderBox slider => slider.Bar,
@@ -40,6 +41,6 @@ public sealed class SettingRow : ContentControl
         };
 
         if (control is not (null or Button or Panel))
-            AutomationProperties.SetName(control, Title);
+            BindingOperations.SetBinding(control, AutomationProperties.NameProperty, new Binding(nameof(Title)) { Source = this });
     }
 }

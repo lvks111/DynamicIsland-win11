@@ -23,11 +23,11 @@ public sealed class ShelfActivityTests : IDisposable
     public void Dispose() => Directory.Delete(_data, recursive: true);
 
     [Fact]
-    public void Solo_aparece_con_elementos()
+    public void Only_appears_with_items()
     {
         Assert.False(_activity.IsActive);
 
-        _shelf.Add(new DropContent.Text("hola"));
+        _shelf.Add(new DropContent.Text("hello"));
         Assert.True(_activity.IsActive);
 
         _activity.Clear();
@@ -35,9 +35,9 @@ public sealed class ShelfActivityTests : IDisposable
     }
 
     [Fact]
-    public void Desactivada_se_oculta_sin_perder_lo_que_tiene()
+    public void Turned_off_it_hides_without_losing_what_it_holds()
     {
-        _shelf.Add(new DropContent.Text("hola"));
+        _shelf.Add(new DropContent.Text("hello"));
 
         _activity.IsEnabled = false;
         Assert.False(_activity.IsActive);
@@ -48,9 +48,9 @@ public sealed class ShelfActivityTests : IDisposable
     }
 
     [Fact]
-    public void Al_soltarlo_afuera_se_quita_y_su_archivo_se_borra_mas_tarde()
+    public void Dropping_it_outside_removes_it_and_deletes_its_file_later()
     {
-        _shelf.Add(new DropContent.Text("hola"));
+        _shelf.Add(new DropContent.Text("hello"));
         ShelfItem item = _shelf.Items[0];
 
         Assert.True(_settings.ShelfRemoveAfterDrag);
@@ -65,10 +65,10 @@ public sealed class ShelfActivityTests : IDisposable
     }
 
     [Fact]
-    public void Con_el_ajuste_apagado_se_queda()
+    public void With_the_setting_off_it_stays()
     {
         _settings.ShelfRemoveAfterDrag = false;
-        _shelf.Add(new DropContent.Text("hola"));
+        _shelf.Add(new DropContent.Text("hello"));
 
         _activity.OnDraggedOut(_shelf.Items[0], DragDropEffects.Copy);
 
@@ -76,9 +76,9 @@ public sealed class ShelfActivityTests : IDisposable
     }
 
     [Fact]
-    public void Un_arrastre_cancelado_no_lo_quita()
+    public void A_cancelled_drag_does_not_remove_it()
     {
-        _shelf.Add(new DropContent.Text("hola"));
+        _shelf.Add(new DropContent.Text("hello"));
 
         _activity.OnDraggedOut(_shelf.Items[0], DragDropEffects.None);
 

@@ -4,7 +4,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Alerta de temporizador terminado: suena hasta que alguien la toque, o por un minuto.</summary>
+/// <summary>Timer done alert: it sounds until someone touches it, or for one minute.</summary>
 public sealed class TimerAlertActivity : IIslandActivity
 {
     private readonly TimerActivity _timer;
@@ -19,7 +19,7 @@ public sealed class TimerAlertActivity : IIslandActivity
         _timer = timer;
         _timer.Finished += (_, _) => Start();
 
-        // Iniciar otro temporizador silencia la alerta del anterior.
+        // Starting another timer silences the alert of the previous one.
         _timer.Changed += (_, _) =>
         {
             if (_timer.IsActive)
@@ -29,7 +29,7 @@ public sealed class TimerAlertActivity : IIslandActivity
 
     public string Id => "timer-alert";
 
-    // Temporal y con la mayor prioridad: gana incluso al aviso de volumen.
+    // Transient and with the highest priority: it even beats the volume notice.
     public int Priority => 2000;
     public bool IsTransient => true;
     public TimeSpan Duration => IslandMetrics.TimerAlertDuration;

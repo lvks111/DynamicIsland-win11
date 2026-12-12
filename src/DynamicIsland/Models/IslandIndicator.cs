@@ -2,5 +2,5 @@ using System.Windows.Media;
 
 namespace DynamicIsland.Models;
 
-/// <summary>Aviso que se dibuja sobre cualquier actividad: un punto en la píldora compacta y un texto en la expandida.</summary>
+/// <summary>Notice drawn over any activity: a dot on the compact pill and a text on the expanded one.</summary>
 public sealed record IslandIndicator(Color Color, string Text);

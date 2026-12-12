@@ -28,9 +28,9 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release
 
-      # Completa: un solo .exe con todo adentro, incluido .NET. Sin trimming: WPF no lo soporta bien.
-      # Sin comprimir el .exe: comprimido se descomprime entero en memoria al abrir, y el zip ya comprime.
-      - name: Publish (completa)
+      # Full: a single .exe with everything inside, .NET included. No trimming: WPF doesn't support it well.
+      # The .exe isn't compressed: it would be unpacked whole into memory when opened, and the zip already compresses it.
+      - name: Publish (full)
         run: >
           dotnet publish src/DynamicIsland/DynamicIsland.csproj
           --configuration Release
@@ -43,7 +43,7 @@ jobs:
           -p:PublishTrimmed=false
           -p:DebugType=none
 
-      # Lite: usa el .NET 8 Desktop Runtime instalado en el equipo.
+      # Lite: uses the .NET 8 Desktop Runtime installed on the computer.
       - name: Publish (lite)
         run: >
           dotnet publish src/DynamicIsland/DynamicIsland.csproj

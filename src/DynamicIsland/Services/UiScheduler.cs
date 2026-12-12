@@ -4,7 +4,7 @@ namespace DynamicIsland.Services;
 
 public static class UiScheduler
 {
-    /// <summary>Ejecuta la acción en el hilo de la interfaz tras la espera. Devuelve cómo cancelarla.</summary>
+    /// <summary>Runs the action on the UI thread after the delay. Returns how to cancel it.</summary>
     public static Action After(TimeSpan delay, Action action)
     {
         var timer = new DispatcherTimer { Interval = delay };

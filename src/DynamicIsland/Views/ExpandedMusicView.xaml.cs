@@ -10,7 +10,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Música en la píldora expandida: canción, progreso, controles y batería de los audífonos.</summary>
+/// <summary>Music in the expanded pill: song, progress, controls and headphone battery.</summary>
 public partial class ExpandedMusicView : UserControl, IIslandView
 {
     private static readonly Color HeadphonesColor = Color.FromRgb(0x8E, 0x8E, 0x93);
@@ -18,6 +18,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
     private readonly DispatcherTimer _progressTimer = new() { Interval = IslandMetrics.ProgressInterval };
     private readonly MusicActivity _music;
     private NowPlaying? _song;
+    private HeadphonesActivity? _headphones;
     private bool _isShown;
 
     public ExpandedMusicView(MusicActivity music, HeadphonesActivity? headphones)
@@ -32,6 +33,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         if (headphones is null)
             return;
 
+        _headphones = headphones;
         headphones.Updated += (_, _) => ShowHeadphones(headphones.Current);
         ShowHeadphones(headphones.Current);
     }
@@ -41,6 +43,11 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         set
         {
             _isShown = value;
+
+            // The language may have changed in the meantime, and the percentage with it.
+            if (value && _headphones is not null)
+                ShowHeadphones(_headphones.Current);
+
             SongRow.Cursor = _music.OpensSourceApp ? Cursors.Hand : null;
             MarqueeText.SetIsRunning(this, value);
             RefreshProgress();
@@ -52,7 +59,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         NowPlaying? previous = _song;
         _song = _music.Song;
 
-        // Si la música terminó, el contenido se conserva mientras se desvanece.
+        // If the music ended, the content stays while it fades out.
         if (_song is not null)
             Show(_song, previous);
     }
@@ -80,16 +87,16 @@ public partial class ExpandedMusicView : UserControl, IIslandView
     private void ShowHeadphones(Headphones? device)
     {
         HeadphonesPanel.Visibility = device is null ? Visibility.Collapsed : Visibility.Visible;
-        HeadphonesLevel.Text = device?.Battery is { } level ? $"{level} %" : "";
+        HeadphonesLevel.Text = device?.Battery is { } level ? Localizer.Current.FormatPercent(level) : "";
 
-        // Discreto mientras quede batería: el color es para llamar la atención.
+        // Discreet while there is battery left: the color is for calling attention.
         Color color = device?.Battery is { } low and < BatteryLevels.Low ? BatteryLevels.GetColor(low) : HeadphonesColor;
         TextElement.SetForeground(HeadphonesPanel, new SolidColorBrush(color));
     }
 
     private void RefreshProgress()
     {
-        // Compacta, en pausa o sin duración: no hay nada que mover.
+        // Compact, paused or without a duration: there is nothing to move.
         _progressTimer.IsEnabled = _isShown && _song is { IsPlaying: true, Timeline: not null };
 
         if (_isShown)
@@ -110,7 +117,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         PlayedColumn.Width = new GridLength(ratio, GridUnitType.Star);
         PendingColumn.Width = new GridLength(1 - ratio, GridUnitType.Star);
 
-        // En segundos enteros, para que ambos tiempos cambien a la vez.
+        // In whole seconds, so that both times change at once.
         long elapsed = (long)position.TotalSeconds;
         long remaining = (long)timeline.Duration.TotalSeconds - elapsed;
         ElapsedText.Text = TimeFormat.Format(elapsed);

@@ -1,12 +1,12 @@
 namespace DynamicIsland.Animation;
 
-/// <summary>Resorte físico amortiguado, con los mismos parámetros que SwiftUI.</summary>
+/// <summary>Damped physical spring, with the same parameters as SwiftUI.</summary>
 public sealed class Spring
 {
-    /// <summary>Duración aproximada del movimiento, en segundos. Menor = más rápido.</summary>
+    /// <summary>Approximate duration of the movement, in seconds. Lower = faster.</summary>
     public const double DefaultResponse = 0.38;
 
-    /// <summary>Amortiguación. 1 = sin rebote; más cerca de 0 = más rebote.</summary>
+    /// <summary>Damping. 1 = no bounce; closer to 0 = more bounce.</summary>
     public const double DefaultDampingRatio = 0.78;
 
     private const double MaxStep = 0.004;
@@ -24,7 +24,7 @@ public sealed class Spring
         Configure(response, dampingRatio);
     }
 
-    /// <summary>También se puede cambiar en pleno movimiento.</summary>
+    /// <summary>It can also be changed mid-movement.</summary>
     public void Configure(double response, double dampingRatio)
     {
         double frequency = 2 * Math.PI / response;
@@ -34,19 +34,19 @@ public sealed class Spring
 
     public double Value { get; private set; }
 
-    /// <summary>Se puede cambiar en pleno movimiento: el resorte conserva su velocidad.</summary>
+    /// <summary>It can be changed mid-movement: the spring keeps its velocity.</summary>
     public double Target { get; set; }
 
     public bool IsSettled =>
         Math.Abs(Target - Value) < PositionThreshold && Math.Abs(_velocity) < VelocityThreshold;
 
-    /// <summary>Avanza el tiempo indicado, dividido en sub-pasos iguales de 4 ms como máximo.</summary>
+    /// <summary>Advances the given time, split into equal sub-steps of at most 4 ms.</summary>
     public void Advance(double seconds)
     {
         int steps = (int)Math.Ceiling(seconds / MaxStep);
         double dt = seconds / steps;
 
-        // Euler semi-implícito: primero la velocidad y luego la posición.
+        // Semi-implicit Euler: first the velocity and then the position.
         for (int i = 0; i < steps; i++)
         {
             double acceleration = _stiffness * (Target - Value) - _damping * _velocity;
@@ -55,7 +55,7 @@ public sealed class Spring
         }
     }
 
-    /// <summary>Elimina el resto imperceptible que queda al asentarse.</summary>
+    /// <summary>Removes the imperceptible remainder left when settling.</summary>
     public void SnapToTarget()
     {
         Value = Target;

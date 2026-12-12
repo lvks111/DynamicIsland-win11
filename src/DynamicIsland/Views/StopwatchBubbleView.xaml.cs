@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using DynamicIsland.Activities;
+using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Solo los minutos, o un ícono si no caben.</summary>
+/// <summary>Just the minutes, or an icon if they don't fit.</summary>
 public partial class StopwatchBubbleView : UserControl
 {
     private const int MaxMinutes = 999;
@@ -25,7 +26,7 @@ public partial class StopwatchBubbleView : UserControl
             int minutes = (int)stopwatch.Elapsed.TotalMinutes;
             bool fits = minutes <= MaxMinutes;
 
-            Minutes.Text = $"{minutes}m";
+            Minutes.Text = Localizer.Current.Format("ShortMinutes", minutes);
             Minutes.Visibility = fits ? Visibility.Visible : Visibility.Collapsed;
             Icon.Visibility = fits ? Visibility.Collapsed : Visibility.Visible;
         }

@@ -1,16 +1,13 @@
-using System.Globalization;
-
 namespace DynamicIsland.Services;
 
 public static class WeatherFormat
 {
-    /// <summary>"24°". El paso por int evita un "-0°".</summary>
+    /// <summary>"24°". Going through int avoids a "-0°".</summary>
     public static string Temperature(double value) => $"{(int)Math.Round(value, MidpointRounding.AwayFromZero)}°";
 
-    /// <summary>"15:00".</summary>
-    public static string Hour(DateTimeOffset time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
-
-    /// <summary>De cuándo es un dato atrasado: "a las 14:30", o "el 9/12" si es de otro día.</summary>
+    /// <summary>When an outdated report is from: "at 2:30 PM", or "on Dec 9" if it was another day.</summary>
     public static string Age(DateTimeOffset updatedAt, DateTimeOffset now) =>
-        updatedAt.Date == now.Date ? $"a las {Hour(updatedAt)}" : $"el {updatedAt.Day}/{updatedAt.Month}";
+        updatedAt.Date == now.Date
+            ? Localizer.Current.Format("AgeToday", Localizer.Current.FormatTime(updatedAt))
+            : Localizer.Current.Format("AgeDate", Localizer.Current.FormatDate(updatedAt));
 }

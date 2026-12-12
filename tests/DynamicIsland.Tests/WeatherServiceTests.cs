@@ -24,7 +24,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Sin_iniciar_no_hace_ninguna_peticion()
+    public void Not_started_it_makes_no_requests()
     {
         _service.City = Other;
         _service.RefreshSoon();
@@ -34,7 +34,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Actualiza_al_iniciar_y_cada_30_minutos()
+    public void Updates_on_start_and_every_30_minutes()
     {
         _service.Start();
         Assert.Equal(1, _client.Requests);
@@ -49,12 +49,12 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Sin_internet_reintenta_con_espera_creciente()
+    public void Without_internet_retries_with_a_growing_delay()
     {
         _client.IsOnline = false;
         _service.Start();
 
-        // Al minuto, a los 5 y, desde ahí, cada 15.
+        // After one minute, after 5 and, from then on, every 15.
         foreach ((double wait, int requests) in new[] { (1, 2), (5, 3), (15, 4), (15, 5) })
         {
             _clock.Advance(wait * Minute - 1);
@@ -68,7 +68,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Al_recuperarse_la_espera_vuelve_a_empezar()
+    public void Recovering_resets_the_retry_delay()
     {
         _client.IsOnline = false;
         _service.Start();
@@ -85,7 +85,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Si_falla_conserva_el_ultimo_dato_y_lo_marca_atrasado()
+    public void On_failure_keeps_the_last_data_and_marks_it_as_stale()
     {
         _service.Start();
         WeatherReport report = _service.Current!;
@@ -99,7 +99,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Al_volver_internet_actualiza_enseguida_y_una_sola_vez()
+    public void When_internet_comes_back_updates_right_away_and_only_once()
     {
         _client.IsOnline = false;
         _service.Start();
@@ -114,7 +114,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Con_un_dato_reciente_no_consulta_de_nuevo_al_volver()
+    public void With_recent_data_does_not_request_again_on_wake()
     {
         _service.Start();
         _service.RefreshSoon();
@@ -128,7 +128,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Al_arrancar_muestra_lo_guardado_aunque_no_haya_internet()
+    public void On_start_shows_what_was_stored_even_without_internet()
     {
         _service.Start();
         _service.Stop();
@@ -145,11 +145,11 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{ roto")]
+    [InlineData("{ broken")]
     [InlineData("null")]
     [InlineData("{}")]
     [InlineData("""{"Report":{"City":null,"Temperature":3}}""")]
-    public void Un_archivo_danado_se_ignora(string content)
+    public void A_damaged_file_is_ignored(string content)
     {
         File.WriteAllText(_path, content);
         _client.IsOnline = false;
@@ -160,7 +160,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Al_cambiar_de_ciudad_olvida_la_anterior()
+    public void Changing_the_city_forgets_the_previous_one()
     {
         _service.Start();
         _client.IsOnline = false;
@@ -175,7 +175,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void Detenido_no_queda_nada_pendiente_y_descarta_la_respuesta_que_llegue()
+    public void Stopped_leaves_nothing_pending_and_discards_the_answer_that_arrives()
     {
         var answer = new TaskCompletionSource();
         _client.Gate = answer.Task;
@@ -189,7 +189,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void El_aviso_de_lluvia_no_se_repite_al_reabrir()
+    public void The_rain_warning_is_not_repeated_on_reopening()
     {
         var warnings = new List<int>();
         _client.RainInMinutes = 40;
@@ -208,7 +208,7 @@ public sealed class WeatherServiceTests : IDisposable
     }
 
     [Fact]
-    public void El_clima_solo_se_ve_si_no_hay_nada_mas()
+    public void The_weather_only_shows_when_there_is_nothing_else()
     {
         var controller = new IslandController(_clock.Schedule);
         var weather = new WeatherActivity(_service, _clock);
@@ -224,7 +224,7 @@ public sealed class WeatherServiceTests : IDisposable
         _service.Start();
         Assert.Same(weather, controller.Main);
 
-        // Nunca en la burbuja.
+        // Never in the bubble.
         music.Set(true);
         Assert.Same(music, controller.Main);
         Assert.Null(controller.Secondary);
@@ -255,7 +255,7 @@ public sealed class WeatherServiceTests : IDisposable
         public int? RainInMinutes { get; set; }
         public int Requests { get; private set; }
 
-        /// <summary>Retiene las respuestas hasta que termine.</summary>
+        /// <summary>Holds the answers back until it completes.</summary>
         public Task Gate { get; set; } = Task.CompletedTask;
 
         public async Task<WeatherReport> GetForecastAsync(WeatherCity city, CancellationToken cancellation)

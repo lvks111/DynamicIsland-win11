@@ -3,7 +3,7 @@ using System.IO;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Registra errores en %AppData%\DynamicIsland\logs: un archivo por día, de los últimos 7 días.</summary>
+/// <summary>Logs errors in %AppData%\DynamicIsland\logs: one file per day, for the last 7 days.</summary>
 public sealed class ErrorLog
 {
     public const int KeptDays = 7;
@@ -22,12 +22,12 @@ public sealed class ErrorLog
         _time = time;
     }
 
-    /// <summary>Nunca falla: si no se puede escribir, el error se pierde, pero la app sigue.</summary>
+    /// <summary>It never fails: if it can't write, the error is lost, but the app goes on.</summary>
     public void Write(string source, Exception exception)
     {
         DateTimeOffset now = _time.GetLocalNow();
 
-        // Varios hilos pueden fallar a la vez.
+        // Several threads can fail at once.
         lock (_lock)
         {
             try
@@ -38,7 +38,7 @@ public sealed class ErrorLog
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Debug.WriteLine($"No se pudo registrar el error: {ex.Message}");
+                Debug.WriteLine($"Couldn't log the error: {ex.Message}");
             }
         }
     }
@@ -49,7 +49,7 @@ public sealed class ErrorLog
     {
         string oldestKept = Path.GetFileName(PathFor(now.AddDays(1 - KeptDays)));
 
-        // Los nombres son fechas: el orden alfabético es el cronológico.
+        // The names are dates: alphabetical order is chronological order.
         foreach (string file in Directory.GetFiles(_directory, "????-??-??.log"))
         {
             if (string.CompareOrdinal(Path.GetFileName(file), oldestKept) < 0)

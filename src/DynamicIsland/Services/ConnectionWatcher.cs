@@ -5,12 +5,12 @@ using Windows.Networking.Connectivity;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Avisa cuando el equipo vuelve de la suspensión o recupera internet. Solo con eventos de Windows.</summary>
+/// <summary>Reports when the computer wakes up or gets internet back. Only with Windows events.</summary>
 public sealed class ConnectionWatcher(Dispatcher dispatcher) : IDisposable
 {
     private bool _isRunning;
 
-    /// <summary>Se lanza en el hilo de la interfaz. Puede repetirse varias veces seguidas.</summary>
+    /// <summary>Raised on the UI thread. It can be repeated several times in a row.</summary>
     public event Action? Restored;
 
     public void Start()
@@ -24,7 +24,7 @@ public sealed class ConnectionWatcher(Dispatcher dispatcher) : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se puede vigilar la conexión: {ex.Message}");
+            Debug.WriteLine($"Can't watch the connection: {ex.Message}");
         }
     }
 
@@ -42,7 +42,7 @@ public sealed class ConnectionWatcher(Dispatcher dispatcher) : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo dejar de vigilar la conexión: {ex.Message}");
+            Debug.WriteLine($"Couldn't stop watching the connection: {ex.Message}");
         }
     }
 
@@ -63,7 +63,7 @@ public sealed class ConnectionWatcher(Dispatcher dispatcher) : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se pudo leer el estado de la conexión: {ex.Message}");
+            Debug.WriteLine($"Couldn't read the state of the connection: {ex.Message}");
         }
     }
 

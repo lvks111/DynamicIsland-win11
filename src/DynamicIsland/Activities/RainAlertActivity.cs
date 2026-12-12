@@ -6,14 +6,14 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Aviso de que va a llover.</summary>
+/// <summary>Warning that it is going to rain.</summary>
 public sealed class RainAlertActivity : IIslandActivity
 {
     private string _text = "";
 
     public string Id => "rain-alert";
 
-    // Sobre el aviso de los audífonos: ese se repite, y este sale una sola vez.
+    // Above the headphones notice: that one comes back, and this one only shows once.
     public int Priority => 950;
 
     public bool IsActive { get; private set; }
@@ -26,12 +26,12 @@ public sealed class RainAlertActivity : IIslandActivity
 
     public void Show(int minutes)
     {
-        _text = $"Lluvia en ~{minutes} min";
+        _text = Localizer.Current.Format("RainIn", minutes);
         IsActive = true;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Quita el aviso: se desactivó el clima.</summary>
+    /// <summary>Removes the warning: the weather was turned off.</summary>
     public void Hide()
     {
         if (!IsActive)

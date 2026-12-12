@@ -8,12 +8,12 @@ using DynamicIsland.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Las tres barras de la píldora compacta, que siguen el audio. Quietas, no consumen CPU.</summary>
+/// <summary>The three bars of the compact pill, which follow the audio. When still, they use no CPU.</summary>
 public partial class EqualizerBars : UserControl
 {
     private const double RestScale = 0.3;
 
-    // Un poco menos que 1/30 s: el temporizador de Windows redondea hacia arriba.
+    // A bit less than 1/30 s: the Windows timer rounds up.
     private static readonly TimeSpan SampleInterval = TimeSpan.FromMilliseconds(30);
     private static readonly TimeSpan SettleDuration = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan ColorDuration = TimeSpan.FromMilliseconds(300);
@@ -39,7 +39,7 @@ public partial class EqualizerBars : UserControl
         _timer.Tick += (_, _) => Sample();
     }
 
-    /// <summary>Nivel de audio instantáneo, de 0 a 1. Solo se consulta mientras las barras se mueven.</summary>
+    /// <summary>Instantaneous audio level, from 0 to 1. It is only queried while the bars move.</summary>
     public Func<double>? LevelSource { get; set; }
 
     public bool IsAnimating
@@ -64,7 +64,7 @@ public partial class EqualizerBars : UserControl
     {
         _levels.Reset();
 
-        // Quita la animación de reposo, que tendría prioridad sobre los valores asignados.
+        // Removes the resting animation, which would take precedence over the assigned values.
         foreach (ScaleTransform scale in _scales)
         {
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);

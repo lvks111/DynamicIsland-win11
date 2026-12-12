@@ -5,10 +5,10 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Ícono y temperatura a la derecha de la píldora, o nada si no se eligió mostrarlos.</summary>
+/// <summary>Icon and temperature on the right of the pill, or nothing if they weren't chosen to be shown.</summary>
 public partial class WeatherCompactView : UserControl
 {
-    /// <summary>Aquí no cabe la hora de un dato atrasado.</summary>
+    /// <summary>There is no room here for the time of outdated data.</summary>
     private const double StaleOpacity = 0.5;
 
     private readonly WeatherActivity _weather;

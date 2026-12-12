@@ -5,7 +5,7 @@ using System.Windows.Media.Animation;
 
 namespace DynamicIsland.Animation;
 
-/// <summary>Entrada y salida del contenido. La forma de la píldora la mueve IslandAnimator.</summary>
+/// <summary>How content comes in and goes out. The shape of the pill is moved by IslandAnimator.</summary>
 public static class ContentTransitions
 {
     private const double HiddenScale = 0.92;
@@ -13,10 +13,10 @@ public static class ContentTransitions
     private static readonly Duration PopDuration = TimeSpan.FromMilliseconds(200);
     private static readonly Duration FadeInDuration = TimeSpan.FromMilliseconds(220);
 
-    /// <summary>Aparece con fundido y escala. El elemento debe tener un ScaleTransform.</summary>
+    /// <summary>Appears with a fade and a scale. The element must have a ScaleTransform.</summary>
     public static void Show(UIElement element, TimeSpan delay)
     {
-        // Si todavía se estaba desvaneciendo, continúa desde donde está.
+        // If it was still fading out, it continues from where it is.
         double? startScale = element.Opacity < 0.01 ? HiddenScale : null;
         var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
 
@@ -30,7 +30,7 @@ public static class ContentTransitions
         transform.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
     }
 
-    /// <summary>Hace aparecer o desaparecer un elemento pequeño. Debe tener un ScaleTransform.</summary>
+    /// <summary>Makes a small element appear or disappear. It must have a ScaleTransform.</summary>
     public static void Pop(UIElement element, bool isVisible)
     {
         var easing = new CubicEase { EasingMode = EasingMode.EaseOut };

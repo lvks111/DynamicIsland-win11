@@ -10,7 +10,7 @@ public class SpringTests
     [InlineData(240)]
     [InlineData(60)]
     [InlineData(10)]
-    public void Llega_al_objetivo_y_se_asienta(int framesPerSecond)
+    public void Reaches_the_target_and_settles(int framesPerSecond)
     {
         var spring = new Spring(180) { Target = 360 };
 
@@ -21,7 +21,7 @@ public class SpringTests
     }
 
     [Fact]
-    public void En_reposo_esta_asentado_y_no_se_mueve()
+    public void At_rest_it_is_settled_and_does_not_move()
     {
         var spring = new Spring(180);
 
@@ -32,7 +32,7 @@ public class SpringTests
     }
 
     [Fact]
-    public void Al_cambiar_el_objetivo_deja_de_estar_asentado()
+    public void Changing_the_target_stops_it_from_being_settled()
     {
         var spring = new Spring(180) { Target = 360 };
 
@@ -40,7 +40,7 @@ public class SpringTests
     }
 
     [Fact]
-    public void Con_amortiguacion_menor_que_1_rebota_levemente()
+    public void With_damping_below_1_it_bounces_slightly()
     {
         double max = HighestValue(new Spring(0, dampingRatio: 0.78) { Target = 100 });
 
@@ -48,7 +48,7 @@ public class SpringTests
     }
 
     [Fact]
-    public void Con_amortiguacion_1_no_rebota()
+    public void With_damping_1_it_does_not_bounce()
     {
         double max = HighestValue(new Spring(0, dampingRatio: 1) { Target = 100 });
 
@@ -56,9 +56,9 @@ public class SpringTests
     }
 
     [Fact]
-    public void Al_cambiar_de_direccion_conserva_la_velocidad_y_no_salta()
+    public void Changing_direction_keeps_the_velocity_and_does_not_jump()
     {
-        // Pasos muy cortos: así, un corte de velocidad no se confunde con la desaceleración normal.
+        // Very short steps: that way a cut in velocity isn't mistaken for normal deceleration.
         const double step = 0.001;
         var spring = new Spring(180) { Target = 360 };
 
@@ -84,7 +84,7 @@ public class SpringTests
     }
 
     [Fact]
-    public void SnapToTarget_lo_deja_exacto_y_quieto()
+    public void SnapToTarget_leaves_it_exact_and_still()
     {
         var spring = new Spring(180) { Target = 360 };
         spring.Advance(0.1);

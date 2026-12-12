@@ -11,7 +11,7 @@
     <SolidColorBrush x:Key="ControlBorder" Color="#18FFFFFF" />
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-    <!-- Contorno al navegar con el teclado. -->
+    <!-- Outline when navigating with the keyboard. -->
     <Style x:Key="FocusRing">
         <Setter Property="Control.Template">
             <Setter.Value>
@@ -29,7 +29,7 @@
         <Setter Property="Margin" Value="0,0,0,16" />
     </Style>
 
-    <!-- Fila de ajuste. -->
+    <!-- Setting row. -->
     <Style TargetType="views:SettingRow">
         <Setter Property="Margin" Value="0,0,0,4" />
         <Setter Property="Template">
@@ -71,7 +71,7 @@
         </Setter>
     </Style>
 
-    <!-- Interruptor. -->
+    <!-- Switch. -->
     <Style TargetType="CheckBox">
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
         <Setter Property="Template">
@@ -137,7 +137,7 @@
         </Setter>
     </Style>
 
-    <!-- Slider: la parte recorrida lleva el color de acento. -->
+    <!-- Slider: the filled part uses the accent color. -->
     <Style x:Key="SliderTrackButton" TargetType="RepeatButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
@@ -199,7 +199,7 @@
         </Setter>
     </Style>
 
-    <!-- Lista desplegable. -->
+    <!-- Drop-down list. -->
     <Style TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -303,7 +303,7 @@
         </Setter>
     </Style>
 
-    <!-- Botones. -->
+    <!-- Buttons. -->
     <Style TargetType="TextBox">
         <Setter Property="Height" Value="32" />
         <Setter Property="Foreground" Value="White" />
@@ -337,7 +337,7 @@
         </Setter>
     </Style>
 
-    <!-- El foco se queda en el cuadro de texto: la lista solo marca la elegida. -->
+    <!-- The focus stays in the text box: the list only marks the chosen one. -->
     <Style x:Key="SuggestionList" TargetType="ListBox">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
@@ -407,7 +407,7 @@
         <Setter Property="Background" Value="#C42B1C" />
     </Style>
 
-    <!-- Botones de la barra de título. -->
+    <!-- Title bar buttons. -->
     <Style x:Key="CaptionButton" TargetType="Button">
         <Setter Property="Width" Value="46" />
         <Setter Property="Foreground" Value="White" />
@@ -434,7 +434,7 @@
         </Setter>
     </Style>
 
-    <!-- Secciones de la izquierda. El ícono va en Tag. -->
+    <!-- Sections on the left. The icon goes in Tag. -->
     <Style x:Key="NavigationItem" TargetType="ListBoxItem">
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
@@ -486,7 +486,7 @@
         </Setter>
     </Style>
 
-    <!-- Barra de desplazamiento delgada, sin flechas. -->
+    <!-- Thin scroll bar, without arrows. -->
     <Style x:Key="ScrollPageButton" TargetType="RepeatButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">

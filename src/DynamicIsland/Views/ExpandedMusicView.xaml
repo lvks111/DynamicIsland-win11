@@ -67,7 +67,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="views:SpringButton">
-                            <!-- Transparente y no nulo: toda el área recibe el clic. -->
+                            <!-- Transparent and not null: the whole area gets the click. -->
                             <Border Background="Transparent">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -90,7 +90,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Transparente y no nulo: toda la fila recibe el clic, que abre la app de origen. -->
+        <!-- Transparent and not null: the whole row gets the click, which opens the source app. -->
         <Grid x:Name="SongRow" Background="Transparent" MouseLeftButtonUp="Song_MouseLeftButtonUp">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -109,7 +109,7 @@
                                   ItemTemplate="{StaticResource SongTextTemplate}" />
         </Grid>
 
-        <!-- Hidden y no Collapsed: sin duración, los controles siguen en su sitio. -->
+        <!-- Hidden and not Collapsed: without a duration, the controls stay in place. -->
         <Grid x:Name="ProgressRow"
               Grid.Row="1"
               IsHitTestVisible="False"
@@ -143,7 +143,7 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
             <views:SpringButton x:Name="PreviousButton"
-                                AutomationProperties.Name="Anterior"
+                                AutomationProperties.Name="{views:Loc Previous}"
                                 Click="PreviousButton_Click">
                 <TextBlock Style="{StaticResource Glyph}"
                            Text="&#xE892;"
@@ -151,7 +151,7 @@
             </views:SpringButton>
 
             <views:SpringButton x:Name="PlayPauseButton"
-                                AutomationProperties.Name="Reproducir o pausar"
+                                AutomationProperties.Name="{views:Loc PlayPause}"
                                 Click="PlayPauseButton_Click">
                 <views:CrossfadePanel x:Name="PlayPauseIcon"
                                       FadeDuration="{x:Static local:IslandMetrics.IconFadeDuration}"
@@ -159,7 +159,7 @@
             </views:SpringButton>
 
             <views:SpringButton x:Name="NextButton"
-                                AutomationProperties.Name="Siguiente"
+                                AutomationProperties.Name="{views:Loc Next}"
                                 Click="NextButton_Click">
                 <TextBlock Style="{StaticResource Glyph}"
                            Text="&#xE893;"
@@ -167,7 +167,7 @@
             </views:SpringButton>
         </StackPanel>
 
-        <!-- Solo con audífonos conectados. -->
+        <!-- Only with headphones connected. -->
         <StackPanel x:Name="HeadphonesPanel"
                     Grid.Row="2"
                     Orientation="Horizontal"

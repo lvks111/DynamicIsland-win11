@@ -4,7 +4,7 @@ using DynamicIsland.Activities;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Cuántos elementos hay en la bandeja. En la burbuja no cabe el ícono: va solo el número.</summary>
+/// <summary>How many items are on the shelf. The icon doesn't fit in the bubble: just the number goes there.</summary>
 public partial class ShelfCompactView : UserControl
 {
     private readonly ShelfActivity _shelf;
@@ -27,7 +27,7 @@ public partial class ShelfCompactView : UserControl
 
     private void Update()
     {
-        // Al vaciarse, conserva el último número mientras se desvanece.
+        // When cleared, it keeps the last number while it fades out.
         if (_shelf.IsActive)
             Count.Text = _shelf.Items.Count.ToString();
     }

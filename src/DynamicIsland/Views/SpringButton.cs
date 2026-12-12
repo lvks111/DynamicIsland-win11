@@ -5,10 +5,10 @@ using DynamicIsland.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Botón que se encoge con un resorte mientras está presionado.</summary>
+/// <summary>Button that shrinks with a spring while it is pressed.</summary>
 public sealed class SpringButton : Button
 {
-    // En porcentaje, porque los umbrales de reposo del resorte no sirven para valores tan pequeños como 0.88.
+    // As a percentage, because the spring's resting thresholds don't work for values as small as 0.88.
     private const double NormalPercent = 100;
     private const double PressedPercent = 88;
 

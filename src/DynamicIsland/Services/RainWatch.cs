@@ -2,34 +2,34 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Decide cuándo avisar que va a llover: una sola vez por episodio de lluvia.</summary>
+/// <summary>Decides when to warn that it is going to rain: only once per rain episode.</summary>
 public sealed class RainWatch
 {
     public static readonly TimeSpan WarningTime = TimeSpan.FromHours(1);
 
     /// <summary>
-    /// Sin lluvia en este plazo, el episodio terminó. Es más largo que el del aviso: si el pronóstico la atrasa
-    /// un poco, o si para un rato, no se avisa de nuevo.
+    /// With no rain within this time, the episode is over. It is longer than the warning time: if the forecast delays
+    /// the rain a little, or if it stops for a while, there is no second warning.
     /// </summary>
     public static readonly TimeSpan DryTime = TimeSpan.FromHours(2);
 
     private static readonly TimeSpan SlotLength = TimeSpan.FromMinutes(15);
     private const int RoundingMinutes = 5;
 
-    /// <summary>Llueve, o ya se avisó que va a llover.</summary>
+    /// <summary>It is raining, or the rain was already announced.</summary>
     public bool IsInEpisode { get; private set; }
 
-    /// <summary>Recupera el estado de la ejecución anterior.</summary>
+    /// <summary>Restores the state of the previous run.</summary>
     public void Restore(bool isInEpisode) => IsInEpisode = isInEpisode;
 
-    /// <param name="report">Pronóstico recién recibido.</param>
-    /// <param name="previous">Cuándo se recibió el anterior; null si no hay.</param>
-    /// <returns>En cuántos minutos empieza, si hay que avisar.</returns>
+    /// <param name="report">Forecast just received.</param>
+    /// <param name="previous">When the previous one was received; null if there is none.</param>
+    /// <returns>In how many minutes it starts, if a warning is due.</returns>
     public int? Update(WeatherReport report, DateTimeOffset? previous)
     {
         DateTimeOffset now = report.UpdatedAt;
 
-        // Con el equipo apagado mucho rato, lo que se sabía ya no dice nada de la lluvia de ahora.
+        // With the computer off for a long time, what was known says nothing about the rain now.
         if (previous is null || now - previous > DryTime)
             IsInEpisode = false;
 

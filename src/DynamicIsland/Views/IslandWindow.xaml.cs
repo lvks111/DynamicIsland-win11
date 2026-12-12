@@ -13,7 +13,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Dibuja lo que decide IslandController: anima la forma y cambia el contenido, sin saber de qué se trata.</summary>
+/// <summary>Draws what IslandController decides: animates the shape and changes the content, without knowing what it is.</summary>
 public partial class IslandWindow : Window
 {
     private enum Slot { Compact, Expanded, Bubble }
@@ -42,14 +42,14 @@ public partial class IslandWindow : Window
     private ActivityLayer? _pillLayer;
     private ActivityLayer? _bubbleLayer;
 
-    // Lo que debe mostrar la burbuja; durante un intercambio, todavía no está a la vista.
+    // What the bubble must show; during a swap, it isn't visible yet.
     private ActivityLayer? _bubbleTarget;
 
-    // El mouse entró por la burbuja: al expandir, su actividad pasa a la píldora.
+    // The mouse came in through the bubble: on expanding, its activity moves to the pill.
     private bool _isHoverFromBubble;
 
-    // Dónde estaba la burbuja cuando la píldora creció bajo el mouse. Un clic ahí era para la burbuja,
-    // no para el botón que apareció en su lugar.
+    // Where the bubble was when the pill grew under the mouse. A click there was meant for the bubble,
+    // not for the button that appeared in its place.
     private Rect? _bubbleClickArea;
     private ActivityLayer? _rowLayer;
     private ActivityLayer? _indicatorRowLayer;
@@ -58,14 +58,14 @@ public partial class IslandWindow : Window
     private IslandShape _shape = IslandMetrics.Compact;
     private IslandAppearance _appearance = IslandAppearance.Default;
 
-    // Oculta por pantalla completa; al principio, hasta que se sabe dónde va.
+    // Hidden because of a full-screen app; at first, until it is known where it goes.
     private bool _isConcealed = true;
 
-    // Cada desvanecimiento o cambio de monitor invalida lo que quedaba pendiente del anterior.
+    // Each fade or monitor change invalidates whatever was pending from the previous one.
     private int _transition;
     private bool _isSuspended;
 
-    // Hay un arrastre aceptado sobre la isla.
+    // There is an accepted drag over the island.
     private bool _isDragOver;
 
     public IslandWindow(IslandController controller)
@@ -88,40 +88,40 @@ public partial class IslandWindow : Window
         UpdateIsland();
     }
 
-    /// <summary>Giro de la rueda sobre la píldora; 120 por paso.</summary>
+    /// <summary>Turn of the wheel over the pill; 120 per step.</summary>
     public event Action<int>? WheelScrolled;
 
-    /// <summary>Clic con el botón del medio sobre la píldora.</summary>
+    /// <summary>Middle click on the pill.</summary>
     public event Action? MiddleClicked;
 
-    /// <summary>Clic derecho sobre la píldora.</summary>
+    /// <summary>Right click on the pill.</summary>
     public event Action? RightClicked;
 
-    /// <summary>El mouse salió de la isla y pasó la espera.</summary>
+    /// <summary>The mouse left the island and the delay passed.</summary>
     public event Action? HoverEnded;
 
-    /// <summary>Con el mouse encima, lo que espera para expandirse.</summary>
+    /// <summary>With the mouse over it, how long it waits to expand.</summary>
     public TimeSpan ExpandDelay { get; set; } = IslandMetrics.ExpandDelay;
 
-    /// <summary>Tras salir el mouse, lo que espera para contraerse.</summary>
+    /// <summary>After the mouse leaves, how long it waits to collapse.</summary>
     public TimeSpan CollapseDelay { get; set; } = IslandMetrics.CollapseDelay;
 
-    /// <summary>Decide si lo que se arrastra se puede soltar aquí.</summary>
+    /// <summary>Decides whether what is being dragged can be dropped here.</summary>
     public Predicate<IDataObject>? CanDrop { get; set; }
 
-    /// <summary>Entró un arrastre que se puede soltar.</summary>
+    /// <summary>A drag that can be dropped came in.</summary>
     public event Action? DragStarted;
 
-    /// <summary>El arrastre salió, se canceló o terminó de soltarse.</summary>
+    /// <summary>The drag left, was cancelled or finished dropping.</summary>
     public event Action? DragEnded;
 
-    /// <summary>Se soltó algo; todavía antes de DragEnded.</summary>
+    /// <summary>Something was dropped; still before DragEnded.</summary>
     public event Action<IDataObject>? Dropped;
 
-    /// <summary>Monitor donde está; null hasta la primera llamada a PlaceOn.</summary>
+    /// <summary>Monitor where it is; null until the first call to PlaceOn.</summary>
     public MonitorInfo? Monitor { get; private set; }
 
-    /// <summary>Cambia el tamaño, la separación del borde y las animaciones.</summary>
+    /// <summary>Changes the size, the distance from the edge and the animations.</summary>
     public void SetAppearance(IslandAppearance appearance)
     {
         _appearance = appearance;
@@ -136,7 +136,7 @@ public partial class IslandWindow : Window
             Reposition();
     }
 
-    /// <summary>Se expande un momento, para mostrar cómo queda. Si se repite, sigue expandida.</summary>
+    /// <summary>Expands for a moment, to show how it looks. If repeated, it stays expanded.</summary>
     public void Preview()
     {
         if (_isConcealed)
@@ -157,12 +157,12 @@ public partial class IslandWindow : Window
     {
         _previewTimer.Stop();
 
-        // Con el mouse encima, ya la está usando.
+        // With the mouse over it, it is already in use.
         if (!Root.IsMouseOver && _controller.Main is not { KeepsExpanded: true })
             CollapseHover();
     }
 
-    /// <summary>La lleva a un monitor. Si estaba a la vista en otro, desaparece y reaparece allá.</summary>
+    /// <summary>Takes it to a monitor. If it was visible on another one, it disappears and reappears there.</summary>
     public void PlaceOn(MonitorInfo monitor)
     {
         if (monitor == Monitor)
@@ -177,7 +177,7 @@ public partial class IslandWindow : Window
             return;
         }
 
-        // Deslizarse por la pantalla hasta el otro monitor se vería raro: salta con un fundido.
+        // Sliding across the screen to the other monitor would look odd: it jumps with a fade.
         CollapseHover();
         int transition = ++_transition;
 
@@ -191,7 +191,7 @@ public partial class IslandWindow : Window
         });
     }
 
-    /// <summary>La oculta con un fundido, o la vuelve a mostrar.</summary>
+    /// <summary>Hides it with a fade, or shows it again.</summary>
     public void SetConcealed(bool isConcealed)
     {
         if (isConcealed == _isConcealed)
@@ -204,7 +204,7 @@ public partial class IslandWindow : Window
         {
             CollapseHover();
 
-            // Oculta del todo al terminar: así no se dibuja nada mientras tanto.
+            // Fully hidden at the end: that way nothing is drawn in the meantime.
             FadeRoot(0, IslandMetrics.ConcealedScale, IslandMetrics.ConcealDuration, () =>
             {
                 if (transition != _transition)
@@ -227,7 +227,7 @@ public partial class IslandWindow : Window
         FadeRoot(1, 1, IslandMetrics.ConcealDuration);
     }
 
-    /// <summary>Oculta, nada se anima: las vistas creen que no se ven.</summary>
+    /// <summary>When hidden, nothing is animated: the views believe they aren't visible.</summary>
     private void SuspendLayers(bool isSuspended)
     {
         _isSuspended = isSuspended;
@@ -239,7 +239,7 @@ public partial class IslandWindow : Window
     private IEnumerable<ActivityLayer> AllLayers() =>
         _layers.Values.Concat(_rows.Values.OfType<ActivityLayer>()).Append(_indicatorLayer);
 
-    /// <summary>Vuelve a ponerla encima de todo, por si otra app se le puso delante.</summary>
+    /// <summary>Puts it back on top of everything, in case another app got in front.</summary>
     public void ReaffirmTopmost()
     {
         if (_handle != IntPtr.Zero)
@@ -261,12 +261,12 @@ public partial class IslandWindow : Window
         RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
 
-    /// <summary>Muestra un aviso sobre cualquier actividad, o lo quita con null.</summary>
+    /// <summary>Shows an indicator over any activity, or removes it with null.</summary>
     public void SetIndicator(IslandIndicator? indicator)
     {
         _indicator = indicator;
 
-        // Al quitarlo, conserva su color y texto mientras se desvanece.
+        // When removed, it keeps its color and text while it fades out.
         if (indicator is not null)
         {
             IndicatorDot.Fill = new SolidColorBrush(indicator.Color);
@@ -287,7 +287,7 @@ public partial class IslandWindow : Window
         Reposition();
     }
 
-    /// <summary>Impide que un clic en los controles le quite el foco a la ventana activa.</summary>
+    /// <summary>Prevents a click on the controls from taking the focus from the active window.</summary>
     private IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (message != Win32.WM_MOUSEACTIVATE)
@@ -301,7 +301,7 @@ public partial class IslandWindow : Window
     {
         base.OnDpiChanged(oldDpi, newDpi);
 
-        // Diferido: WPF todavía está aplicando el tamaño que sugiere Windows.
+        // Deferred: WPF is still applying the size Windows suggests.
         Dispatcher.BeginInvoke(Reposition);
     }
 
@@ -332,7 +332,7 @@ public partial class IslandWindow : Window
 
     private void Bubble_MouseLeave(object sender, MouseEventArgs e) => EndHover();
 
-    /// <summary>El mouse entró a la píldora o a la burbuja. Pública para el modo demo, que no usa el mouse.</summary>
+    /// <summary>The mouse entered the pill or the bubble. Public for demo mode, which doesn't use the mouse.</summary>
     public void BeginHover(bool onBubble)
     {
         _isHoverFromBubble = onBubble;
@@ -379,14 +379,14 @@ public partial class IslandWindow : Window
     private void Island_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) =>
         e.Handled = IsBubbleClick(e);
 
-    /// <summary>Expande la isla con esta actividad hasta que el mouse salga.</summary>
+    /// <summary>Expands the island with this activity until the mouse leaves.</summary>
     public void Reveal(IIslandActivity activity)
     {
         _hoverTimer.Stop();
         _isExpanded = true;
         _controller.Peek(activity);
 
-        // Tras soltar algo no siempre llega el aviso de que el mouse ya no está encima.
+        // After a drop, the notice that the mouse is no longer over it doesn't always arrive.
         UiScheduler.After(CollapseDelay, () =>
         {
             if (_isExpanded && IsHitTestVisible && !Root.IsMouseOver && !_hoverTimer.IsEnabled)
@@ -400,7 +400,7 @@ public partial class IslandWindow : Window
         e.Effects = DragDropEffects.None;
         _dragLeaveTimer.Stop();
 
-        // Nunca Move: la isla solo recuerda dónde está, así que el original no se debe borrar.
+        // Never Move: the island only remembers where it is, so the original must not be deleted.
         DragDropEffects effect = (e.AllowedEffects & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy
             : e.AllowedEffects & DragDropEffects.Link;
 
@@ -424,7 +424,7 @@ public partial class IslandWindow : Window
 
     private void Root_Drop(object sender, DragEventArgs e)
     {
-        // Vuelve a fijar el efecto: es la respuesta que recibe la app de origen.
+        // Sets the effect again: it is the answer the source app receives.
         Root_DragOver(sender, e);
 
         if (e.Effects == DragDropEffects.None)
@@ -435,8 +435,8 @@ public partial class IslandWindow : Window
     }
 
     /// <summary>
-    /// Se está arrastrando algo desde la isla. Mientras tanto WPF puede no avisar que el mouse salió,
-    /// y quedaría expandida.
+    /// Something is being dragged from the island. Meanwhile WPF may not report that the mouse left,
+    /// and it would stay expanded.
     /// </summary>
     private void Root_QueryContinueDrag(object sender, QueryContinueDragEventArgs e)
     {
@@ -465,7 +465,7 @@ public partial class IslandWindow : Window
 
     private void Island_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
-        // El clic ya demuestra que el mouse está encima: no hace falta esperar el hover.
+        // The click already proves that the mouse is over it: no need to wait for the hover.
         _hoverTimer.Stop();
         _isExpanded = true;
 
@@ -473,7 +473,7 @@ public partial class IslandWindow : Window
         UpdateIsland();
     }
 
-    /// <summary>Programa el cambio de estado y cancela el que estuviera pendiente.</summary>
+    /// <summary>Schedules the state change and cancels the pending one.</summary>
     private void ScheduleHover(bool expand)
     {
         _hoverTimer.Stop();
@@ -491,7 +491,7 @@ public partial class IslandWindow : Window
 
         if (_isExpanded)
         {
-            // Con un menú abierto, por ejemplo: se vuelve a intentar tras la misma espera.
+            // With an open menu, for example: it tries again after the same delay.
             if (_controller.Main is { KeepsExpanded: true })
                 _hoverTimer.Start();
             else
@@ -511,7 +511,7 @@ public partial class IslandWindow : Window
         UpdateIsland();
     }
 
-    /// <summary>Se contrae como si el mouse hubiera salido.</summary>
+    /// <summary>Collapses as if the mouse had left.</summary>
     private void CollapseHover()
     {
         _hoverTimer.Stop();
@@ -531,7 +531,7 @@ public partial class IslandWindow : Window
         IIslandActivity? activity = _controller.Main;
         ActivityLayer? row = null;
 
-        // Expandida, una temporal puede sumarse como fila en vez de tapar lo que se está viendo.
+        // When expanded, a transient one can be added as a row instead of covering what is being looked at.
         if (activity is { IsTransient: true }
             && _controller.Underlying is { } underlying
             && (_isExpanded || underlying.IsAlwaysExpanded)
@@ -558,7 +558,7 @@ public partial class IslandWindow : Window
 
         if (activity is not null)
         {
-            // La expandida se prepara siempre, para que la primera expansión no se trabe creando la vista.
+            // The expanded one is always prepared, so that the first expansion doesn't stutter creating the view.
             ActivityLayer expanded = GetLayer(activity, Slot.Expanded);
 
             layer = isExpanded ? expanded : GetLayer(activity, Slot.Compact);
@@ -583,13 +583,13 @@ public partial class IslandWindow : Window
 
         shape = AddRow(shape, row, IslandMetrics.ActivityRowHeight);
 
-        // Al contraerse, la forma espera a que el contenido termine de desaparecer.
+        // When collapsing, the shape waits for the content to finish disappearing.
         bool isShrinking = shape.Width < _shape.Width || shape.Height < _shape.Height;
         TimeSpan shapeDelay = isShrinking && (_pillLayer ?? _indicatorRowLayer) is not null ? IslandMetrics.ContentFadeOut : TimeSpan.Zero;
 
         if (layer != _pillLayer)
         {
-            // Con 0, solo detiene el de la actividad anterior.
+            // With 0, it only stops that of the previous activity.
             _animator.Pulse(activity?.PulsesOnShow ?? 0);
         }
 
@@ -610,7 +610,7 @@ public partial class IslandWindow : Window
         }
     }
 
-    /// <summary>Ubica la fila al final de la forma y devuelve la forma con espacio para ella.</summary>
+    /// <summary>Places the row at the end of the shape and returns the shape with room for it.</summary>
     private static IslandShape AddRow(IslandShape shape, ActivityLayer? row, double rowHeight)
     {
         if (row is null)
@@ -635,11 +635,11 @@ public partial class IslandWindow : Window
 
     private void UpdateBubble()
     {
-        // El lanzador y la alerta ocupan la isla solos.
+        // The launcher and the alert take up the island on their own.
         IIslandActivity? activity = _controller.Main is { IsAlwaysExpanded: true } ? null : _controller.Secondary;
         ActivityLayer? layer = activity is null ? null : GetLayer(activity, Slot.Bubble);
 
-        // Al cambiar de actividad, entra en la píldora y vuelve a salir con la nueva.
+        // When the activity changes, it goes into the pill and comes out again with the new one.
         if (layer is not null && _bubbleTarget is not null && layer != _bubbleTarget)
         {
             SwapLayer(ref _bubbleLayer, null, TimeSpan.Zero);
@@ -658,7 +658,7 @@ public partial class IslandWindow : Window
 
         SwapLayer(ref _bubbleLayer, layer, TimeSpan.Zero);
 
-        // Si la píldora está por contraerse, la burbuja sale junto con ella.
+        // If the pill is about to collapse, the bubble comes out along with it.
         if (layer is null || !_shapeTimer.IsEnabled)
             _animator.ShowBubble(layer is not null);
     }

@@ -2,7 +2,7 @@ namespace DynamicIsland.Services;
 
 public static class TimeFormat
 {
-    /// <summary>"0:12", "12:34" o "1:02:03".</summary>
+    /// <summary>"0:12", "12:34" or "1:02:03".</summary>
     public static string Format(long seconds)
     {
         long hours = seconds / 3600;

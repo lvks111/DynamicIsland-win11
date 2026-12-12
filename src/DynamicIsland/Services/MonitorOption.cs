@@ -1,6 +1,6 @@
 namespace DynamicIsland.Services;
 
-/// <summary>Una de las opciones para elegir dónde va la isla. Las comparten la bandeja y la ventana de ajustes.</summary>
+/// <summary>One of the options to choose where the island goes. The tray and the settings window share them.</summary>
 public sealed record MonitorOption(string Name, MonitorMode Mode, string? Device, bool IsChosen)
 {
     public static IReadOnlyList<MonitorOption> List(AppSettings settings, IReadOnlyList<MonitorInfo> monitors)
@@ -8,17 +8,17 @@ public sealed record MonitorOption(string Name, MonitorMode Mode, string? Device
         bool isFixed = settings.MonitorMode == MonitorMode.Fixed;
         var options = new List<MonitorOption>
         {
-            new("Principal", MonitorMode.Primary, null, settings.MonitorMode == MonitorMode.Primary),
+            new(Localizer.Current.Get("MonitorPrimary"), MonitorMode.Primary, null, settings.MonitorMode == MonitorMode.Primary),
         };
 
         options.AddRange(monitors.Select(monitor =>
             new MonitorOption(monitor.Name, MonitorMode.Fixed, monitor.Device, isFixed && monitor.Device == settings.MonitorDevice)));
 
-        // Sigue elegido aunque no esté: al volver a conectarlo, la isla vuelve a él.
+        // Still chosen even if it isn't there: when it is plugged back in, the island returns to it.
         if (isFixed && options.TrueForAll(option => !option.IsChosen))
-            options.Add(new("Monitor desconectado", MonitorMode.Fixed, settings.MonitorDevice, true));
+            options.Add(new(Localizer.Current.Get("MonitorDisconnected"), MonitorMode.Fixed, settings.MonitorDevice, true));
 
-        options.Add(new("Seguir la ventana activa", MonitorMode.FollowActiveWindow, null, settings.MonitorMode == MonitorMode.FollowActiveWindow));
+        options.Add(new(Localizer.Current.Get("MonitorFollow"), MonitorMode.FollowActiveWindow, null, settings.MonitorMode == MonitorMode.FollowActiveWindow));
         return options;
     }
 

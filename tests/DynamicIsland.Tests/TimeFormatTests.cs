@@ -11,7 +11,7 @@ public class TimeFormatTests
     [InlineData(3599, "59:59")]
     [InlineData(3600, "1:00:00")]
     [InlineData(3723, "1:02:03")]
-    public void Muestra_horas_solo_si_las_hay(long seconds, string expected)
+    public void Shows_hours_only_if_there_are_any(long seconds, string expected)
     {
         Assert.Equal(expected, TimeFormat.Format(seconds));
     }

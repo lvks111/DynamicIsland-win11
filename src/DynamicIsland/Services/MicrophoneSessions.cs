@@ -5,10 +5,10 @@ using NAudio.CoreAudioApi.Interfaces;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// Qué procesos están grabando, según las sesiones de audio de Windows.
-/// Debe usarse siempre desde un mismo hilo de fondo (MTA).
+/// Which processes are recording, according to the Windows audio sessions.
+/// Always use it from the same background thread (MTA).
 /// </summary>
-/// <param name="changed">Se activa cuando hay que volver a leer.</param>
+/// <param name="changed">Signaled when it has to be read again.</param>
 public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
 {
     private readonly Listener _listener = new(changed);
@@ -16,7 +16,7 @@ public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
     private readonly List<AudioSessionControl> _sessions = [];
     private MMDeviceEnumerator? _enumerator;
 
-    /// <summary>Rutas de los ejecutables que están grabando; vacía la de los que no se puede averiguar.</summary>
+    /// <summary>Paths of the executables that are recording; empty for those that can't be found out.</summary>
     public List<string> Read()
     {
         var paths = new List<string>();
@@ -29,7 +29,7 @@ public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
                 _enumerator.RegisterEndpointNotificationCallback(_listener);
             }
 
-            // Se vuelve a enganchar todo: es más simple que seguir cada sesión y cada micrófono por separado.
+            // Everything is hooked again: it is simpler than following each session and each microphone separately.
             Release();
 
             foreach (MMDevice device in _enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
@@ -44,7 +44,7 @@ public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
                     AudioSessionControl session = manager.Sessions[i];
                     _sessions.Add(session);
 
-                    // Primero se suscribe y después lee, para no perder un cambio entre medio.
+                    // Subscribes first and reads afterwards, so as not to miss a change in between.
                     session.RegisterEventClient(_listener);
 
                     if (session.State == AudioSessionState.AudioSessionStateActive)
@@ -54,8 +54,8 @@ public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
         }
         catch (Exception ex)
         {
-            // Por ejemplo, un micrófono que se desconecta justo ahora: su aviso provocará otra lectura.
-            Debug.WriteLine($"No se pudieron leer las sesiones del micrófono: {ex.Message}");
+            // For example, a microphone being disconnected right now: its event will trigger another reading.
+            Debug.WriteLine($"Couldn't read the microphone sessions: {ex.Message}");
         }
 
         return paths;
@@ -81,7 +81,7 @@ public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"La sesión del micrófono ya no existe: {ex.Message}");
+                Debug.WriteLine($"The microphone session no longer exists: {ex.Message}");
             }
         }
 
@@ -98,13 +98,13 @@ public sealed class MicrophoneSessions(EventWaitHandle changed) : IDisposable
         }
         catch (Exception ex)
         {
-            // Terminó, o se ejecuta como administrador.
-            Debug.WriteLine($"Sin acceso al proceso {processId}: {ex.Message}");
+            // It ended, or it runs as administrator.
+            Debug.WriteLine($"No access to process {processId}: {ex.Message}");
             return "";
         }
     }
 
-    /// <summary>Solo avisa: la lectura se hace en el hilo de fondo.</summary>
+    /// <summary>It only signals: the reading is done on the background thread.</summary>
     private sealed class Listener(EventWaitHandle changed) : IAudioSessionEventsHandler, IMMNotificationClient
     {
         public void OnStateChanged(AudioSessionState state) => changed.Set();

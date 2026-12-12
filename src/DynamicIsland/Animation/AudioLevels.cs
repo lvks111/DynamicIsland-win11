@@ -1,15 +1,15 @@
 namespace DynamicIsland.Animation;
 
-/// <summary>Convierte el nivel de audio de una app en la altura de varias barras, de 0 a 1.</summary>
+/// <summary>Turns the audio level of an app into the height of several bars, from 0 to 1.</summary>
 public sealed class AudioLevels
 {
-    // Referencia del volumen máximo reciente: así una app a bajo volumen mueve las barras igual que una fuerte.
+    // Reference for the recent maximum volume: a quiet app moves the bars as much as a loud one.
     private const double MinReference = 0.02;
     private const double ReferenceFallSeconds = 6;
 
     /// <summary>
-    /// Delay: muestras de atraso. Contrast: cuánto exagera los golpes (mayor = reacciona solo a los más fuertes).
-    /// Gain: altura máxima.
+    /// Delay: samples of lag. Contrast: how much it exaggerates the beats (higher = reacts only to the strongest).
+    /// Gain: maximum height.
     /// </summary>
     private static readonly (int Delay, double Contrast, double Gain)[] Bars =
     [
@@ -26,8 +26,8 @@ public sealed class AudioLevels
 
     public double this[int bar] => _followers[bar].Value;
 
-    /// <param name="peak">Nivel instantáneo, de 0 a 1.</param>
-    /// <param name="seconds">Tiempo desde la muestra anterior.</param>
+    /// <param name="peak">Instantaneous level, from 0 to 1.</param>
+    /// <param name="seconds">Time since the previous sample.</param>
     public void Advance(double peak, double seconds)
     {
         _reference = Math.Max(MinReference, Math.Max(peak, _reference * Math.Exp(-seconds / ReferenceFallSeconds)));

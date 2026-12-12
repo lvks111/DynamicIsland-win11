@@ -4,12 +4,12 @@ using System.Windows.Media.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Muestra un dato con una plantilla y funde el anterior con el nuevo al cambiar.</summary>
+/// <summary>Shows an item with a template and crossfades the previous one into the new one when it changes.</summary>
 public sealed class CrossfadePanel : Grid
 {
     public DataTemplate? ItemTemplate { get; set; }
 
-    /// <summary>Para imágenes opacas: la anterior se queda debajo hasta el final, sin oscurecerse a medio camino.</summary>
+    /// <summary>For opaque images: the previous one stays underneath until the end, without darkening halfway.</summary>
     public bool KeepOldOpaque { get; set; }
 
     public TimeSpan FadeDuration { get; set; } = IslandMetrics.CrossfadeDuration;

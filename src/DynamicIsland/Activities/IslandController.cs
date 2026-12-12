@@ -1,18 +1,18 @@
 namespace DynamicIsland.Activities;
 
-/// <summary>Ejecuta una acción después de una espera. Devuelve otra acción que la cancela.</summary>
+/// <summary>Runs an action after a delay. Returns another action that cancels it.</summary>
 public delegate Action Scheduler(TimeSpan delay, Action action);
 
-/// <summary>Decide qué actividad va en la píldora y cuál en la burbuja secundaria.</summary>
+/// <summary>Decides which activity goes in the pill and which one in the secondary bubble.</summary>
 public sealed class IslandController
 {
     private readonly Scheduler _schedule;
     private readonly List<IIslandActivity> _activities = [];
 
-    // Temporales en pantalla, con la acción que cancela su cuenta regresiva.
+    // Transient ones on screen, with the action that cancels their countdown.
     private readonly Dictionary<IIslandActivity, Action> _showingTransients = [];
 
-    // Actividades que el usuario pasó de la burbuja a la píldora: una fija, y otra solo mientras la mira.
+    // Activities the user moved from the bubble to the pill: one pinned, and another only while looking at it.
     private IIslandActivity? _pinned;
     private IIslandActivity? _peeked;
 
@@ -21,13 +21,13 @@ public sealed class IslandController
         _schedule = schedule;
     }
 
-    /// <summary>Actividad de la píldora; null si está vacía.</summary>
+    /// <summary>The activity in the pill; null if it is empty.</summary>
     public IIslandActivity? Main { get; private set; }
 
-    /// <summary>La que ocupa la píldora sin contar las temporales; null si no hay.</summary>
+    /// <summary>The one that takes the pill, transient ones aside; null if there is none.</summary>
     public IIslandActivity? Underlying { get; private set; }
 
-    /// <summary>Actividad de la burbuja; null si no hay.</summary>
+    /// <summary>The activity in the bubble; null if there is none.</summary>
     public IIslandActivity? Secondary { get; private set; }
 
     public event EventHandler? Changed;
@@ -42,14 +42,14 @@ public sealed class IslandController
             OnActivityChanged(activity);
     }
 
-    /// <summary>Trae la burbuja a la píldora hasta que se llame a EndPeek.</summary>
+    /// <summary>Brings the bubble to the pill until EndPeek is called.</summary>
     public void Peek()
     {
         if (Secondary is not null)
             Peek(Secondary);
     }
 
-    /// <summary>Trae una actividad a la píldora, aunque ni siquiera estuviera en la burbuja.</summary>
+    /// <summary>Brings an activity to the pill, even if it wasn't in the bubble.</summary>
     public void Peek(IIslandActivity activity)
     {
         _peeked = activity;
@@ -65,7 +65,7 @@ public sealed class IslandController
         Update();
     }
 
-    /// <summary>Intercambia la burbuja y la píldora, y las deja así.</summary>
+    /// <summary>Swaps the bubble and the pill, and leaves them that way.</summary>
     public void Swap()
     {
         if (Secondary is null)
@@ -76,7 +76,7 @@ public sealed class IslandController
         Update();
     }
 
-    /// <summary>Deja fijo el intercambio hecho por Peek.</summary>
+    /// <summary>Makes the swap done by Peek permanent.</summary>
     public void PinPeeked()
     {
         if (_peeked is null)
@@ -121,7 +121,7 @@ public sealed class IslandController
 
     private void Update()
     {
-        // El orden es estable: a igual prioridad, gana la que se agregó primero.
+        // The order is stable: with equal priority, the one added first wins.
         IIslandActivity[] persistent = _activities
             .Where(activity => !activity.IsTransient && activity.IsActive)
             .OrderByDescending(activity => activity.Priority)
@@ -130,14 +130,14 @@ public sealed class IslandController
         if (persistent.Any(activity => !activity.IsBackground))
             persistent = persistent.Where(activity => !activity.IsBackground).ToArray();
 
-        // Si ya le toca la píldora por prioridad, no hace falta recordarla.
+        // If it already gets the pill by priority, there is no need to remember it.
         if (_pinned is { IsActive: false } || _pinned == persistent.FirstOrDefault())
             _pinned = null;
 
         if (_peeked is { IsActive: false })
             _peeked = null;
 
-        // Lo que ocupa la isla entero, como el lanzador, no se puede desplazar.
+        // What takes up the whole island, like the launcher, can't be displaced.
         if (persistent is [{ IsAlwaysExpanded: false }, _, ..])
         {
             if (_peeked is not null)
@@ -153,7 +153,7 @@ public sealed class IslandController
         Underlying = persistent.ElementAtOrDefault(0);
         Main = transient ?? Underlying;
 
-        // Una temporal no desplaza la píldora a la burbuja: solo la cubre por un momento.
+        // A transient one doesn't move the pill to the bubble: it only covers it for a moment.
         Secondary = persistent.ElementAtOrDefault(1);
 
         Changed?.Invoke(this, EventArgs.Empty);

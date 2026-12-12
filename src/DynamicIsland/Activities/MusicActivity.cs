@@ -5,7 +5,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>La música que está sonando en cualquier app.</summary>
+/// <summary>The music playing in any app.</summary>
 public sealed class MusicActivity : IIslandActivity
 {
     private readonly IMediaSource _media;
@@ -13,9 +13,9 @@ public sealed class MusicActivity : IIslandActivity
     private readonly HeadphonesActivity? _headphones;
     private (string Title, string Artist)? _lastSong;
 
-    /// <param name="media">Lo que suena.</param>
-    /// <param name="meter">El nivel de audio de cada app.</param>
-    /// <param name="headphones">Para mostrar su batería junto a los controles.</param>
+    /// <param name="media">What is playing.</param>
+    /// <param name="meter">The audio level of each app.</param>
+    /// <param name="headphones">To show their battery next to the controls.</param>
     public MusicActivity(IMediaSource media, IAudioMeter meter, HeadphonesActivity? headphones = null)
     {
         _headphones = headphones;
@@ -41,13 +41,13 @@ public sealed class MusicActivity : IIslandActivity
     public FrameworkElement CreateExpandedView() => new ExpandedMusicView(this, _headphones);
     public FrameworkElement CreateBubbleView() => new BubbleMusicView(this);
 
-    /// <summary>Nivel de audio instantáneo de la app que suena, de 0 a 1.</summary>
+    /// <summary>Instantaneous audio level of the app that is playing, from 0 to 1.</summary>
     public double ReadAudioLevel() => Song is { } song ? _meter.ReadPeak(song.SourceAppId) : 0;
 
-    /// <summary>Si un clic en la canción abre la app que suena.</summary>
+    /// <summary>Whether a click on the song opens the app that is playing.</summary>
     public bool OpensSourceApp { get; set; } = true;
 
-    /// <summary>Trae al frente la app que suena.</summary>
+    /// <summary>Brings the app that is playing to the front.</summary>
     public void OpenSourceApp()
     {
         if (OpensSourceApp && Song is { } song)

@@ -5,13 +5,13 @@ using Microsoft.Win32;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Inicio automático con la sesión de Windows.</summary>
+/// <summary>Automatic start with the Windows session.</summary>
 public static class WindowsStartup
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "DynamicIsland";
 
-    /// <summary>Si la carpeta de la app se movió, la clave apunta a un .exe que ya no está: la corrige.</summary>
+    /// <summary>If the folder of the app was moved, the key points to an .exe that is no longer there: fixes it.</summary>
     public static void RepairPath()
     {
         try
@@ -23,11 +23,11 @@ public static class WindowsStartup
         }
         catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
         {
-            Debug.WriteLine($"No se pudo revisar el inicio con Windows: {ex.Message}");
+            Debug.WriteLine($"Couldn't check starting with Windows: {ex.Message}");
         }
     }
 
-    /// <summary>Si el comando guardado no abre este .exe. Windows no distingue mayúsculas en las rutas.</summary>
+    /// <summary>Whether the stored command doesn't open this .exe. Windows paths are case-insensitive.</summary>
     public static bool NeedsRepair(string? storedCommand, string? executablePath)
     {
         if (string.IsNullOrEmpty(executablePath))
@@ -37,7 +37,7 @@ public static class WindowsStartup
         return !string.Equals(stored, executablePath, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Devuelve false si Windows no permitió el cambio.</summary>
+    /// <summary>Returns false if Windows didn't allow the change.</summary>
     public static bool TrySetEnabled(bool enabled)
     {
         try
@@ -53,7 +53,7 @@ public static class WindowsStartup
         }
         catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
         {
-            Debug.WriteLine($"No se pudo cambiar el inicio con Windows: {ex.Message}");
+            Debug.WriteLine($"Couldn't change starting with Windows: {ex.Message}");
             return false;
         }
     }

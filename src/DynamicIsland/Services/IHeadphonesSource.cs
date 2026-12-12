@@ -2,12 +2,12 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Los audífonos conectados.</summary>
+/// <summary>The connected headphones.</summary>
 public interface IHeadphonesSource
 {
-    /// <summary>En orden de conexión.</summary>
+    /// <summary>In order of connection.</summary>
     IReadOnlyList<Headphones> Connected { get; }
 
-    /// <summary>Se lanza en el hilo de la interfaz, con Connected ya actualizado.</summary>
+    /// <summary>Raised on the UI thread, with Connected already updated.</summary>
     event Action<HeadphonesChange, Headphones>? Changed;
 }

@@ -6,7 +6,7 @@ using Windows.Storage.Streams;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Lee la batería de un dispositivo conectado por Bluetooth LE, hasta que se libere.</summary>
+/// <summary>Reads the battery of a device connected over Bluetooth LE, until disposed.</summary>
 internal sealed class GattBattery : IDisposable
 {
     private const int MaxAttempts = 3;
@@ -17,8 +17,8 @@ internal sealed class GattBattery : IDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly Action<int> _report;
 
-    /// <param name="open">Cómo abrir el dispositivo; puede dar null si no tiene Bluetooth LE.</param>
-    /// <param name="report">Recibe cada nivel. Puede llamarse desde cualquier hilo.</param>
+    /// <param name="open">How to open the device; it may give null if it has no Bluetooth LE.</param>
+    /// <param name="report">Receives each level. It can be called from any thread.</param>
     public GattBattery(Func<Task<BluetoothLEDevice?>> open, Action<int> report)
     {
         _report = report;
@@ -38,7 +38,7 @@ internal sealed class GattBattery : IDisposable
             if (device is null)
                 return;
 
-            // Recién conectado, el dispositivo puede no responder todavía.
+            // Just connected, the device may not answer yet.
             for (int attempt = 1; characteristic is null; attempt++)
             {
                 characteristic = await FindAsync(device);
@@ -57,18 +57,18 @@ internal sealed class GattBattery : IDisposable
                 if (await ReadAsync(characteristic) is { } level)
                     Report(level);
 
-                // Con notificaciones basta la primera lectura; el resto llega solo.
+                // With notifications the first reading is enough; the rest arrives on its own.
                 await Task.Delay(isNotified ? Timeout.InfiniteTimeSpan : PollInterval, _stop.Token);
             }
         }
         catch (OperationCanceledException)
         {
-            // Se desconectó.
+            // It disconnected.
         }
         catch (Exception ex)
         {
-            // Windows informa de muchas formas distintas que un dispositivo no responde.
-            Debug.WriteLine($"Sin batería por Bluetooth LE: {ex.Message}");
+            // Windows reports in many different ways that a device doesn't answer.
+            Debug.WriteLine($"No battery over Bluetooth LE: {ex.Message}");
         }
         finally
         {
@@ -110,14 +110,14 @@ internal sealed class GattBattery : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No aceptó avisar los cambios de batería: {ex.Message}");
+            Debug.WriteLine($"It didn't accept notifying battery changes: {ex.Message}");
             return false;
         }
     }
 
     private static async Task<int?> ReadAsync(GattCharacteristic characteristic)
     {
-        // Uncached: si no, Windows puede devolver lo que leyó la última vez.
+        // Uncached: otherwise Windows may return what it read last time.
         GattReadResult result = await characteristic.ReadValueAsync(BluetoothCacheMode.Uncached);
         return result.Status == GattCommunicationStatus.Success ? Parse(result.Value) : null;
     }

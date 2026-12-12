@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace DynamicIsland.Native;
 
-/// <summary>Aspecto de ventana de Windows 11: tema oscuro, esquinas redondeadas y fondo Mica.</summary>
+/// <summary>Windows 11 window look: dark theme, rounded corners and Mica backdrop.</summary>
 internal static class WindowBackdrop
 {
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
@@ -14,15 +14,15 @@ internal static class WindowBackdrop
     private const int DWMWCP_ROUND = 2;
     private const int DWMSBT_MAINWINDOW = 2;
 
-    /// <summary>Se aplica al crear la ventana. Con Mica, además quita el fondo de WPF, que lo taparía.</summary>
-    /// <returns>Si hay Mica. Necesita Windows 11 22H2 y un WindowChrome que extienda el marco a toda la ventana.</returns>
+    /// <summary>Applied when the window is created. With Mica, it also removes the WPF background, which would cover it.</summary>
+    /// <returns>Whether there is Mica. It needs Windows 11 22H2 and a WindowChrome that extends the frame to the whole window.</returns>
     public static bool TryApply(Window window)
     {
         IntPtr handle = new WindowInteropHelper(window).Handle;
         TrySet(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, 1);
         TrySet(handle, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND);
 
-        // Con el marco extendido, se verían detrás de los propios.
+        // With the frame extended, they would show behind our own.
         Win32.RemoveCaptionButtons(handle);
 
         if (!TrySet(handle, DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_MAINWINDOW))

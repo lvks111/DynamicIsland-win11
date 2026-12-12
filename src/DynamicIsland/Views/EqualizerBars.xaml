@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <UserControl.Resources>
-        <!-- Todas miden lo mismo: la altura visible la da ScaleY, anclado abajo. -->
+        <!-- They are all the same size: the visible height comes from ScaleY, anchored at the bottom. -->
         <Style TargetType="Rectangle">
             <Setter Property="Width" Value="3" />
             <Setter Property="Height" Value="14" />

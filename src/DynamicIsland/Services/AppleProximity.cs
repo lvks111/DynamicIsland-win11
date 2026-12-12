@@ -2,16 +2,16 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Anuncio que los AirPods emiten por Bluetooth LE para mostrar su batería en un iPhone cercano.</summary>
-/// <param name="Model">Id de producto: el mismo que Windows anota en los nodos del dispositivo.</param>
+/// <summary>Advertisement that AirPods broadcast over Bluetooth LE to show their battery on a nearby iPhone.</summary>
+/// <param name="Model">Product id: the same one Windows writes in the nodes of the device.</param>
 public sealed record AppleProximity(ushort Model, AirPodsBattery Battery)
 {
     public const ushort CompanyId = 0x004C;
 
-    /// <summary>Tipo de mensaje y largo: sirve para que Windows descarte los demás anuncios de Apple.</summary>
+    /// <summary>Message type and length: lets Windows discard the other Apple advertisements.</summary>
     public static readonly byte[] Prefix = [0x07, 0x19];
 
-    // Apple no publica el formato: estas posiciones son las que averiguaron proyectos como OpenPods.
+    // Apple doesn't publish the format: these positions are the ones found out by projects like OpenPods.
     private const int PairedIndex = 2;
     private const int ModelIndex = 3;
     private const int StatusIndex = 5;
@@ -23,11 +23,11 @@ public sealed record AppleProximity(ushort Model, AirPodsBattery Battery)
     private const byte LidIsClosed = 0x08;
     private const int MaxLevel = 10;
 
-    /// <param name="data">Los datos de fabricante, sin el id de la empresa.</param>
-    /// <returns>null si no es un anuncio de batería.</returns>
+    /// <param name="data">The manufacturer data, without the company id.</param>
+    /// <returns>null if it isn't a battery advertisement.</returns>
     public static AppleProximity? Parse(ReadOnlySpan<byte> data)
     {
-        // En modo de emparejamiento el anuncio tiene otro formato.
+        // In pairing mode the advertisement has another format.
         if (data.Length <= LidIndex || !data.StartsWith(Prefix) || data[PairedIndex] != 1)
             return null;
 
@@ -36,7 +36,7 @@ public sealed record AppleProximity(ushort Model, AirPodsBattery Battery)
         BatteryPart? second = ReadPart(data[PodsIndex] >> 4, (charging & 0b010) != 0);
         BatteryPart? box = ReadPart(data[CaseIndex] & 0x0F, (charging & 0b100) != 0);
 
-        // Primero va el auricular que está emitiendo, que puede ser cualquiera de los dos.
+        // The earbud that is broadcasting goes first, and it can be either of them.
         bool isLeftFirst = (data[StatusIndex] & LeftIsFirst) != 0;
 
         return new AppleProximity(
@@ -48,31 +48,31 @@ public sealed record AppleProximity(ushort Model, AirPodsBattery Battery)
                 IsCaseOpen: box is null ? null : (data[LidIndex] & LidIsClosed) == 0));
     }
 
-    /// <summary>De 0 a 10. Cualquier otro valor significa que esa parte no está a la vista.</summary>
+    /// <summary>From 0 to 10. Any other value means that part is out of sight.</summary>
     private static BatteryPart? ReadPart(int level, bool isCharging) =>
         level <= MaxLevel ? new BatteryPart(level * 10, isCharging) : null;
 }
 
 /// <summary>
-/// Elige qué anuncios son de los AirPods propios: los de señal más fuerte. La dirección no sirve para reconocerlos,
-/// porque es aleatoria y cambia cada cierto tiempo.
+/// Chooses which advertisements belong to our own AirPods: those with the strongest signal. The address is no use
+/// to recognize them, because it is random and changes every so often.
 /// </summary>
 public sealed class AppleProximityTracker
 {
-    // Ventaja que necesita otro emisor para reemplazar al actual: la señal oscila bastante.
+    // Advantage another sender needs to replace the current one: the signal swings quite a bit.
     private const double SwitchMargin = 8;
     private const double Smoothing = 0.3;
 
-    // Mayor que la espera entre dos muestras del mismo emisor.
+    // Longer than the wait between two samples of the same sender.
     private static readonly TimeSpan Expiration = TimeSpan.FromSeconds(30);
 
     private readonly Dictionary<ulong, (double Signal, TimeSpan LastSeen)> _senders = [];
     private ulong? _own;
 
-    /// <param name="address">Dirección del emisor.</param>
-    /// <param name="signal">Intensidad, en dBm: más cerca de 0 es más fuerte.</param>
-    /// <param name="now">Tiempo desde un origen cualquiera.</param>
-    /// <returns>true si el anuncio es de los AirPods propios.</returns>
+    /// <param name="address">Address of the sender.</param>
+    /// <param name="signal">Strength, in dBm: closer to 0 is stronger.</param>
+    /// <param name="now">Time since any origin.</param>
+    /// <returns>true if the advertisement belongs to our own AirPods.</returns>
     public bool IsOwn(ulong address, double signal, TimeSpan now)
     {
         foreach (ulong expired in _senders.Where(sender => now - sender.Value.LastSeen > Expiration).Select(sender => sender.Key).ToArray())

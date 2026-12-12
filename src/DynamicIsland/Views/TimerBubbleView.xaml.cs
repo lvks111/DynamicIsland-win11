@@ -28,7 +28,7 @@ public partial class TimerBubbleView : UserControl, IIslandView
 
     private void Update(bool animate)
     {
-        // Oculta no gasta nada. Y al cerrarse, conserva el tiempo mientras se desvanece.
+        // When hidden it costs nothing. And when it closes, it keeps the time while it fades out.
         if (!_isShown || !_timer.IsActive)
             return;
 

@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Elige el monitor de la isla y la oculta en pantalla completa, según los ajustes.</summary>
+/// <summary>Chooses the monitor of the island and hides it in full screen, according to the settings.</summary>
 public sealed class ScreenCoordinator : IDisposable
 {
     private readonly IslandWindow _window;
@@ -31,7 +31,7 @@ public sealed class ScreenCoordinator : IDisposable
 
         _foreground.Changed += (_, _) => Update();
 
-        // Algunas apps se ponen encima al pasar al frente.
+        // Some apps put themselves on top when they come to the front.
         _foreground.Switched += (_, _) => _window.ReaffirmTopmost();
         _controller.Changed += (_, _) => UpdateVisibility();
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -40,7 +40,7 @@ public sealed class ScreenCoordinator : IDisposable
         Update();
     }
 
-    /// <summary>Vuelve a aplicar los ajustes, por ejemplo tras cambiarlos en la bandeja.</summary>
+    /// <summary>Applies the settings again, for example after changing them in the tray.</summary>
     public void Update()
     {
         ForegroundInfo? foreground = Describe(_foreground.Current);

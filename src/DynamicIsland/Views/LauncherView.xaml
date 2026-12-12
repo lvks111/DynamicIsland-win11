@@ -7,43 +7,43 @@
         <ResourceDictionary Source="/DynamicIsland;component/Views/ControlStyles.xaml" />
     </UserControl.Resources>
 
-    <!-- Transparente y no nulo: la rueda del mouse funciona en toda la fila. -->
+    <!-- Transparent and not null: the mouse wheel works on the whole row. -->
     <Grid Background="Transparent" MouseWheel="OnMouseWheel">
         <StackPanel x:Name="MenuPage" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Width="110">
                 <views:SpringButton Style="{StaticResource SmallRoundButton}"
-                                    AutomationProperties.Name="Cronómetro"
+                                    AutomationProperties.Name="{views:Loc Stopwatch}"
                                     Click="StopwatchButton_Click">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE916;" FontSize="14" Foreground="{StaticResource Accent}" />
                 </views:SpringButton>
-                <TextBlock Style="{StaticResource Caption}" Text="Cronómetro" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc Stopwatch}" />
             </StackPanel>
             <StackPanel Width="110">
                 <views:SpringButton Style="{StaticResource SmallRoundButton}"
-                                    AutomationProperties.Name="Temporizador"
+                                    AutomationProperties.Name="{views:Loc Timer}"
                                     Click="TimerButton_Click">
                     <TextBlock Style="{StaticResource Glyph}" Text="&#xE823;" FontSize="14" Foreground="{StaticResource Accent}" />
                 </views:SpringButton>
-                <TextBlock Style="{StaticResource Caption}" Text="Temporizador" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc Timer}" />
             </StackPanel>
         </StackPanel>
 
         <StackPanel x:Name="PresetPage" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Width="50">
                 <views:SpringButton Style="{StaticResource SmallRoundButton}" Content="1" Tag="1" Click="PresetButton_Click" />
-                <TextBlock Style="{StaticResource Caption}" Text="min" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc Minute}" />
             </StackPanel>
             <StackPanel Width="50">
                 <views:SpringButton Style="{StaticResource SmallRoundButton}" Content="5" Tag="5" Click="PresetButton_Click" />
-                <TextBlock Style="{StaticResource Caption}" Text="min" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc Minute}" />
             </StackPanel>
             <StackPanel Width="50">
                 <views:SpringButton Style="{StaticResource SmallRoundButton}" Content="10" Tag="10" Click="PresetButton_Click" />
-                <TextBlock Style="{StaticResource Caption}" Text="min" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc Minute}" />
             </StackPanel>
             <StackPanel Width="50">
                 <views:SpringButton Style="{StaticResource SmallRoundButton}" Content="25" Tag="25" Click="PresetButton_Click" />
-                <TextBlock Style="{StaticResource Caption}" Text="min" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc Minute}" />
             </StackPanel>
             <StackPanel Width="62">
                 <views:SpringButton x:Name="CustomButton"
@@ -51,7 +51,7 @@
                                     Background="{StaticResource Accent}"
                                     Foreground="Black"
                                     Click="CustomButton_Click" />
-                <TextBlock Style="{StaticResource Caption}" Text="rueda &#x2195;" />
+                <TextBlock Style="{StaticResource Caption}" Text="{views:Loc ScrollToSet}" />
             </StackPanel>
         </StackPanel>
     </Grid>

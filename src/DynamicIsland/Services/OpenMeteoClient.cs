@@ -9,22 +9,22 @@ namespace DynamicIsland.Services;
 
 public interface IWeatherClient
 {
-    /// <exception cref="Exception">Sin internet, o una respuesta que no se entiende.</exception>
+    /// <exception cref="Exception">No internet, or an answer that can't be understood.</exception>
     Task<WeatherReport> GetForecastAsync(WeatherCity city, CancellationToken cancellation);
 
     /// <inheritdoc cref="GetForecastAsync" path="/exception"/>
     Task<IReadOnlyList<WeatherCity>> SearchCitiesAsync(string text, CancellationToken cancellation);
 }
 
-/// <summary>Clima y buscador de ciudades de Open-Meteo, que no piden clave.</summary>
+/// <summary>Weather and city search from Open-Meteo, which needs no key.</summary>
 public sealed class OpenMeteoClient(TimeProvider time) : IWeatherClient
 {
-    /// <summary>El buscador no responde nada con menos letras.</summary>
+    /// <summary>The search returns nothing with fewer letters.</summary>
     public const int MinSearchLength = 2;
 
     private const int MaxCities = 6;
 
-    // Uno solo para toda la app: cada HttpClient nuevo abre conexiones nuevas.
+    // A single one for the whole app: each new HttpClient opens new connections.
     private readonly HttpClient _http = new(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All })
     {
         Timeout = TimeSpan.FromSeconds(10),
@@ -34,9 +34,9 @@ public sealed class OpenMeteoClient(TimeProvider time) : IWeatherClient
         ParseForecast(await _http.GetStringAsync(GetForecastUrl(city), cancellation), city, time.GetLocalNow());
 
     public async Task<IReadOnlyList<WeatherCity>> SearchCitiesAsync(string text, CancellationToken cancellation) =>
-        ParseCities(await _http.GetStringAsync(GetSearchUrl(text), cancellation));
+        ParseCities(await _http.GetStringAsync(GetSearchUrl(text, Localizer.Current.Culture), cancellation));
 
-    // Dos días de pronóstico, para que siga sirviendo un buen rato sin internet. Las unidades métricas son las de siempre.
+    // Two days of forecast, so that it stays useful for a good while without internet. Metric units are the default.
     public static string GetForecastUrl(WeatherCity city) => string.Create(CultureInfo.InvariantCulture,
         $"https://api.open-meteo.com/v1/forecast?latitude={city.Latitude}&longitude={city.Longitude}"
         + $"&current=temperature_2m,weather_code,is_day"
@@ -45,22 +45,22 @@ public sealed class OpenMeteoClient(TimeProvider time) : IWeatherClient
         + $"&minutely_15=precipitation,weather_code&forecast_minutely_15=16"
         + $"&forecast_days=2&timezone=auto&timeformat=unixtime");
 
-    // Se piden de más porque también llegan montañas, aeropuertos y otros lugares.
-    public static string GetSearchUrl(string text) =>
-        $"https://geocoding-api.open-meteo.com/v1/search?name={Uri.EscapeDataString(text.Trim())}&count=20&language=es&format=json";
+    // More are requested because mountains, airports and other places also come back.
+    public static string GetSearchUrl(string text, CultureInfo language) =>
+        $"https://geocoding-api.open-meteo.com/v1/search?name={Uri.EscapeDataString(text.Trim())}&count=20&language={language.TwoLetterISOLanguageName}&format=json";
 
-    /// <exception cref="JsonException">La respuesta no trae lo esperado.</exception>
+    /// <exception cref="JsonException">The answer doesn't have what was expected.</exception>
     public static WeatherReport ParseForecast(string json, WeatherCity city, DateTimeOffset now)
     {
-        ForecastResponse response = JsonSerializer.Deserialize<ForecastResponse>(json) ?? throw new JsonException("Respuesta vacía.");
+        ForecastResponse response = JsonSerializer.Deserialize<ForecastResponse>(json) ?? throw new JsonException("Empty response.");
 
         if (response is not { Current: { Temperature: { } temperature, Code: { } code } current, Hourly: { } hourly, Daily: { } daily })
-            throw new JsonException("Faltan datos en el pronóstico.");
+            throw new JsonException("The forecast is missing data.");
 
         TimeSpan offset = TimeSpan.FromSeconds(response.UtcOffsetSeconds);
         DateTimeOffset At(long seconds) => DateTimeOffset.FromUnixTimeSeconds(seconds).ToOffset(offset);
 
-        // Un modelo puede no cubrir todas las horas: las que vienen sin datos se saltan.
+        // A model may not cover every hour: those that come without data are skipped.
         var hours = new List<HourForecast>();
         for (int i = 0; i < hourly.Time.Length; i++)
         {
@@ -85,13 +85,13 @@ public sealed class OpenMeteoClient(TimeProvider time) : IWeatherClient
         return new WeatherReport(city, now, temperature, code, current.IsDay != 0, days, hours, rain);
     }
 
-    /// <exception cref="JsonException">La respuesta no es JSON válido.</exception>
+    /// <exception cref="JsonException">The answer isn't valid JSON.</exception>
     public static IReadOnlyList<WeatherCity> ParseCities(string json)
     {
         SearchResponse? response = JsonSerializer.Deserialize<SearchResponse>(json);
 
         return (response?.Results ?? [])
-            // PPL, PPLA, PPLC...: lugares poblados.
+            // PPL, PPLA, PPLC...: populated places.
             .Where(result => !string.IsNullOrWhiteSpace(result.Name) && result.FeatureCode?.StartsWith("PPL", StringComparison.Ordinal) == true)
             .Select(result => new WeatherCity(result.Name!, result.Region ?? "", result.Country ?? "", result.Latitude, result.Longitude))
             .DistinctBy(city => city.FullName)

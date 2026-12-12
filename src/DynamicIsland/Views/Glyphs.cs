@@ -1,6 +1,6 @@
 namespace DynamicIsland.Views;
 
-/// <summary>Íconos de Segoe Fluent Icons que se usan desde código.</summary>
+/// <summary>Segoe Fluent Icons glyphs used from code.</summary>
 public static class Glyphs
 {
     public const string Play = "\uE768";

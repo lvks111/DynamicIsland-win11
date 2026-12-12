@@ -7,9 +7,9 @@ using Windows.Management.Deployment;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// Vigila quién usa el micrófono y la cámara. Un hilo de fondo duerme hasta que algo cambia, sin consumir CPU.
-/// La fuente es el registro. Como las versiones recientes de Windows ya no anotan ahí el uso,
-/// el micrófono se complementa con las sesiones de audio.
+/// Watches who is using the microphone and the camera. A background thread sleeps until something changes, using no CPU.
+/// The source is the registry. Since recent versions of Windows no longer write the usage there,
+/// the microphone is complemented with the audio sessions.
 /// </summary>
 public sealed class PrivacyService : IDisposable
 {
@@ -18,7 +18,7 @@ public sealed class PrivacyService : IDisposable
 
     private readonly Dispatcher _dispatcher;
 
-    // Uno por cada inicio; null si está detenido.
+    // One for each start; null if it is stopped.
     private ManualResetEvent? _stop;
 
     public PrivacyService(Dispatcher dispatcher)
@@ -28,18 +28,18 @@ public sealed class PrivacyService : IDisposable
 
     public PrivacyUsage Current { get; private set; } = PrivacyUsage.None;
 
-    /// <summary>Se lanza en el hilo de la interfaz.</summary>
+    /// <summary>Raised on the UI thread.</summary>
     public event EventHandler? Changed;
 
-    /// <summary>Debe llamarse desde el hilo de la interfaz, igual que Stop.</summary>
+    /// <summary>Must be called from the UI thread, same as Stop.</summary>
     public void Start()
     {
         var stop = new ManualResetEvent(false);
         _stop = stop;
-        new Thread(() => Watch(stop)) { IsBackground = true, Name = "Micrófono y cámara" }.Start();
+        new Thread(() => Watch(stop)) { IsBackground = true, Name = "Microphone and camera" }.Start();
     }
 
-    /// <summary>Termina el hilo y olvida lo que se estaba usando. Se puede volver a iniciar.</summary>
+    /// <summary>Ends the thread and forgets what was in use. It can be started again.</summary>
     public void Stop()
     {
         _stop?.Set();
@@ -68,7 +68,7 @@ public sealed class PrivacyService : IDisposable
                 List<ConsentEntry> microphoneEntries = PrivacyDetector.MergeMicrophone(ReadEntries(microphone), sessions.Read());
                 Report(stop, PrivacyDetector.Detect(microphoneEntries, ReadEntries(camera), GetAppName));
 
-                // Cada aviso del registro sirve una sola vez: se pide el siguiente antes de leer, para no perder cambios.
+                // Each registry notification works only once: the next one is requested before reading, so as not to miss changes.
                 switch (WaitHandle.WaitAny([stop, microphoneChanged, cameraChanged, sessionsChanged]))
                 {
                     case 0: return;
@@ -79,7 +79,7 @@ public sealed class PrivacyService : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"No se puede vigilar el micrófono y la cámara: {ex.Message}");
+            Debug.WriteLine($"Can't watch the microphone and the camera: {ex.Message}");
         }
     }
 
@@ -91,7 +91,7 @@ public sealed class PrivacyService : IDisposable
 
     private void Report(ManualResetEvent stop, PrivacyUsage usage) => _dispatcher.BeginInvoke(() =>
     {
-        // Puede llegar cuando ya se detuvo.
+        // It may arrive once it is already stopped.
         if (stop == _stop)
             SetCurrent(usage);
     });
@@ -143,7 +143,7 @@ public sealed class PrivacyService : IDisposable
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Sin nombre para {entry.KeyName}: {ex.Message}");
+            Debug.WriteLine($"No name for {entry.KeyName}: {ex.Message}");
         }
 
         return string.IsNullOrWhiteSpace(name) ? PrivacyDetector.GetFallbackName(entry) : name.Trim();

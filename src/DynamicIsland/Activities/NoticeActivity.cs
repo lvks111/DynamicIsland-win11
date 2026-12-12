@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Mensaje corto que aparece por un momento.</summary>
+/// <summary>A short message that shows up for a moment.</summary>
 public sealed class NoticeActivity : IIslandActivity
 {
     private string _text = "";

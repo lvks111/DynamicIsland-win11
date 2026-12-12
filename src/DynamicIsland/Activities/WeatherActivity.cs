@@ -5,7 +5,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>El clima, en la píldora que de otro modo estaría vacía.</summary>
+/// <summary>The weather, in the pill that would otherwise be empty.</summary>
 public sealed class WeatherActivity : IIslandActivity
 {
     private readonly TimeProvider _time;
@@ -22,7 +22,7 @@ public sealed class WeatherActivity : IIslandActivity
     public int Priority => -10;
     public bool IsBackground => true;
 
-    /// <summary>Sin datos, la píldora vacía se comporta como si no existiera.</summary>
+    /// <summary>Without data, the empty pill behaves as if this didn't exist.</summary>
     public bool IsActive => Source.Current is not null;
 
     public bool IsTransient => false;
@@ -34,7 +34,7 @@ public sealed class WeatherActivity : IIslandActivity
 
     public DateTimeOffset Now => _time.GetLocalNow();
 
-    /// <summary>Si la temperatura se ve también sin el mouse encima.</summary>
+    /// <summary>Whether the temperature is also visible without the mouse over it.</summary>
     public bool ShowsTemperature
     {
         get => _showsTemperature;
@@ -53,6 +53,6 @@ public sealed class WeatherActivity : IIslandActivity
     public FrameworkElement CreateCompactView() => new WeatherCompactView(this);
     public FrameworkElement CreateExpandedView() => new WeatherExpandedView(this);
 
-    // Nunca llega a la burbuja.
+    // It never reaches the bubble.
     public FrameworkElement CreateBubbleView() => new Grid();
 }

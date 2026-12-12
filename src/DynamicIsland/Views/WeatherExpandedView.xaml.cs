@@ -7,7 +7,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>El clima de ahora, la máxima y mínima del día, y las próximas horas.</summary>
+/// <summary>The weather now, the high and low of the day, and the next hours.</summary>
 public partial class WeatherExpandedView : UserControl, IIslandView
 {
     private const int HourCount = 4;
@@ -31,7 +31,7 @@ public partial class WeatherExpandedView : UserControl, IIslandView
     {
         set
         {
-            // Entre una consulta y la siguiente avanza la hora, y con ella las columnas.
+            // Between one request and the next the time moves on, and the columns with it.
             if (value)
                 Update();
         }
@@ -39,7 +39,7 @@ public partial class WeatherExpandedView : UserControl, IIslandView
 
     private void Update()
     {
-        // Al quedarse sin datos, conserva los últimos mientras se desvanece.
+        // When it runs out of data, it keeps the last one while it fades out.
         if (_weather.Source.Current is not { } report)
             return;
 
@@ -50,7 +50,7 @@ public partial class WeatherExpandedView : UserControl, IIslandView
         Age.Text = _weather.Source.IsStale ? WeatherFormat.Age(report.UpdatedAt, now) : "";
         Condition.Text = WeatherCode.GetDescription(report.Code);
         Range.Text = report.GetDay(now) is { } day
-            ? $"Máx. {WeatherFormat.Temperature(day.Max)}  Mín. {WeatherFormat.Temperature(day.Min)}"
+            ? Localizer.Current.Format("HighLow", WeatherFormat.Temperature(day.Max), WeatherFormat.Temperature(day.Min))
             : "";
 
         HourForecast[] hours = report.GetNextHours(now, HourCount).ToArray();
@@ -84,7 +84,7 @@ public partial class WeatherExpandedView : UserControl, IIslandView
             Children.Add(_temperature);
         }
 
-        /// <param name="hour">null si el pronóstico, ya viejo, no llega hasta ahí.</param>
+        /// <param name="hour">null if the forecast, already old, doesn't reach that far.</param>
         public void Show(HourForecast? hour)
         {
             Visibility = hour is null ? Visibility.Collapsed : Visibility.Visible;
@@ -92,7 +92,7 @@ public partial class WeatherExpandedView : UserControl, IIslandView
             if (hour is null)
                 return;
 
-            _hour.Text = WeatherFormat.Hour(hour.Time);
+            _hour.Text = Localizer.Current.FormatHour(hour.Time);
             _icon.Show(hour.Code, hour.IsDay);
             _temperature.Text = WeatherFormat.Temperature(hour.Temperature);
         }

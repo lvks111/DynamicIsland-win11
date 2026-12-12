@@ -8,7 +8,7 @@
     </UserControl.Resources>
 
     <DockPanel Margin="{x:Static local:IslandMetrics.VolumeMargin}">
-        <!-- Ancho fijo: los glifos no miden lo mismo y la barra no debe moverse. -->
+        <!-- Fixed width: the glyphs aren't all the same size and the bar must not move. -->
         <TextBlock x:Name="Speaker"
                    DockPanel.Dock="Left"
                    Style="{StaticResource Glyph}"
@@ -24,7 +24,7 @@
             <Border Grid.ColumnSpan="2"
                     Background="#33FFFFFF"
                     CornerRadius="{x:Static local:IslandMetrics.ProgressBarCorner}" />
-            <!-- Sin redondeo a píxeles, para que el resorte se vea fluido. -->
+            <!-- No pixel rounding, so that the spring looks smooth. -->
             <Border Background="White"
                     UseLayoutRounding="False"
                     CornerRadius="{x:Static local:IslandMetrics.ProgressBarCorner}" />

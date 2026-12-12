@@ -14,8 +14,8 @@
         UseLayoutRounding="True"
         FontFamily="Segoe UI Variable Display, Segoe UI">
 
-    <!-- Sin Background: todo lo que queda fuera de la píldora y la burbuja deja pasar los clics. -->
-    <!-- Empieza invisible: aparece cuando se sabe en qué monitor va y si hay pantalla completa. -->
+    <!-- No Background: everything outside the pill and the bubble lets clicks through. -->
+    <!-- It starts invisible: it appears once it is known which monitor it goes on and whether something is full screen. -->
     <Grid x:Name="Root"
           AllowDrop="True"
           DragEnter="Root_DragOver"
@@ -24,7 +24,7 @@
           Drop="Root_Drop"
           QueryContinueDrag="Root_QueryContinueDrag"
           Opacity="0" RenderTransformOrigin="0.5,0">
-        <!-- El tamaño elegido en los ajustes: escala todo lo de adentro, que sigue usando las medidas normales. -->
+        <!-- The size chosen in the settings: scales everything inside, which keeps using the normal measures. -->
         <Grid.LayoutTransform>
             <ScaleTransform x:Name="SizeScale" />
         </Grid.LayoutTransform>
@@ -34,7 +34,7 @@
                             ScaleY="{x:Static local:IslandMetrics.ConcealedScale}" />
         </Grid.RenderTransform>
 
-        <!-- Burbuja secundaria: va detrás de la píldora, para nacer desde su interior. -->
+        <!-- Secondary bubble: it goes behind the pill, to be born from inside it. -->
         <Border x:Name="Bubble"
                 MouseEnter="Bubble_MouseEnter"
                 MouseLeave="Bubble_MouseLeave"
@@ -56,7 +56,7 @@
             <Grid x:Name="BubbleContent" />
         </Border>
 
-        <!-- El mouse se escucha aquí y no en la píldora, para que su contenido también cuente como parte de ella. -->
+        <!-- The mouse is listened to here and not on the pill, so that its content also counts as part of it. -->
         <Grid MouseEnter="Island_MouseEnter"
               MouseLeave="Island_MouseLeave"
               MouseWheel="Island_MouseWheel"
@@ -70,14 +70,14 @@
                 <ScaleTransform x:Name="IslandScale" />
             </Grid.RenderTransform>
 
-            <!-- El tamaño lo controla IslandAnimator. El Grid alinea el borde superior a píxeles;
-                 la píldora no se redondea, para que crezca de forma fluida y no de píxel en píxel. -->
+            <!-- The size is controlled by IslandAnimator. The Grid aligns the top edge to pixels;
+                 the pill isn't rounded, so that it grows smoothly and not pixel by pixel. -->
             <Border x:Name="Pill"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Top"
                     Background="#000000"
                     UseLayoutRounding="False">
-                <!-- Punto del indicador, sobre cualquier actividad. -->
+                <!-- Dot of the indicator, over any activity. -->
                 <Ellipse x:Name="IndicatorDot"
                          Width="{x:Static local:IslandMetrics.IndicatorSize}"
                          Height="{x:Static local:IslandMetrics.IndicatorSize}"
@@ -93,8 +93,8 @@
                 </Ellipse>
             </Border>
 
-            <!-- El contenido tiene su tamaño final desde el principio y la píldora lo va descubriendo:
-                 así no se recoloca ni se recorta el texto de otra forma durante la animación. -->
+            <!-- The content has its final size from the beginning and the pill uncovers it:
+                 that way the text isn't moved or trimmed differently during the animation. -->
             <Grid x:Name="PillContent">
                 <Grid.Clip>
                     <RectangleGeometry x:Name="ContentClip" />

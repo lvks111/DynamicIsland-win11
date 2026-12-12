@@ -12,13 +12,13 @@ public class MonitorChoiceTests
     private static readonly MonitorInfo[] All = [Main, Second, Third];
 
     [Fact]
-    public void Por_defecto_va_en_el_principal()
+    public void By_default_it_goes_on_the_primary_one()
     {
         Assert.Same(Main, Choose(MonitorMode.Primary, foreground: Second.Device));
     }
 
     [Fact]
-    public void El_principal_no_tiene_que_ser_el_primero()
+    public void The_primary_one_does_not_have_to_be_the_first()
     {
         MonitorInfo[] monitors = [Second, Third, Main];
 
@@ -26,44 +26,44 @@ public class MonitorChoiceTests
     }
 
     [Fact]
-    public void Fijo_va_en_el_elegido()
+    public void Fixed_goes_on_the_chosen_one()
     {
         Assert.Same(Third, Choose(MonitorMode.Fixed, fixedDevice: Third.Device));
     }
 
     [Fact]
-    public void Si_el_elegido_se_desconecta_va_al_principal_y_regresa_al_reconectarlo()
+    public void If_the_chosen_one_is_disconnected_goes_to_the_primary_and_returns_when_it_is_back()
     {
         Assert.Same(Main, ScreenRules.ChooseMonitor(MonitorMode.Fixed, Second.Device, [Main, Third], null, Second.Device));
         Assert.Same(Second, ScreenRules.ChooseMonitor(MonitorMode.Fixed, Second.Device, All, null, Main.Device));
     }
 
     [Fact]
-    public void Siguiendo_la_ventana_activa_va_a_su_monitor()
+    public void Following_the_active_window_goes_to_its_monitor()
     {
         Assert.Same(Second, Choose(MonitorMode.FollowActiveWindow, foreground: Second.Device, current: Main.Device));
     }
 
     [Fact]
-    public void Siguiendo_sin_ventana_activa_se_queda_donde_esta()
+    public void Following_without_an_active_window_stays_where_it_is()
     {
         Assert.Same(Third, Choose(MonitorMode.FollowActiveWindow, foreground: null, current: Third.Device));
     }
 
     [Fact]
-    public void Siguiendo_con_todo_desconocido_va_al_principal()
+    public void Following_with_everything_unknown_goes_to_the_primary()
     {
         Assert.Same(Main, Choose(MonitorMode.FollowActiveWindow, foreground: @"\\.\DISPLAY9", current: @"\\.\DISPLAY8"));
     }
 
     [Fact]
-    public void Sin_monitores_no_elige_ninguno()
+    public void Without_monitors_chooses_none()
     {
         Assert.Null(ScreenRules.ChooseMonitor(MonitorMode.Primary, null, [], null, null));
     }
 
     [Fact]
-    public void El_nombre_usa_el_numero_de_Windows_y_la_resolucion()
+    public void The_name_uses_the_Windows_number_and_the_resolution()
     {
         Assert.Equal("Monitor 2 — 2560x1440", Second.Name);
     }
@@ -85,7 +85,7 @@ public class MonitorOptionTests
     [InlineData(MonitorMode.Fixed, @"\\.\DISPLAY2", 2, 4)]
     [InlineData(MonitorMode.FollowActiveWindow, @"\\.\DISPLAY2", 3, 4)]
     [InlineData(MonitorMode.Fixed, @"\\.\DISPLAY7", 3, 5)]
-    public void Siempre_hay_una_opcion_elegida(MonitorMode mode, string? device, int chosen, int count)
+    public void There_is_always_a_chosen_option(MonitorMode mode, string? device, int chosen, int count)
     {
         var settings = new AppSettings { MonitorMode = mode, MonitorDevice = device };
 
@@ -96,7 +96,7 @@ public class MonitorOptionTests
     }
 
     [Fact]
-    public void Al_elegir_otro_modo_recuerda_el_monitor_fijo()
+    public void Choosing_another_mode_remembers_the_fixed_monitor()
     {
         var settings = new AppSettings { MonitorMode = MonitorMode.Fixed, MonitorDevice = @"\\.\DISPLAY2" };
 

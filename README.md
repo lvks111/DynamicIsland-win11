@@ -1,115 +1,120 @@
-# DynamicIsland para Windows 11
+**English** | [Español](README.es.md)
+
+# DynamicIsland for Windows 11
 
 [![CI](https://github.com/lvks111/DynamicIsland-win11/actions/workflows/ci.yml/badge.svg)](https://github.com/lvks111/DynamicIsland-win11/actions/workflows/ci.yml)
-[![Última versión](https://img.shields.io/github/v/release/lvks111/DynamicIsland-win11?label=versi%C3%B3n)](https://github.com/lvks111/DynamicIsland-win11/releases/latest)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/lvks111/DynamicIsland-win11?label=release)](https://github.com/lvks111/DynamicIsland-win11/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
+The iPhone's Dynamic Island at the top of your monitor: a black pill that shows what is going on and changes shape with spring animations.
 
-![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja, bandeja de archivos y clima](docs/demo.gif)
+![DynamicIsland demo: music, song change, volume, headphones, timer in the bubble, file shelf and weather](docs/demo.gif)
 
-## Funciones
+## Features
 
-- **Música**: carátula, título, artista, progreso y controles de cualquier app que use los controles multimedia de Windows (Spotify, YouTube en el navegador, etc.). Las barras se mueven con el audio real de esa app, no con una animación de relleno.
-- **Volumen con la rueda**: gira la rueda sobre la isla para cambiar el volumen; clic del medio para silenciar. Al usar las teclas de volumen aparece un aviso en la isla.
-- **Batería de los audífonos**: al conectar unos audífonos Bluetooth aparece su nombre y un anillo con la batería; avisa al desconectarse y al bajar a 20 % y a 10 %. Con música, la batería también se ve junto a los controles. Con AirPods muestra cada auricular y el estuche, y si se están cargando. Si los audífonos no informan su batería, se muestran sin porcentaje.
-- **Indicador de micrófono**: un punto naranja cuando una app usa el micrófono, con su nombre al pasar el mouse.
-- **Cronómetro y temporizador**: se inician desde la isla (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
-- **Burbuja interactiva**: pasa el mouse por la burbuja para ver su actividad en grande, o haz clic para dejarla fija.
-- **Bandeja de archivos**: arrastra archivos, carpetas, texto, links o imágenes del navegador a la isla para dejarlos a mano (hasta 12), y arrástralos después a otra app. La lista sobrevive a los reinicios.
-- **Clima**: con la isla vacía, pasa el mouse para ver la temperatura, la máxima y la mínima del día, y las próximas 4 horas. Avisa si va a llover en la próxima hora. La ciudad se elige en los ajustes.
-- **Pantalla completa**: se oculta con juegos, videos y presentaciones en pantalla completa, y reaparece solo para las alertas (configurable).
-- **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
-- **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
-- **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
+- **Music**: cover, title, artist, progress and controls for any app that uses the Windows media controls (Spotify, YouTube in the browser, etc.). The bars move with the real audio of that app, not with a canned animation.
+- **Volume with the wheel**: turn the wheel over the island to change the volume; middle-click to mute. Using the volume keys shows a notice on the island.
+- **Headphone battery**: when you connect Bluetooth headphones, their name appears with a battery ring; the island also tells you when they disconnect and when they drop to 20% and 10%. With music playing, the battery is shown next to the controls too. With AirPods it shows each earbud and the case, and whether they are charging. Headphones that don't report their battery are shown without a percentage.
+- **Microphone indicator**: an orange dot when an app is using the microphone, with its name when you hover.
+- **Stopwatch and timer**: start them from the island (right-click) or from the system tray. If there is music, they go to a bubble next to the island; when the timer ends, the island expands, pulses and plays an alarm.
+- **Interactive bubble**: hover over the bubble to see its activity in full, or click to pin it.
+- **File shelf**: drag files, folders, text, links or browser images to the island to keep them at hand (up to 12), and drag them to another app later. The list survives restarts.
+- **Weather**: when the island is empty, hover to see the temperature, the high and low of the day, and the next 4 hours. It warns you if it is going to rain within the hour. Choose your city in the settings.
+- **Full screen**: it hides during full-screen games, videos and presentations, and only comes back for alerts (configurable).
+- **Multiple monitors**: on the primary one, pinned to one, or following the active window. It stays sharp on monitors with different scales.
+- **English and Spanish**: in the language of Windows, or in the one you choose.
+- **Settings**: a window to choose the size of the island, its animation, its delays and which activities to use, with every change visible right away.
+- **Lightweight**: it doesn't take the focus from the active window, and it uses no CPU when there is nothing to show.
 
-## Novedades de la 0.4.0
+## What's new in 0.5.0
 
-- **Clima en la isla vacía**: la temperatura y las próximas horas al pasar el mouse. Se actualiza cada 30 minutos; sin internet, muestra el último dato con su hora.
-- **Aviso de lluvia**: "Lluvia en ~20 min", una sola vez cada vez que vaya a llover.
-- **Sección Clima en los ajustes**: busca tu ciudad (al principio es Santiago, Chile), muestra la temperatura también sin pasar el mouse, o desactiva el clima. Los ajustes de la 0.3.0 se conservan.
+- **In English and Spanish**: the island, the tray menu, the settings, the notices and the weather. It uses the language of Windows: Spanish if Windows is in Spanish, and English in any other case.
+- **Language setting**: choose Automatic, English or Español under **General**. It applies right away, without restarting.
+- **Times and percentages in the format of each language**: "3:05 PM" and "80%" in English, "15:05" and "80 %" in Spanish.
 
-![Ventana de ajustes, en la sección Clima](docs/ajustes.png)
+Settings from previous versions are kept.
 
-## Descarga e instalación
+![Settings window, in the General section](docs/settings.png)
 
-1. Descarga una de las dos versiones del [último Release](https://github.com/lvks111/DynamicIsland-win11/releases/latest):
-   - **Completa** (`DynamicIsland-<versión>-win-x64.zip`, ~71 MB): no necesita nada, .NET va incluido.
-   - **Lite** (`DynamicIsland-<versión>-win-x64-lite.zip`, ~8 MB): requiere el [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
-2. Descomprímelo en una carpeta, por ejemplo `C:\Programas\DynamicIsland`.
-3. Abre `DynamicIsland.exe`.
+## Download and install
 
-> **Aviso de Windows SmartScreen.** El `.exe` no está firmado digitalmente, así que la primera vez Windows puede mostrar "Windows protegió su PC". Para abrirlo igual, haz clic en **Más información** → **Ejecutar de todas formas**. Si prefieres no hacerlo, puedes [compilarlo tú mismo](#compilar-desde-el-código).
+1. Download one of the two versions from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest):
+   - **Full** (`DynamicIsland-<version>-win-x64.zip`, ~71 MB): needs nothing else, .NET is included.
+   - **Lite** (`DynamicIsland-<version>-win-x64-lite.zip`, ~8 MB): requires the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
+2. Unzip it into a folder, for example `C:\Programs\DynamicIsland`.
+3. Open `DynamicIsland.exe`.
 
-Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajustes o en el menú de la bandeja. Si después mueves la carpeta, la isla corrige sola la ruta al abrirla de nuevo.
+> **Windows SmartScreen warning.** The `.exe` isn't digitally signed, so the first time Windows may show "Windows protected your PC". To open it anyway, click **More info** → **Run anyway**. If you would rather not, you can [build it yourself](#build-from-source).
 
-## Uso
+To open it when you sign in, turn on **Start with Windows** in the settings or in the tray menu. If you move the folder later, the island fixes the path by itself the next time you open it.
 
-| Acción | Qué hace |
+## Usage
+
+| Action | What it does |
 |---|---|
-| Pasar el mouse | Expande la isla: controles de música, botones del cronómetro o del temporizador, o el clima si no hay nada más |
-| Clic en la canción | Trae al frente la app que suena |
-| Clic derecho | Abre el lanzador: cronómetro o temporizador (1, 5, 10, 25 min o personalizado con la rueda) |
-| Rueda del mouse | Sube o baja el volumen |
-| Clic del medio | Silencia o reactiva el sonido |
-| Mouse sobre la burbuja | Muestra la actividad de la burbuja en grande; clic para dejarla fija |
-| Soltar algo en la isla | Lo guarda en la bandeja de archivos |
-| Arrastrar una miniatura afuera | Arrastrar afuera copia el archivo; con Shift lo mueve. Después se quita de la isla (al copiar, es configurable) |
-| Clic en una miniatura | La abre; clic derecho para mostrarla en su carpeta o quitarla |
-| Rueda sobre la bandeja de archivos | Desplaza la fila, sin cambiar el volumen |
-| Ícono de la bandeja | Ajustes, cronómetro, temporizador, pantalla completa, monitor, bandeja de archivos, inicio con Windows y acerca de |
+| Hover | Expands the island: music controls, stopwatch or timer buttons, or the weather if there is nothing else |
+| Click the song | Brings the app that is playing to the front |
+| Right-click | Opens the launcher: stopwatch or timer (1, 5, 10, 25 min, or a custom time with the wheel) |
+| Mouse wheel | Turns the volume up or down |
+| Middle-click | Mutes or unmutes |
+| Hover over the bubble | Shows the activity in the bubble in full; click to pin it |
+| Drop something on the island | Keeps it on the file shelf |
+| Drag a thumbnail out | Copies the file; with Shift, moves it. It is then removed from the island (when copying, this is configurable) |
+| Click a thumbnail | Opens it; right-click to show it in its folder or remove it |
+| Wheel over the file shelf | Scrolls the row, without changing the volume |
+| Tray icon | Settings, stopwatch, timer, full screen, monitor, file shelf, start with Windows and about |
 
-### Ajustes
+### Settings
 
-| Sección | Qué se puede cambiar |
+| Section | What you can change |
 |---|---|
-| General | Inicio con Windows, monitor y pantalla completa |
-| Apariencia | Tamaño (80 a 130 %), separación del borde, rebote y velocidad. La isla se expande un momento para mostrar cada cambio |
-| Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, y si el clic abre la app que suena |
-| Actividades | Música, volumen, micrófono, audífonos, cronómetro y temporizador, y bandeja de archivos. Las que desactives dejan de funcionar por completo, no solo se ocultan |
-| Clima | Mostrarlo o no, ciudad, aviso de lluvia y temperatura siempre a la vista |
-| Acerca de | Versión, repositorio, carpeta de logs y restaurar los valores por defecto |
+| General | Language, start with Windows, monitor and full screen |
+| Appearance | Size (80 to 130%), distance from the edge, bounce and speed. The island expands for a moment to show each change |
+| Behavior | Delays to expand and collapse, wheel and volume step, and whether a click opens the app that is playing |
+| Activities | Music, volume, microphone, headphones, stopwatch and timer, and file shelf. The ones you turn off stop working completely, they aren't just hidden |
+| Weather | Whether to show it, city, rain warning and temperature always visible |
+| About | Version, repository, log folder and restoring the defaults |
 
-## Rendimiento
+## Performance
 
-Medido en Windows 11, con un monitor de 1920x1080 y los `.exe` del Release:
+Measured on Windows 11, with a 1920x1080 monitor and the `.exe` files from the release:
 
-| Situación | CPU (de un núcleo) |
+| Situation | CPU (of one core) |
 |---|---|
-| Sin nada que mostrar | 0 % |
-| Música sonando, isla compacta | 0,8 – 2 % |
-| Temporizador corriendo, compacta | ~1,6 % |
-| Temporizador corriendo, expandida | ~0,4 % |
-| Oculta por pantalla completa, con música | 0 % |
+| Nothing to show | 0% |
+| Music playing, compact island | 0.8 – 2% |
+| Timer running, compact | ~1.6% |
+| Timer running, expanded | ~0.4% |
+| Hidden by full screen, with music | 0% |
 
-| Memoria en reposo | Completa | Lite |
+| Memory at rest | Full | Lite |
 |---|---|---|
-| Memoria privada | ~68 MB | ~67 MB |
-| Conjunto de trabajo | ~139 MB | ~137 MB |
+| Private memory | ~68 MB | ~67 MB |
+| Working set | ~139 MB | ~137 MB |
 
-Los temporizadores se calculan con un reloj de alta precisión y solo redibujan una vez por segundo; las animaciones usan resortes propios que se detienen al llegar a su destino, y la detección de pantalla completa reacciona a eventos de Windows en vez de consultar periódicamente.
+Timers are computed with a high-precision clock and only redraw once per second; the animations use custom springs that stop when they reach their target, and full-screen detection reacts to Windows events instead of polling.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Servicios
-        Media["MediaService<br/>controles multimedia"]
+    subgraph Services
+        Media["MediaService<br/>media controls"]
         Audio["AudioMeter / VolumeService<br/>WASAPI"]
-        Privacy["PrivacyService<br/>micrófono"]
-        Bluetooth["BluetoothBatteryService<br/>audífonos"]
+        Privacy["PrivacyService<br/>microphone"]
+        Bluetooth["BluetoothBatteryService<br/>headphones"]
         Weather["WeatherService<br/>Open-Meteo"]
-        Screen["ScreenCoordinator<br/>ventana activa y monitores"]
+        Screen["ScreenCoordinator<br/>active window and monitors"]
     end
 
-    subgraph Actividades
-        Music[Música]
-        Volume[Volumen]
-        Headphones[Audífonos]
-        Timers[Cronómetro y temporizador]
-        Alert[Alerta y lanzador]
-        Shelf[Bandeja de archivos]
-        Forecast[Clima y aviso de lluvia]
+    subgraph Activities
+        Music[Music]
+        Volume[Volume]
+        Headphones[Headphones]
+        Timers[Stopwatch and timer]
+        Alert[Alert and launcher]
+        Shelf[File shelf]
+        Forecast[Weather and rain warning]
     end
 
     Media --> Music
@@ -117,17 +122,17 @@ flowchart LR
     Audio --> Volume
     Bluetooth --> Headphones
     Weather --> Forecast
-    Music & Volume & Headphones & Timers & Alert & Shelf & Forecast --> Controller[IslandController<br/>prioridades]
-    Controller --> Window[IslandWindow<br/>píldora y burbuja]
+    Music & Volume & Headphones & Timers & Alert & Shelf & Forecast --> Controller[IslandController<br/>priorities]
+    Controller --> Window[IslandWindow<br/>pill and bubble]
     Privacy --> Window
     Screen --> Window
 ```
 
-Cada cosa que puede ocupar la isla es una **actividad** (`IIslandActivity`) con una prioridad. `IslandController` decide cuál va en la píldora y cuál en la burbuja, y `IslandWindow` solo anima la transición, sin saber de qué se trata. Agregar una actividad nueva no requiere tocar la ventana.
+Anything that can take up the island is an **activity** (`IIslandActivity`) with a priority. `IslandController` decides which one goes in the pill and which one in the bubble, and `IslandWindow` only animates the transition, without knowing what it is about. Adding a new activity doesn't require touching the window.
 
-## Compilar desde el código
+## Build from source
 
-Requisitos: Windows 10 o 11 y el [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) o posterior.
+Requirements: Windows 10 or 11 and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or later.
 
 ```powershell
 git clone https://github.com/lvks111/DynamicIsland-win11.git
@@ -137,50 +142,44 @@ dotnet test
 dotnet run --project src/DynamicIsland
 ```
 
-Para generar el mismo `.exe` que el Release:
+To produce the same `.exe` as the release:
 
 ```powershell
 dotnet publish src/DynamicIsland -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
 ```
 
-La bandeja de archivos guarda solo la ruta de cada archivo, en `%AppData%\DynamicIsland\shelf.json`. Los textos e imágenes que no existían como archivo se crean en la carpeta `shelf` de al lado, y se borran al quitarlos.
+The file shelf only stores the path of each file, in `%AppData%\DynamicIsland\shelf.json`. Text and images that didn't exist as a file are created in the `shelf` folder next to it, and deleted when you remove them.
 
-El último clima se guarda en `%AppData%\DynamicIsland\weather.json`, para mostrarlo al instante al abrir la isla. El clima es lo único que usa internet: a Open-Meteo se le envían las coordenadas de la ciudad elegida y lo que escribas en el buscador de ciudades. Al desactivarlo, la isla no hace ninguna petición de red.
+The last weather is stored in `%AppData%\DynamicIsland\weather.json`, to show it right away when the island opens. The weather is the only thing that uses the internet: Open-Meteo receives the coordinates of the chosen city and whatever you type in the city search. When it is off, the island makes no network requests.
 
-Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errores no controlados se registran en `%AppData%\DynamicIsland\logs`.
+Each `v*` tag publishes a release automatically with GitHub Actions. Unhandled errors are logged in `%AppData%\DynamicIsland\logs`.
 
-## Hoja de ruta
+## Roadmap
 
-- Indicador de cámara más confiable en todas las versiones de Windows.
-- Más actividades: batería y carga del equipo, llamadas, notificaciones y compartir archivos entre equipos.
+- A more reliable camera indicator on every version of Windows.
+- More activities: computer battery and charging, calls, notifications and sharing files between computers.
 
-## Grabar la demo
+## Translations
 
-El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 34 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
+The texts are in `src/DynamicIsland/Resources`: `Strings.resx` (English) and `Strings.es.resx` (Spanish). A test checks that both files have the same keys.
+
+## Recording the demo
+
+The GIF records itself, with fake data, the real animations and the texts in the language of Windows. `--demo` plays a 34-second sequence over a plain background, without using the computer's music, volume or microphone; `--demo-loop` repeats it until a click or a key press.
 
 ```powershell
 dotnet run --project src/DynamicIsland -c Release -- --demo-loop
 
-# En otra terminal, con ffmpeg y un monitor de 1920x1080 al 100 %:
+# In another terminal, with ffmpeg and a 1920x1080 monitor at 100%:
 ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 72 -i desktop -c:v libx264rgb -qp 0 demo.mkv
 
-# -ss: el segundo en que empieza una pasada completa.
+# -ss: the second when a full pass starts.
 ffmpeg -ss 35.3 -t 34 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
 ```
 
-## Licencia
+## License
 
 [MIT](LICENSE) © 2026 Lukas Rojas
 
-Los datos del clima son de [Open-Meteo.com](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La isla los redondea y traduce sus códigos a íconos y descripciones. El buscador de ciudades usa datos de [GeoNames](https://www.geonames.org/).
-
----
-
-## English
-
-**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, Bluetooth headphone battery, microphone use, the weather with rain alerts, a stopwatch, a timer and a shelf for dragging files in and out, with a settings window to customize it, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
-
-**Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe`. The full zip includes .NET; the lite one needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
-
-**Build:** `dotnet build`, `dotnet test`, `dotnet run --project src/DynamicIsland` (requires the .NET 8 SDK). Licensed under MIT. Weather data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The island rounds it and translates its codes into icons and descriptions. The city search uses data from [GeoNames](https://www.geonames.org/).

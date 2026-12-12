@@ -6,10 +6,10 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Bandeja de archivos: lo que se soltó en la isla, a mano para llevarlo a otra app.</summary>
+/// <summary>File shelf: what was dropped on the island, at hand to take it to another app.</summary>
 public sealed class ShelfActivity : IIslandActivity
 {
-    // Tiempo de sobra para que la app que recibió un archivo propio termine de leerlo.
+    // More than enough for the app that received one of our files to finish reading it.
     private static readonly TimeSpan CleanupDelay = TimeSpan.FromMinutes(1);
 
     private readonly Shelf _shelf;
@@ -34,7 +34,7 @@ public sealed class ShelfActivity : IIslandActivity
     public IslandShape CompactShape => IslandMetrics.Compact;
     public IslandShape ExpandedShape => IslandMetrics.ShelfExpanded;
 
-    /// <summary>Al desactivarla se oculta, pero conserva lo que tiene.</summary>
+    /// <summary>Turning it off hides it, but it keeps what it holds.</summary>
     public bool IsEnabled
     {
         get => _isEnabled;
@@ -48,7 +48,7 @@ public sealed class ShelfActivity : IIslandActivity
         }
     }
 
-    /// <summary>Mientras el menú de un elemento está abierto, aunque el mouse esté sobre él y no sobre la isla.</summary>
+    /// <summary>While the menu of an item is open, even if the mouse is over it and not over the island.</summary>
     public bool KeepsExpanded { get; set; }
 
     public IReadOnlyList<ShelfItem> Items => _shelf.Items;
@@ -59,8 +59,8 @@ public sealed class ShelfActivity : IIslandActivity
 
     public void Clear() => _shelf.Clear();
 
-    /// <summary>Terminó un arrastre hacia otra app.</summary>
-    /// <param name="effect">Lo que hizo la app que lo recibió; None si se canceló.</param>
+    /// <summary>A drag to another app ended.</summary>
+    /// <param name="effect">What the app that received it did; None if it was cancelled.</param>
     public void OnDraggedOut(ShelfItem item, DragDropEffects effect)
     {
         if (!DragOutRules.ShouldRemove(effect, Shelf.Exists(item), _settings.ShelfRemoveAfterDrag))
@@ -72,7 +72,7 @@ public sealed class ShelfActivity : IIslandActivity
         _cancelCleanup = _schedule(CleanupDelay, _shelf.DeleteOrphans);
     }
 
-    /// <summary>Lo abre con la app predeterminada.</summary>
+    /// <summary>Opens it with the default app.</summary>
     public static void Open(ShelfItem item) => Launch(new ProcessStartInfo(item.Value) { UseShellExecute = true });
 
     public static void ShowInFolder(ShelfItem item) =>
@@ -92,8 +92,8 @@ public sealed class ShelfActivity : IIslandActivity
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            // Sin app predeterminada, o el usuario canceló el permiso de administrador.
-            Debug.WriteLine($"No se pudo abrir: {ex.Message}");
+            // No default app, or the user declined the administrator prompt.
+            Debug.WriteLine($"Couldn't open it: {ex.Message}");
         }
     }
 }

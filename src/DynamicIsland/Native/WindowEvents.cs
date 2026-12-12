@@ -3,7 +3,7 @@ using System.Text;
 
 namespace DynamicIsland.Native;
 
-/// <summary>Eventos de ventanas de todo el sistema y datos de monitores.</summary>
+/// <summary>Window events from the whole system and monitor data.</summary>
 internal static class WindowEvents
 {
     public const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
@@ -11,7 +11,7 @@ internal static class WindowEvents
     public const int OBJID_WINDOW = 0;
     public const int CHILDID_SELF = 0;
 
-    // Fuera de proceso: llegan por la cola de mensajes del hilo que los registró, el de la interfaz.
+    // Out of context: they arrive through the message queue of the thread that registered them, the UI one.
     private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
     private const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
 
@@ -42,7 +42,7 @@ internal static class WindowEvents
 
     private delegate bool MonitorEnumProc(IntPtr monitor, IntPtr hdc, IntPtr rect, IntPtr data);
 
-    /// <summary>Escucha un evento, solo de otros procesos. Con processId y threadId, solo de ese hilo.</summary>
+    /// <summary>Listens to an event, only from other processes. With processId and threadId, only from that thread.</summary>
     public static IntPtr Hook(uint eventType, WinEventProc callback, uint processId = 0, uint threadId = 0) =>
         SetWinEventHook(eventType, eventType, IntPtr.Zero, callback, processId, threadId,
             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
@@ -65,13 +65,13 @@ internal static class WindowEvents
 
     public static bool TryGetWindowRect(IntPtr hwnd, out Win32.RECT rect) => GetWindowRect(hwnd, out rect);
 
-    /// <summary>Maximizada como ventana normal, con barra de título: no es pantalla completa aunque cubra el monitor.</summary>
+    /// <summary>Maximized as a normal window, with a title bar: it isn't full screen even if it covers the monitor.</summary>
     public static bool IsMaximizedWithCaption(IntPtr hwnd) =>
         IsZoomed(hwnd) && (GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64() & WS_CAPTION) == WS_CAPTION;
 
     public static IntPtr GetMonitor(IntPtr hwnd) => MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
 
-    /// <summary>Monitores conectados: identificador, límites en píxeles físicos y si es el principal.</summary>
+    /// <summary>Connected monitors: identifier, bounds in physical pixels and whether it is the primary one.</summary>
     public static List<(IntPtr Handle, string Device, Win32.RECT Bounds, bool IsPrimary)> GetMonitors()
     {
         var monitors = new List<(IntPtr, string, Win32.RECT, bool)>();
@@ -90,11 +90,11 @@ internal static class WindowEvents
     public static string? GetMonitorDevice(IntPtr monitor) =>
         TryGetMonitorInfo(monitor, out MONITORINFOEX info) ? info.Device : null;
 
-    /// <summary>Lo pone de nuevo encima de todo, sin quitarle el foco a nadie.</summary>
+    /// <summary>Puts it back on top of everything, without taking the focus from anyone.</summary>
     public static void ReaffirmTopmost(IntPtr hwnd) =>
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 
-    /// <summary>Estado de avisos de Windows (QUNS_*); 0 si no se pudo leer.</summary>
+    /// <summary>Windows notification state (QUNS_*); 0 if it couldn't be read.</summary>
     public static int QueryNotificationState() =>
         SHQueryUserNotificationState(out int state) == 0 ? state : 0;
 

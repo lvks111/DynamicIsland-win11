@@ -16,10 +16,10 @@
                             Height="28"
                             Margin="8,0,0,0"
                             FontSize="12"
-                            Content="Vaciar"
+                            Content="{views:Loc ClearShelf}"
                             Click="ClearButton_Click" />
 
-        <!-- Canvas: deja que la fila mida más que el espacio visible. -->
+        <!-- Canvas: lets the row be wider than the visible space. -->
         <Canvas x:Name="Viewport" ClipToBounds="True" SizeChanged="Viewport_SizeChanged">
             <StackPanel x:Name="Row" Orientation="Horizontal" Height="{Binding ActualHeight, ElementName=Viewport}">
                 <StackPanel.RenderTransform>

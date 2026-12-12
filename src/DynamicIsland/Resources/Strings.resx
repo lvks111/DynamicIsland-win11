@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="FormatPercent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="FormatTime" xml:space="preserve"><value>h:mm tt</value></data>
+  <data name="FormatHourOfDay" xml:space="preserve"><value>h tt</value></data>
+  <data name="AgeToday" xml:space="preserve"><value>at {0}</value></data>
+  <data name="AgeDate" xml:space="preserve"><value>on {0}</value></data>
+  <data name="FormatDate" xml:space="preserve"><value>MMM d</value></data>
+
+  <!-- Shared -->
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="AlertsOnly" xml:space="preserve"><value>Alerts only</value></data>
+  <data name="AlwaysHide" xml:space="preserve"><value>Always hide</value></data>
+  <data name="AlwaysShow" xml:space="preserve"><value>Always show</value></data>
+  <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="RemoveWhenDraggedOut" xml:space="preserve"><value>Remove files from the island when dragged out</value></data>
+  <data name="Stopwatch" xml:space="preserve"><value>Stopwatch</value></data>
+  <data name="Timer" xml:space="preserve"><value>Timer</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Minute" xml:space="preserve"><value>min</value></data>
+
+  <!-- Island -->
+  <data name="DropHere" xml:space="preserve"><value>Drop here</value></data>
+  <data name="ShelfFull" xml:space="preserve"><value>Shelf full ({0} items max)</value></data>
+  <data name="ClearShelf" xml:space="preserve"><value>Clear</value></data>
+  <data name="ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="TextFileName" xml:space="preserve"><value>Text</value></data>
+  <data name="UntitledFileName" xml:space="preserve"><value>Untitled</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="PlayPause" xml:space="preserve"><value>Play or pause</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="BatteryLeft" xml:space="preserve"><value>L</value></data>
+  <data name="BatteryRight" xml:space="preserve"><value>R</value></data>
+  <data name="BatteryCase" xml:space="preserve"><value>Case</value></data>
+  <data name="MicrophoneInUse" xml:space="preserve"><value>Microphone in use</value></data>
+  <data name="CameraInUse" xml:space="preserve"><value>Camera in use</value></data>
+  <data name="CameraAndMicrophoneInUse" xml:space="preserve"><value>Camera and microphone in use</value></data>
+  <data name="ScrollToSet" xml:space="preserve"><value>scroll ↕</value></data>
+  <data name="PauseResume" xml:space="preserve"><value>Pause or resume</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="AddMinute" xml:space="preserve"><value>Add one minute</value></data>
+  <data name="AddMinuteShort" xml:space="preserve"><value>+1 min</value></data>
+  <data name="TimerDone" xml:space="preserve"><value>Timer done</value></data>
+  <data name="StopAlarm" xml:space="preserve"><value>Stop</value></data>
+  <data name="ShortMinutes" xml:space="preserve"><value>{0}m</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+
+  <!-- Weather -->
+  <data name="RainIn" xml:space="preserve"><value>Rain in ~{0} min</value></data>
+  <data name="HighLow" xml:space="preserve"><value>High {0}  Low {1}</value></data>
+  <data name="WeatherClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="WeatherMostlyClear" xml:space="preserve"><value>Mostly clear</value></data>
+  <data name="WeatherPartlyCloudy" xml:space="preserve"><value>Partly cloudy</value></data>
+  <data name="WeatherCloudy" xml:space="preserve"><value>Cloudy</value></data>
+  <data name="WeatherFog" xml:space="preserve"><value>Fog</value></data>
+  <data name="WeatherIcyFog" xml:space="preserve"><value>Icy fog</value></data>
+  <data name="WeatherLightDrizzle" xml:space="preserve"><value>Light drizzle</value></data>
+  <data name="WeatherDrizzle" xml:space="preserve"><value>Drizzle</value></data>
+  <data name="WeatherHeavyDrizzle" xml:space="preserve"><value>Heavy drizzle</value></data>
+  <data name="WeatherFreezingDrizzle" xml:space="preserve"><value>Freezing drizzle</value></data>
+  <data name="WeatherLightRain" xml:space="preserve"><value>Light rain</value></data>
+  <data name="WeatherRain" xml:space="preserve"><value>Rain</value></data>
+  <data name="WeatherHeavyRain" xml:space="preserve"><value>Heavy rain</value></data>
+  <data name="WeatherFreezingRain" xml:space="preserve"><value>Freezing rain</value></data>
+  <data name="WeatherLightSnow" xml:space="preserve"><value>Light snow</value></data>
+  <data name="WeatherSnow" xml:space="preserve"><value>Snow</value></data>
+  <data name="WeatherHeavySnow" xml:space="preserve"><value>Heavy snow</value></data>
+  <data name="WeatherSnowGrains" xml:space="preserve"><value>Snow grains</value></data>
+  <data name="WeatherLightShowers" xml:space="preserve"><value>Light showers</value></data>
+  <data name="WeatherShowers" xml:space="preserve"><value>Showers</value></data>
+  <data name="WeatherHeavyShowers" xml:space="preserve"><value>Heavy showers</value></data>
+  <data name="WeatherSnowShowers" xml:space="preserve"><value>Snow showers</value></data>
+  <data name="WeatherHeavySnowShowers" xml:space="preserve"><value>Heavy snow showers</value></data>
+  <data name="WeatherThunderstorm" xml:space="preserve"><value>Thunderstorm</value></data>
+  <data name="WeatherStormWithHail" xml:space="preserve"><value>Storm with hail</value></data>
+
+  <!-- Tray -->
+  <data name="SettingsMenu" xml:space="preserve"><value>Settings…</value></data>
+  <data name="ViewProject" xml:space="preserve"><value>View the project on GitHub</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="MonitorPrimary" xml:space="preserve"><value>Primary</value></data>
+  <data name="MonitorDisconnected" xml:space="preserve"><value>Disconnected monitor</value></data>
+  <data name="MonitorFollow" xml:space="preserve"><value>Follow the active window</value></data>
+  <data name="MonitorName" xml:space="preserve"><value>Monitor {0} — {1}x{2}</value></data>
+
+  <!-- Settings window -->
+  <data name="SettingsTitle" xml:space="preserve"><value>DynamicIsland settings</value></data>
+  <data name="Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Behavior" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Activities" xml:space="preserve"><value>Activities</value></data>
+  <data name="Weather" xml:space="preserve"><value>Weather</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageDescription" xml:space="preserve"><value>Automatic uses the Windows display language.</value></data>
+  <data name="LanguageAutomatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageSpanish" xml:space="preserve"><value>Español</value></data>
+  <data name="StartWithWindowsDescription" xml:space="preserve"><value>Opens the island when you sign in.</value></data>
+  <data name="MonitorDescription" xml:space="preserve"><value>Where the island appears.</value></data>
+  <data name="FullScreenDescription" xml:space="preserve"><value>During games, videos and presentations.</value></data>
+  <data name="IslandSize" xml:space="preserve"><value>Island size</value></data>
+  <data name="TopMargin" xml:space="preserve"><value>Distance from the top edge</value></data>
+  <data name="Bounce" xml:space="preserve"><value>Bounce</value></data>
+  <data name="BounceDescription" xml:space="preserve"><value>How far the island overshoots before it settles.</value></data>
+  <data name="BounceSoft" xml:space="preserve"><value>Soft</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="BounceStrong" xml:space="preserve"><value>Strong</value></data>
+  <data name="Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="SpeedDescription" xml:space="preserve"><value>How long it takes to expand and collapse.</value></data>
+  <data name="SpeedSlow" xml:space="preserve"><value>Slow</value></data>
+  <data name="SpeedFast" xml:space="preserve"><value>Fast</value></data>
+  <data name="ExpandDelay" xml:space="preserve"><value>Expand delay</value></data>
+  <data name="ExpandDelayDescription" xml:space="preserve"><value>With the mouse over the island.</value></data>
+  <data name="CollapseDelay" xml:space="preserve"><value>Collapse delay</value></data>
+  <data name="CollapseDelayDescription" xml:space="preserve"><value>After the mouse leaves.</value></data>
+  <data name="WheelChangesVolume" xml:space="preserve"><value>Mouse wheel changes the volume</value></data>
+  <data name="WheelNeedsVolume" xml:space="preserve"><value>Needs the Volume activity.</value></data>
+  <data name="VolumeStep" xml:space="preserve"><value>Volume step</value></data>
+  <data name="VolumeStepDescription" xml:space="preserve"><value>How much each turn of the wheel changes it.</value></data>
+  <data name="ClickOpensApp" xml:space="preserve"><value>Click opens the app that is playing</value></data>
+  <data name="ClickOpensAppDescription" xml:space="preserve"><value>When you click the song.</value></data>
+  <data name="Music" xml:space="preserve"><value>Music</value></data>
+  <data name="MusicDescription" xml:space="preserve"><value>Whatever is playing in any app, with its controls.</value></data>
+  <data name="Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="VolumeDescription" xml:space="preserve"><value>The notice when it changes, and the wheel and middle click over the island.</value></data>
+  <data name="Microphone" xml:space="preserve"><value>Microphone</value></data>
+  <data name="MicrophoneDescription" xml:space="preserve"><value>A dot when an app is using the microphone or the camera.</value></data>
+  <data name="Headphones" xml:space="preserve"><value>Headphones</value></data>
+  <data name="HeadphonesDescription" xml:space="preserve"><value>Connection and battery of Bluetooth headphones.</value></data>
+  <data name="Timers" xml:space="preserve"><value>Stopwatch and timer</value></data>
+  <data name="TimersDescription" xml:space="preserve"><value>Turning them off cancels the one that is running.</value></data>
+  <data name="FileShelf" xml:space="preserve"><value>File shelf</value></data>
+  <data name="FileShelfDescription" xml:space="preserve"><value>Turning it off hides it, without losing what it holds.</value></data>
+  <data name="RemoveWhenDraggedOutDescription" xml:space="preserve"><value>When you drag them to another app.</value></data>
+  <data name="ShowWeather" xml:space="preserve"><value>Show the weather</value></data>
+  <data name="ShowWeatherDescription" xml:space="preserve"><value>When you hover over the empty island. Turned off, it uses no internet.</value></data>
+  <data name="City" xml:space="preserve"><value>City</value></data>
+  <data name="CityDescription" xml:space="preserve"><value>Type to search for another one.</value></data>
+  <data name="CitiesFound" xml:space="preserve"><value>Cities found</value></data>
+  <data name="NoCities" xml:space="preserve"><value>No results</value></data>
+  <data name="CitySearchFailed" xml:space="preserve"><value>Couldn't search. Check your connection.</value></data>
+  <data name="RainAlert" xml:space="preserve"><value>Warn me before it rains</value></data>
+  <data name="RainAlertDescription" xml:space="preserve"><value>Up to one hour ahead.</value></data>
+  <data name="ShowTemperature" xml:space="preserve"><value>Show the temperature on the empty pill</value></data>
+  <data name="License" xml:space="preserve"><value>© 2026 Lukas Rojas. MIT License.</value></data>
+  <data name="ViewOnGitHub" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="WeatherData" xml:space="preserve"><value>Weather data</value></data>
+  <data name="WeatherDataDescription" xml:space="preserve"><value>Open-Meteo.com (CC BY 4.0). Cities from GeoNames.</value></data>
+  <data name="ViewOpenMeteo" xml:space="preserve"><value>View Open-Meteo</value></data>
+  <data name="ErrorLog" xml:space="preserve"><value>Error log</value></data>
+  <data name="ErrorLogDescription" xml:space="preserve"><value>One file per day, for the last 7 days.</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="RestoreDefaults" xml:space="preserve"><value>Restore default settings</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>What is on the file shelf is kept.</value></data>
+  <data name="RestoreWarning" xml:space="preserve"><value>Restore all settings? This also turns off Start with Windows.</value></data>
+  <data name="RestoreMenu" xml:space="preserve"><value>Restore…</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+
+  <!-- Demo -->
+  <data name="DemoPhoto" xml:space="preserve"><value>Photo</value></data>
+  <data name="DemoNote" xml:space="preserve"><value>Ideas</value></data>
+</root>

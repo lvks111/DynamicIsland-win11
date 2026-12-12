@@ -4,7 +4,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland.Activities;
 
-/// <summary>Temporizador en marcha. Al llegar a cero, TimerAlertActivity toma su lugar.</summary>
+/// <summary>A running timer. When it reaches zero, TimerAlertActivity takes its place.</summary>
 public sealed class TimerActivity : IIslandActivity
 {
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
@@ -39,21 +39,21 @@ public sealed class TimerActivity : IIslandActivity
         }
     }
 
-    /// <summary>De 1 (recién iniciado) a 0.</summary>
+    /// <summary>From 1 (just started) to 0.</summary>
     public double Progress => _total > TimeSpan.Zero ? Remaining / _total : 0;
 
-    /// <summary>Redondeado hacia arriba: muestra 0:00 solo cuando terminó.</summary>
+    /// <summary>Rounded up: it shows 0:00 only when it is over.</summary>
     public string Text => TimeFormat.Format((long)Math.Ceiling(Remaining.TotalSeconds));
 
     public event EventHandler? Changed;
 
-    /// <summary>Cambió el segundo.</summary>
+    /// <summary>The second changed.</summary>
     public event EventHandler? Ticked;
 
-    /// <summary>Llegó a cero.</summary>
+    /// <summary>It reached zero.</summary>
     public event EventHandler? Finished;
 
-    /// <summary>Si ya había uno en marcha, lo reemplaza.</summary>
+    /// <summary>Replaces the one that was running, if any.</summary>
     public void Start(TimeSpan duration)
     {
         IsActive = true;
@@ -110,7 +110,7 @@ public sealed class TimerActivity : IIslandActivity
         if (!IsRunning)
             return;
 
-        // Justo en el cambio de segundo de lo que queda.
+        // Right when the second of the remaining time changes.
         long rest = Remaining.Ticks % TickInterval.Ticks;
         _cancelTick = _schedule(rest == 0 ? TickInterval : TimeSpan.FromTicks(rest), OnTick);
     }
@@ -119,7 +119,7 @@ public sealed class TimerActivity : IIslandActivity
     {
         if (Remaining == TimeSpan.Zero)
         {
-            // Primero la alerta: así la píldora pasa directo a ella, sin mostrar otra cosa entre medio.
+            // The alert goes first: that way the pill goes straight to it, showing nothing else in between.
             IsActive = false;
             _clock.Reset();
             Finished?.Invoke(this, EventArgs.Empty);

@@ -1,9 +1,9 @@
 namespace DynamicIsland.Services;
 
-/// <summary>Lo que muestra el ícono.</summary>
+/// <summary>What the icon shows.</summary>
 public enum WeatherKind { Clear, PartlyCloudy, Cloudy, Fog, Rain, Storm, Snow }
 
-/// <summary>Códigos WMO 4677, los que usa Open-Meteo para describir el clima.</summary>
+/// <summary>WMO 4677 codes, the ones Open-Meteo uses to describe the weather.</summary>
 public static class WeatherCode
 {
     public static WeatherKind GetKind(int code) => code switch
@@ -19,34 +19,36 @@ public static class WeatherCode
 
     public static bool IsRain(int code) => GetKind(code) is WeatherKind.Rain or WeatherKind.Storm;
 
-    /// <summary>Vacía si el código no se conoce.</summary>
-    public static string GetDescription(int code) => code switch
+    /// <summary>Empty if the code is unknown.</summary>
+    public static string GetDescription(int code) => GetKey(code) is { } key ? Localizer.Current.Get(key) : "";
+
+    private static string? GetKey(int code) => code switch
     {
-        0 => "Despejado",
-        1 => "Mayormente despejado",
-        2 => "Parcialmente nublado",
-        3 => "Nublado",
-        45 => "Niebla",
-        48 => "Niebla con escarcha",
-        51 => "Llovizna ligera",
-        53 => "Llovizna",
-        55 => "Llovizna intensa",
-        56 or 57 => "Llovizna helada",
-        61 => "Lluvia ligera",
-        63 => "Lluvia",
-        65 => "Lluvia intensa",
-        66 or 67 => "Lluvia helada",
-        71 => "Nieve ligera",
-        73 => "Nieve",
-        75 => "Nieve intensa",
-        77 => "Nieve granulada",
-        80 => "Chubascos ligeros",
-        81 => "Chubascos",
-        82 => "Chubascos fuertes",
-        85 => "Chubascos de nieve",
-        86 => "Nevadas fuertes",
-        95 => "Tormenta",
-        96 or 99 => "Tormenta con granizo",
-        _ => "",
+        0 => "WeatherClear",
+        1 => "WeatherMostlyClear",
+        2 => "WeatherPartlyCloudy",
+        3 => "WeatherCloudy",
+        45 => "WeatherFog",
+        48 => "WeatherIcyFog",
+        51 => "WeatherLightDrizzle",
+        53 => "WeatherDrizzle",
+        55 => "WeatherHeavyDrizzle",
+        56 or 57 => "WeatherFreezingDrizzle",
+        61 => "WeatherLightRain",
+        63 => "WeatherRain",
+        65 => "WeatherHeavyRain",
+        66 or 67 => "WeatherFreezingRain",
+        71 => "WeatherLightSnow",
+        73 => "WeatherSnow",
+        75 => "WeatherHeavySnow",
+        77 => "WeatherSnowGrains",
+        80 => "WeatherLightShowers",
+        81 => "WeatherShowers",
+        82 => "WeatherHeavyShowers",
+        85 => "WeatherSnowShowers",
+        86 => "WeatherHeavySnowShowers",
+        95 => "WeatherThunderstorm",
+        96 or 99 => "WeatherStormWithHail",
+        _ => null,
     };
 }

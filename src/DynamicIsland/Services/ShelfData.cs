@@ -9,13 +9,13 @@ using DynamicIsland.Native;
 
 namespace DynamicIsland.Services;
 
-/// <summary>Traduce entre la bandeja y los formatos que usan las demás apps al arrastrar.</summary>
+/// <summary>Translates between the shelf and the formats other apps use when dragging.</summary>
 public static class ShelfData
 {
     private const string UrlFormat = "UniformResourceLocatorW";
     private const string AnsiUrlFormat = "UniformResourceLocator";
 
-    // Marca lo que sale de la propia isla, para no volver a guardarlo.
+    // Marks what comes out of the island itself, so that it isn't stored again.
     private const string OwnFormat = "DynamicIsland.Shelf";
 
     public static bool CanRead(IDataObject data) =>
@@ -25,18 +25,18 @@ public static class ShelfData
             || data.GetDataPresent(VirtualFile.DescriptorFormat)
             || data.GetDataPresent(DataFormats.UnicodeText));
 
-    /// <summary>null si no trae nada que se pueda guardar.</summary>
+    /// <summary>null if it carries nothing that can be stored.</summary>
     public static DropContent? Read(IDataObject data)
     {
         try
         {
-            // Del más específico al más general: una imagen de un navegador también viene como link y como texto.
+            // From most specific to most general: an image from a browser also comes as a link and as text.
             return ReadFiles(data) ?? ReadImage(data) ?? ReadLink(data) ?? ReadText(data);
         }
         catch (Exception ex) when (ex is COMException or IOException or ExternalException or NotImplementedException)
         {
-            // La app de origen no entregó lo que prometía.
-            Debug.WriteLine($"No se pudo leer lo que se soltó: {ex.Message}");
+            // The source app didn't deliver what it promised.
+            Debug.WriteLine($"Couldn't read what was dropped: {ex.Message}");
             return null;
         }
     }
@@ -57,7 +57,7 @@ public static class ShelfData
                 data.SetData(UrlFormat, new MemoryStream(Encoding.Unicode.GetBytes(item.Value + '\0')));
                 data.SetData(AnsiUrlFormat, new MemoryStream(Encoding.ASCII.GetBytes(item.Value + '\0')));
 
-                // El Explorador solo acepta archivos: crea un acceso directo .url con esto.
+                // Explorer only accepts files: it creates a .url shortcut with this.
                 string shortcut = $"[InternetShortcut]\r\nURL={item.Value}\r\n";
                 data.SetData(VirtualFile.DescriptorFormat, new MemoryStream(VirtualFile.CreateDescriptor(ShortcutName(item.Name))));
                 data.SetData(VirtualFile.ContentsFormat, new MemoryStream(Encoding.ASCII.GetBytes(shortcut)));
@@ -101,7 +101,7 @@ public static class ShelfData
         if (!IsWebLink(url))
             return null;
 
-        // Los navegadores ofrecen el link también como "Título de la página.url".
+        // Browsers also offer the link as "Page title.url".
         string? title = data.GetDataPresent(VirtualFile.DescriptorFormat) ? VirtualFile.ReadName(data) : null;
         return new DropContent.Link(url!, Path.GetFileNameWithoutExtension(title));
     }

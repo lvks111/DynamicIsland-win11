@@ -15,7 +15,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Descuenta_el_tiempo()
+    public void Counts_the_time_down()
     {
         Start(minutes: 5);
         Assert.Equal("5:00", _timer.Text);
@@ -25,7 +25,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void El_progreso_va_de_uno_a_cero()
+    public void The_progress_goes_from_one_to_zero()
     {
         Start(minutes: 1);
         Assert.Equal(1, _timer.Progress, 3);
@@ -35,7 +35,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Avisa_una_vez_por_segundo()
+    public void Reports_once_per_second()
     {
         int ticks = 0;
         _timer.Ticked += (_, _) => ticks++;
@@ -47,7 +47,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Termina_justo_al_cumplirse_el_tiempo()
+    public void Finishes_exactly_when_the_time_is_up()
     {
         Start(minutes: 1);
 
@@ -62,7 +62,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Si_la_app_se_congela_termina_apenas_vuelve()
+    public void If_the_app_freezes_it_finishes_as_soon_as_it_is_back()
     {
         Start(minutes: 1);
         _clock.Freeze(300);
@@ -73,7 +73,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void En_pausa_no_avanza_ni_usa_timers()
+    public void Paused_it_does_not_advance_or_use_timers()
     {
         Start(minutes: 1);
         _clock.Advance(10.1);
@@ -86,7 +86,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Tras_una_pausa_termina_a_su_tiempo()
+    public void After_a_pause_finishes_on_time()
     {
         Start(minutes: 1);
         _clock.Advance(10.1);
@@ -102,7 +102,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Se_puede_agregar_un_minuto()
+    public void A_minute_can_be_added()
     {
         Start(minutes: 1);
         _clock.Advance(30);
@@ -117,7 +117,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Cancelar_lo_cierra_sin_terminar()
+    public void Cancelling_closes_it_without_finishing()
     {
         Start(minutes: 1);
         _timer.Cancel();
@@ -129,7 +129,7 @@ public class TimerActivityTests
     }
 
     [Fact]
-    public void Iniciar_otro_reemplaza_al_anterior()
+    public void Starting_another_replaces_the_previous_one()
     {
         Start(minutes: 1);
         _clock.Advance(30);

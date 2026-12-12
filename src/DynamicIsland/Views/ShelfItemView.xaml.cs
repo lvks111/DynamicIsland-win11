@@ -13,7 +13,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Miniatura de la bandeja: se abre con un clic y se puede arrastrar a otra app.</summary>
+/// <summary>Shelf thumbnail: it opens with a click and can be dragged to another app.</summary>
 public partial class ShelfItemView : UserControl
 {
     private const double MissingOpacity = 0.35;
@@ -22,7 +22,7 @@ public partial class ShelfItemView : UserControl
     private Point? _pressedAt;
     private bool _isMissing;
 
-    // Durante un arrastre: si se presionó Shift, y si hay que reiniciarlo porque eso cambió.
+    // During a drag: whether Shift was pressed, and whether it has to restart because that changed.
     private bool _isShiftDown;
     private bool _restartsDrag;
 
@@ -38,7 +38,7 @@ public partial class ShelfItemView : UserControl
 
     public ShelfItem Item { get; }
 
-    /// <summary>Comprueba si el archivo sigue ahí y carga su miniatura, sin trabar la interfaz.</summary>
+    /// <summary>Checks whether the file is still there and loads its thumbnail, without blocking the interface.</summary>
     public async void Refresh()
     {
         if (Item.Kind == ShelfItemKind.Link)
@@ -46,7 +46,7 @@ public partial class ShelfItemView : UserControl
 
         bool needsThumbnail = Thumbnail.Background is null;
 
-        // Al doble: las miniaturas que no son cuadradas se recortan, y así no pierden nitidez.
+        // At double size: thumbnails that aren't square are cropped, and this way they stay sharp.
         int pixelSize = (int)(IslandMetrics.ShelfThumbnailSize * 2 * VisualTreeHelper.GetDpi(this).DpiScaleX);
 
         (bool exists, BitmapSource? image) = await Task.Run(() =>
@@ -115,15 +115,15 @@ public partial class ShelfItemView : UserControl
 
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
     {
-        // Aquí el clic derecho es de la miniatura: no abre el lanzador.
+        // Here the right click belongs to the thumbnail: it doesn't open the launcher.
         e.Handled = true;
 
         var menu = new IslandMenu();
 
         if (Item.Kind != ShelfItemKind.Link && !_isMissing)
-            menu.Add("Mostrar en carpeta", () => ShelfActivity.ShowInFolder(Item));
+            menu.Add(Localizer.Current.Get("ShowInFolder"), () => ShelfActivity.ShowInFolder(Item));
 
-        menu.Add("Quitar", () => _shelf.Remove(Item));
+        menu.Add(Localizer.Current.Get("Remove"), () => _shelf.Remove(Item));
         menu.Closed += (_, _) => _shelf.KeepsExpanded = false;
 
         _shelf.KeepsExpanded = true;
@@ -143,14 +143,14 @@ public partial class ShelfItemView : UserControl
             {
                 _restartsDrag = false;
 
-                // No vuelve hasta que se suelta o se cancela.
+                // It doesn't return until it is dropped or cancelled.
                 effect = DragDrop.DoDragDrop(this, data, DragOutRules.GetAllowedEffects(Item.Kind, _isShiftDown));
             }
             while (_restartsDrag);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
         {
-            Debug.WriteLine($"No se pudo arrastrar: {ex.Message}");
+            Debug.WriteLine($"Couldn't drag it: {ex.Message}");
             Refresh();
             return;
         }
@@ -159,8 +159,8 @@ public partial class ShelfItemView : UserControl
     }
 
     /// <summary>
-    /// Los efectos permitidos quedan fijos al empezar. Para que Shift valga en cualquier momento,
-    /// se cancela el arrastre y se sigue con otro igual, sin que se note.
+    /// The allowed effects are fixed at the start. For Shift to work at any moment,
+    /// the drag is cancelled and continues with an identical one, without it being noticed.
     /// </summary>
     protected override void OnQueryContinueDrag(QueryContinueDragEventArgs e)
     {

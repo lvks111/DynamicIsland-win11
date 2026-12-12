@@ -9,7 +9,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Nombre de los audífonos y anillo de batería, que se llena al aparecer.</summary>
+/// <summary>Name of the headphones and battery ring, which fills up when it appears.</summary>
 public partial class HeadphonesView : UserControl, IIslandView
 {
     private const double DisconnectedOpacity = 0.5;
@@ -48,7 +48,7 @@ public partial class HeadphonesView : UserControl, IIslandView
             if (!_isShown)
                 return;
 
-            // Cada vez que aparece, se llena desde cero.
+            // Every time it appears, it fills up from zero.
             _fill.Target = 0;
             _fill.SnapToTarget();
             Ring.Progress = 0;
@@ -72,7 +72,7 @@ public partial class HeadphonesView : UserControl, IIslandView
         if (isDisconnected || device.Battery is not { } level)
             return;
 
-        Level.Text = $"{level} %";
+        Level.Text = Localizer.Current.FormatPercent(level);
         Ring.Stroke = new SolidColorBrush(BatteryLevels.GetColor(level));
         Ring.InvalidateVisual();
 
@@ -83,20 +83,20 @@ public partial class HeadphonesView : UserControl, IIslandView
         _runner.Start();
     }
 
-    /// <summary>"I 80 % · D 90 % · Estuche 60 %", con un rayo en lo que se está cargando.</summary>
+    /// <summary>"L 80% · R 90% · Case 60%", with a bolt on what is charging.</summary>
     private void ShowParts(AirPodsBattery? battery)
     {
         Parts.Inlines.Clear();
 
         if (battery is not null)
         {
-            AddPart("I", battery.Left);
-            AddPart("D", battery.Right);
-            AddPart("Estuche", battery.Case);
+            AddPart(Localizer.Current.Get("BatteryLeft"), battery.Left);
+            AddPart(Localizer.Current.Get("BatteryRight"), battery.Right);
+            AddPart(Localizer.Current.Get("BatteryCase"), battery.Case);
 
-            // Con un solo nivel pueden ser de diadema, que no tienen estuche con batería.
+            // With a single level they may be over-ear, which have no case with a battery.
             if (battery is { Left: not null, Right: not null, Case: null })
-                Parts.Inlines.Add(new Run(" · Estuche —"));
+                Parts.Inlines.Add(new Run($" · {Localizer.Current.Get("BatteryCase")} —"));
         }
 
         bool hasParts = Parts.Inlines.Count > 0;
@@ -110,7 +110,7 @@ public partial class HeadphonesView : UserControl, IIslandView
             return;
 
         string separator = Parts.Inlines.Count > 0 ? " · " : "";
-        Parts.Inlines.Add(new Run($"{separator}{name} {part.Level} %"));
+        Parts.Inlines.Add(new Run($"{separator}{name} {Localizer.Current.FormatPercent(part.Level)}"));
 
         if (part.IsCharging)
             Parts.Inlines.Add(new Run(Glyphs.Charging) { FontFamily = GlyphFont, FontSize = 9, Foreground = ChargingBrush });

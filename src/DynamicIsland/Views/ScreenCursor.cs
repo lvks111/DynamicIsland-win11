@@ -3,7 +3,7 @@ using DynamicIsland.Native;
 
 namespace DynamicIsland.Views;
 
-/// <summary>La posición real del mouse, aunque WPF no se haya enterado de que se movió.</summary>
+/// <summary>The real position of the mouse, even if WPF didn't learn that it moved.</summary>
 public static class ScreenCursor
 {
     public static bool IsOver(FrameworkElement element) =>

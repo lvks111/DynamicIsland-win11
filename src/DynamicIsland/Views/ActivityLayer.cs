@@ -6,7 +6,7 @@ using DynamicIsland.Animation;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Contiene la vista de una actividad y la hace aparecer y desaparecer.</summary>
+/// <summary>Holds the view of an activity and makes it appear and disappear.</summary>
 public sealed class ActivityLayer : Grid
 {
     private readonly FrameworkElement _view;
@@ -27,7 +27,7 @@ public sealed class ActivityLayer : Grid
     private bool _isShown;
     private bool _isSuspended;
 
-    /// <summary>Con la isla oculta, la vista se entera de que no se ve, aunque su capa siga activa.</summary>
+    /// <summary>With the island hidden, the view learns that it isn't visible, even if its layer is still active.</summary>
     public void SetSuspended(bool isSuspended)
     {
         _isSuspended = isSuspended;

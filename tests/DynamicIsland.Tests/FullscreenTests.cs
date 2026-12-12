@@ -13,27 +13,27 @@ public class FullscreenTests
     private static readonly Rect SecondBounds = new(1920, 0, 2560, 1440);
 
     [Fact]
-    public void Una_ventana_que_cubre_el_monitor_es_pantalla_completa()
+    public void A_window_that_covers_the_monitor_is_full_screen()
     {
         Assert.True(IsFullscreen(Window(MainBounds)));
     }
 
     [Fact]
-    public void Una_ventana_que_se_pasa_del_monitor_tambien_cuenta()
+    public void A_window_that_goes_beyond_the_monitor_also_counts()
     {
         Assert.True(IsFullscreen(Window(new Rect(-2, -2, 1924, 1084))));
     }
 
     [Fact]
-    public void Cubrir_solo_el_area_de_trabajo_no_cuenta()
+    public void Covering_only_the_work_area_does_not_count()
     {
         Assert.False(IsFullscreen(Window(new Rect(0, 0, 1920, 1032))));
     }
 
     [Fact]
-    public void Una_maximizada_con_barra_de_titulo_no_cuenta_aunque_cubra_el_monitor()
+    public void A_maximized_one_with_a_title_bar_does_not_count_even_if_it_covers_the_monitor()
     {
-        // Con la barra de tareas oculta, sus bordes invisibles se salen del monitor por todos lados.
+        // With the taskbar hidden, its invisible borders stick out of the monitor on every side.
         Assert.False(IsFullscreen(Window(new Rect(-8, -8, 1936, 1096)) with { IsMaximizedWithCaption = true }));
     }
 
@@ -42,13 +42,13 @@ public class FullscreenTests
     [InlineData("WorkerW")]
     [InlineData("Shell_TrayWnd")]
     [InlineData("Shell_SecondaryTrayWnd")]
-    public void El_escritorio_y_la_barra_de_tareas_no_cuentan(string className)
+    public void The_desktop_and_the_taskbar_do_not_count(string className)
     {
         Assert.False(IsFullscreen(Window(MainBounds) with { ClassName = className }));
     }
 
     [Fact]
-    public void En_otro_monitor_no_importa()
+    public void On_another_monitor_it_does_not_matter()
     {
         var other = Window(SecondBounds) with { MonitorDevice = Second, MonitorBounds = SecondBounds };
 
@@ -59,13 +59,13 @@ public class FullscreenTests
     [Theory]
     [InlineData(ScreenRules.QunsRunningD3DFullScreen)]
     [InlineData(ScreenRules.QunsPresentationMode)]
-    public void Juegos_exclusivos_y_presentaciones_cuentan_aunque_no_cubran(int state)
+    public void Exclusive_games_and_presentations_count_even_if_they_do_not_cover(int state)
     {
         Assert.True(ScreenRules.IsFullscreen(Window(new Rect(100, 100, 800, 600)), Main, state));
     }
 
     [Fact]
-    public void El_estado_de_Windows_no_cuenta_en_el_escritorio_ni_en_otro_monitor()
+    public void The_Windows_state_does_not_count_on_the_desktop_or_on_another_monitor()
     {
         int state = ScreenRules.QunsRunningD3DFullScreen;
 
@@ -74,7 +74,7 @@ public class FullscreenTests
     }
 
     [Fact]
-    public void Sin_ventana_activa_no_hay_pantalla_completa()
+    public void Without_an_active_window_nothing_is_full_screen()
     {
         Assert.False(ScreenRules.IsFullscreen(null, Main, AcceptsNotifications));
     }
@@ -86,7 +86,7 @@ public class FullscreenTests
     [InlineData(FullscreenMode.OnlyAlerts, true, true, true)]
     [InlineData(FullscreenMode.HideAlways, true, true, false)]
     [InlineData(FullscreenMode.ShowAlways, true, false, true)]
-    public void Se_muestra_segun_el_modo(FullscreenMode mode, bool isFullscreen, bool hasAlert, bool expected)
+    public void Is_shown_according_to_the_mode(FullscreenMode mode, bool isFullscreen, bool hasAlert, bool expected)
     {
         Assert.Equal(expected, ScreenRules.ShouldShow(mode, isFullscreen, hasAlert));
     }

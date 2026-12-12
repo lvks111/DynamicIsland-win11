@@ -12,13 +12,13 @@
 
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
             <views:SpringButton Style="{StaticResource RoundButton}"
-                                AutomationProperties.Name="Pausar o reanudar"
+                                AutomationProperties.Name="{views:Loc PauseResume}"
                                 Click="PauseButton_Click">
                 <TextBlock x:Name="PauseGlyph" Style="{StaticResource Glyph}" FontSize="16" />
             </views:SpringButton>
             <views:SpringButton Style="{StaticResource RoundButton}"
                                 Margin="8,0,0,0"
-                                AutomationProperties.Name="Reiniciar"
+                                AutomationProperties.Name="{views:Loc Reset}"
                                 Click="ResetButton_Click">
                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" FontSize="16" />
             </views:SpringButton>

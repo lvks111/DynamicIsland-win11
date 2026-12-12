@@ -13,7 +13,7 @@ public class DragOutRulesTests
     [InlineData(ShelfItemKind.Text, true, DragDropEffects.Copy | DragDropEffects.Move)]
     [InlineData(ShelfItemKind.Link, false, DragDropEffects.Copy | DragDropEffects.Link)]
     [InlineData(ShelfItemKind.Link, true, DragDropEffects.Copy | DragDropEffects.Link)]
-    public void Solo_se_puede_mover_con_shift_y_nunca_un_link(ShelfItemKind kind, bool isShiftDown, DragDropEffects expected) =>
+    public void Can_only_be_moved_with_shift_and_never_a_link(ShelfItemKind kind, bool isShiftDown, DragDropEffects expected) =>
         Assert.Equal(expected, DragOutRules.GetAllowedEffects(kind, isShiftDown));
 
     [Theory]
@@ -25,12 +25,12 @@ public class DragOutRulesTests
     [InlineData(DragDropEffects.Move, false, true)]
     [InlineData(DragDropEffects.None, true, false)]
     [InlineData(DragDropEffects.None, false, false)]
-    public void Al_copiar_depende_del_ajuste_y_al_mover_sale_siempre(DragDropEffects effect, bool removeAfterDrag, bool expected) =>
+    public void Copying_depends_on_the_setting_and_moving_always_removes_it(DragDropEffects effect, bool removeAfterDrag, bool expected) =>
         Assert.Equal(expected, DragOutRules.ShouldRemove(effect, exists: true, removeAfterDrag));
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Si_el_archivo_ya_no_esta_se_movio_aunque_el_explorador_responda_none(bool removeAfterDrag) =>
+    public void If_the_file_is_gone_it_was_moved_even_if_Explorer_answers_none(bool removeAfterDrag) =>
         Assert.True(DragOutRules.ShouldRemove(DragDropEffects.None, exists: false, removeAfterDrag));
 }

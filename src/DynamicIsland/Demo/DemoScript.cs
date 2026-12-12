@@ -16,8 +16,8 @@ using MediaTimeline = DynamicIsland.Models.MediaTimeline;
 namespace DynamicIsland.Demo;
 
 /// <summary>
-/// Secuencia guionada para grabar el GIF del README (--demo, o --demo-loop para repetirla).
-/// Los datos son falsos; las actividades, la ventana y las animaciones son las reales.
+/// Scripted sequence to record the GIF of the README (--demo, or --demo-loop to repeat it).
+/// The data is fake; the activities, the window and the animations are the real ones.
 /// </summary>
 public sealed class DemoScript
 {
@@ -31,7 +31,7 @@ public sealed class DemoScript
     private static readonly TimeSpan WarmUp = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan WheelInterval = TimeSpan.FromMilliseconds(45);
 
-    // Archivos que se "arrastran" desde abajo hasta la isla.
+    // Files that are "dragged" from below up to the island.
     private const double GhostStartX = -170;
     private const double GhostStartY = 260;
     private const double GhostEndX = -10;
@@ -76,10 +76,10 @@ public sealed class DemoScript
         controller.Add(_dropZone);
         controller.Add(new WeatherActivity(new FakeWeather(), new FakeTime()) { ShowsTemperature = true });
 
-        // El mouse real no debe alterar el guion.
+        // The real mouse must not alter the script.
         _window = new IslandWindow(controller) { IsHitTestVisible = false };
 
-        // El fondo cubre el monitor y no debe ocultar la isla. Estos ajustes nunca se guardan.
+        // The backdrop covers the monitor and must not hide the island. These settings are never saved.
         settings.Current.FullscreenMode = FullscreenMode.ShowAlways;
         _screen = new ScreenCoordinator(_window, controller, settings);
     }
@@ -121,7 +121,7 @@ public sealed class DemoScript
         At(23.4, DropFiles);
         At(26.2, _window.EndHover);
 
-        // Sin nada más, queda el clima.
+        // With nothing else, the weather remains.
         At(28.0, () =>
         {
             _shelf.Clear();
@@ -131,7 +131,7 @@ public sealed class DemoScript
         At(29.5, () => _window.BeginHover(onBubble: false));
         At(32.5, _window.EndHover);
 
-        // Termina con la píldora del principio, para que la repetición no tenga un corte.
+        // Ends with the pill of the beginning, so that the loop has no cut.
         At(34.0, () =>
         {
             if (!_isLooping)
@@ -160,13 +160,13 @@ public sealed class DemoScript
             new DoubleAnimation(GhostStartY, GhostEndY, GhostDuration) { EasingFunction = easing });
     }
 
-    /// <summary>Lo mismo que pasa al soltar de verdad, con dos archivos de mentira.</summary>
+    /// <summary>The same thing that happens on a real drop, with two made-up files.</summary>
     private void DropFiles()
     {
         _ghost.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, GhostFade));
 
-        _shelf.Add(new DropContent.Image("Foto.png", EncodePng(_firstSong.Thumbnail!)));
-        _shelf.Add(new DropContent.Text("Ideas"));
+        _shelf.Add(new DropContent.Image(Localizer.Current.Get("DemoPhoto") + ".png", EncodePng(_firstSong.Thumbnail!)));
+        _shelf.Add(new DropContent.Text(Localizer.Current.Get("DemoNote")));
         _window.Reveal(_shelfActivity);
         _dropZone.Hide();
     }
@@ -179,14 +179,14 @@ public sealed class DemoScript
         }
         catch (IOException)
         {
-            // Nada grave: está en la carpeta temporal.
+            // Nothing serious: it is in the temporary folder.
         }
 
         _screen.Dispose();
         Application.Current.Shutdown();
     }
 
-    /// <summary>Fondo liso que tapa el escritorio. Un clic o una tecla terminan la demo.</summary>
+    /// <summary>Plain backdrop that covers the desktop. A click or a key ends the demo.</summary>
     private Window CreateBackdrop(UIElement ghost)
     {
         var backdrop = new Window
@@ -202,7 +202,7 @@ public sealed class DemoScript
             ShowInTaskbar = false,
             Cursor = Cursors.None,
 
-            // Gris oscuro y no negro: sobre negro puro la píldora no se distinguiría.
+            // Dark gray and not black: the pill couldn't be told apart on pure black.
             Background = new SolidColorBrush(Color.FromRgb(0x2B, 0x2D, 0x3A)),
             Content = new Canvas { Children = { ghost } },
         };
@@ -212,7 +212,7 @@ public sealed class DemoScript
         return backdrop;
     }
 
-    /// <summary>Una foto y una hoja de texto, algo giradas, con el puntero que las arrastra.</summary>
+    /// <summary>A photo and a sheet of text, slightly rotated, with the pointer that drags them.</summary>
     private static Grid CreateGhost(ImageSource photo)
     {
         var page = new Border
@@ -276,7 +276,7 @@ public sealed class DemoScript
         CanSkipNext = true,
     };
 
-    /// <summary>Degradado morado-naranja con un sol y dos cerros.</summary>
+    /// <summary>Purple-orange gradient with a sun and two hills.</summary>
     private static BitmapSource DrawSunsetCover() => DrawCover(Color.FromRgb(0x5B, 0x2A, 0x9E), Color.FromRgb(0xFF, 0x8A, 0x3D), context =>
     {
         context.DrawEllipse(Brush(0xFF, 0xD9, 0x8A), null, new Point(64, 70), 26, 26);
@@ -284,7 +284,7 @@ public sealed class DemoScript
         context.DrawGeometry(Brush(0x24, 0x10, 0x47), null, Geometry.Parse("M0,114 L52,92 L128,118 L128,128 L0,128 Z"));
     });
 
-    /// <summary>Degradado azul-turquesa con una luna y olas.</summary>
+    /// <summary>Blue-turquoise gradient with a moon and waves.</summary>
     private static BitmapSource DrawOceanCover() => DrawCover(Color.FromRgb(0x0B, 0x3C, 0x7A), Color.FromRgb(0x1F, 0xC8, 0xC0), context =>
     {
         context.DrawEllipse(Brush(0xE6, 0xFB, 0xFF), null, new Point(88, 36), 15, 15);
@@ -350,7 +350,7 @@ public sealed class DemoScript
         {
         }
 
-        /// <summary>Sin avisar: la isla no debe mostrarlo.</summary>
+        /// <summary>Without raising the event: the island must not show it.</summary>
         public void Reset() => Level = InitialVolume;
     }
 
@@ -369,11 +369,11 @@ public sealed class DemoScript
             Changed?.Invoke(HeadphonesChange.Connected, device);
         }
 
-        /// <summary>Sin avisar: la isla no debe mostrarlo.</summary>
+        /// <summary>Without raising the event: the island must not show it.</summary>
         public void Reset() => _connected.Clear();
     }
 
-    /// <summary>Siempre las 15:20, para que las horas del pronóstico calcen con los íconos de día.</summary>
+    /// <summary>Always 3:20 PM, so that the hours of the forecast match the daytime icons.</summary>
     private sealed class FakeTime : TimeProvider
     {
         public static readonly DateTimeOffset Now = new(2026, 1, 1, 15, 20, 0, TimeSpan.Zero);
@@ -412,7 +412,7 @@ public sealed class DemoScript
         }
     }
 
-    /// <summary>Imita una canción de 112 pulsos por minuto: golpes de distinta fuerza sobre una base que varía.</summary>
+    /// <summary>Imitates a song of 112 beats per minute: hits of different strength over a varying base.</summary>
     private sealed class FakeMeter : IAudioMeter
     {
         private const double HitsPerSecond = 2 * 112 / 60.0;

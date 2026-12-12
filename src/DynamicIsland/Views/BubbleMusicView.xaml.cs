@@ -4,7 +4,7 @@ using DynamicIsland.Models;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Música en la burbuja secundaria: solo la portada.</summary>
+/// <summary>Music in the secondary bubble: just the cover.</summary>
 public partial class BubbleMusicView : UserControl
 {
     private readonly MusicActivity _music;
