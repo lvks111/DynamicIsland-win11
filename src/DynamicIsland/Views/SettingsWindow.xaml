@@ -50,6 +50,7 @@
             <ListBoxItem Content="Apariencia" Tag="&#xE790;" />
             <ListBoxItem Content="Comportamiento" Tag="&#xE962;" />
             <ListBoxItem Content="Actividades" Tag="&#xE71D;" />
+            <ListBoxItem Content="Clima" Tag="&#xE753;" />
             <ListBoxItem Content="Acerca de" Tag="&#xE946;" />
         </ListBox>
 
@@ -155,9 +156,28 @@
                 </StackPanel>
 
                 <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Clima" />
+                    <views:SettingRow Title="Mostrar el clima" Description="Al pasar el mouse por la isla vacía. Desactivado, no usa internet.">
+                        <CheckBox x:Name="WeatherToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="CityRow" Title="Ciudad" Description="Escribe para buscar otra.">
+                        <views:CityBox x:Name="CityBox" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="RainRow" Title="Avisar si va a llover" Description="Hasta una hora antes.">
+                        <CheckBox x:Name="RainToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="TemperatureRow" Title="Mostrar temperatura en la píldora vacía">
+                        <CheckBox x:Name="TemperatureToggle" />
+                    </views:SettingRow>
+                </StackPanel>
+
+                <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Acerca de" />
                     <views:SettingRow x:Name="VersionRow" Description="© 2026 Lukas Rojas. Licencia MIT.">
                         <Button Style="{StaticResource PlainButton}" Content="Ver en GitHub" Click="RepositoryButton_Click" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Datos del clima" Description="Open-Meteo.com, con licencia CC BY 4.0. Ciudades de GeoNames.">
+                        <Button Style="{StaticResource PlainButton}" Content="Ver Open-Meteo" Click="WeatherSiteButton_Click" />
                     </views:SettingRow>
                     <views:SettingRow Title="Registro de errores" Description="Un archivo por día, de los últimos 7 días.">
                         <Button Style="{StaticResource PlainButton}" Content="Abrir carpeta" Click="LogsButton_Click" />

@@ -66,6 +66,12 @@ public static class IslandMetrics
     public static readonly TimeSpan HeadphonesDisconnectedDuration = TimeSpan.FromSeconds(2);
     public const double HeadphonesLevelSize = 11;
 
+    // Clima.
+    public static readonly IslandShape WeatherExpanded = new(360, 96);
+    public const double WeatherHourWidth = 34;
+    public static readonly IslandShape RainAlert = new(260, 34);
+    public static readonly TimeSpan RainAlertDuration = TimeSpan.FromSeconds(4);
+
     // Indicador sobre cualquier actividad (micrófono y cámara).
     public const double IndicatorSize = 6;
     public const double IndicatorTextSize = 11;

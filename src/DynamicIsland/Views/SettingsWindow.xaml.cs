@@ -21,7 +21,7 @@ public partial class SettingsWindow : Window
     // Mientras se llenan los controles, sus avisos de cambio no son del usuario.
     private bool _isRefreshing;
 
-    public SettingsWindow(SettingsService settings, Func<IReadOnlyList<MonitorInfo>> monitors)
+    public SettingsWindow(SettingsService settings, Func<IReadOnlyList<MonitorInfo>> monitors, IWeatherClient weather)
     {
         InitializeComponent();
 
@@ -52,6 +52,13 @@ public partial class SettingsWindow : Window
         Bind(ShelfToggle, s => s.ShelfEnabled, (s, value) => s.ShelfEnabled = value);
         Bind(ShelfRemoveToggle, s => s.ShelfRemoveAfterDrag, (s, value) => s.ShelfRemoveAfterDrag = value);
 
+        Bind(WeatherToggle, s => s.WeatherEnabled, (s, value) => s.WeatherEnabled = value);
+        Bind(RainToggle, s => s.RainAlertEnabled, (s, value) => s.RainAlertEnabled = value);
+        Bind(TemperatureToggle, s => s.ShowTemperature, (s, value) => s.ShowTemperature = value);
+        CityBox.Search = weather.SearchCitiesAsync;
+        CityBox.CityChanged += () => Write(s => s.WeatherCity = CityBox.City);
+        _readers.Add(s => CityBox.City = s.WeatherCity);
+
         // Lo que depende de otro ajuste.
         _readers.Add(s =>
         {
@@ -59,6 +66,7 @@ public partial class SettingsWindow : Window
             WheelRow.Description = s.VolumeEnabled ? null : "Necesita la actividad Volumen.";
             StepRow.IsEnabled = s is { VolumeEnabled: true, WheelChangesVolume: true };
             ShelfRemoveRow.IsEnabled = s.ShelfEnabled;
+            CityRow.IsEnabled = RainRow.IsEnabled = TemperatureRow.IsEnabled = s.WeatherEnabled;
         });
 
         Navigation.SelectedIndex = 0;
@@ -179,6 +187,8 @@ public partial class SettingsWindow : Window
     }
 
     private void RepositoryButton_Click(object sender, RoutedEventArgs e) => AppInfo.OpenRepository();
+
+    private void WeatherSiteButton_Click(object sender, RoutedEventArgs e) => AppInfo.OpenWeatherSite();
 
     private void LogsButton_Click(object sender, RoutedEventArgs e) => AppInfo.OpenLogs();
 

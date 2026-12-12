@@ -6,7 +6,7 @@
 
 La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja y bandeja de archivos](docs/demo.gif)
+![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja, bandeja de archivos y clima](docs/demo.gif)
 
 ## Funciones
 
@@ -17,17 +17,19 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Cronómetro y temporizador**: se inician desde la isla (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
 - **Burbuja interactiva**: pasa el mouse por la burbuja para ver su actividad en grande, o haz clic para dejarla fija.
 - **Bandeja de archivos**: arrastra archivos, carpetas, texto, links o imágenes del navegador a la isla para dejarlos a mano (hasta 12), y arrástralos después a otra app. La lista sobrevive a los reinicios.
+- **Clima**: con la isla vacía, pasa el mouse para ver la temperatura, la máxima y la mínima del día, y las próximas 4 horas. Avisa si va a llover en la próxima hora. La ciudad se elige en los ajustes.
 - **Pantalla completa**: se oculta con juegos, videos y presentaciones en pantalla completa, y reaparece solo para las alertas (configurable).
 - **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
 - **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
 
-## Novedades de la 0.3.0
+## Novedades de la 0.4.0
 
-- **Batería de los audífonos**: aviso al conectarlos y desconectarlos, y al quedar poca batería. En los AirPods, que no informan su batería a Windows, la isla la lee de los anuncios Bluetooth que emiten para el iPhone, en pasos de 10 %. El estuche solo se anuncia con un auricular adentro: si no hay un dato reciente, muestra "Estuche —".
-- **Ventana de ajustes**: en el menú de la bandeja, **Ajustes…**. Los ajustes de la 0.2.0 se conservan.
+- **Clima en la isla vacía**: la temperatura y las próximas horas al pasar el mouse. Se actualiza cada 30 minutos; sin internet, muestra el último dato con su hora.
+- **Aviso de lluvia**: "Lluvia en ~20 min", una sola vez cada vez que vaya a llover.
+- **Sección Clima en los ajustes**: busca tu ciudad (al principio es Santiago, Chile), muestra la temperatura también sin pasar el mouse, o desactiva el clima. Los ajustes de la 0.3.0 se conservan.
 
-![Ventana de ajustes, en la sección Apariencia](docs/ajustes.png)
+![Ventana de ajustes, en la sección Clima](docs/ajustes.png)
 
 ## Descarga e instalación
 
@@ -45,7 +47,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajust
 
 | Acción | Qué hace |
 |---|---|
-| Pasar el mouse | Expande la isla: controles de música, botones del cronómetro o del temporizador |
+| Pasar el mouse | Expande la isla: controles de música, botones del cronómetro o del temporizador, o el clima si no hay nada más |
 | Clic en la canción | Trae al frente la app que suena |
 | Clic derecho | Abre el lanzador: cronómetro o temporizador (1, 5, 10, 25 min o personalizado con la rueda) |
 | Rueda del mouse | Sube o baja el volumen |
@@ -65,6 +67,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajust
 | Apariencia | Tamaño (80 a 130 %), separación del borde, rebote y velocidad. La isla se expande un momento para mostrar cada cambio |
 | Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, y si el clic abre la app que suena |
 | Actividades | Música, volumen, micrófono, audífonos, cronómetro y temporizador, y bandeja de archivos. Las que desactives dejan de funcionar por completo, no solo se ocultan |
+| Clima | Mostrarlo o no, ciudad, aviso de lluvia y temperatura siempre a la vista |
 | Acerca de | Versión, repositorio, carpeta de logs y restaurar los valores por defecto |
 
 ## Rendimiento
@@ -95,6 +98,7 @@ flowchart LR
         Audio["AudioMeter / VolumeService<br/>WASAPI"]
         Privacy["PrivacyService<br/>micrófono"]
         Bluetooth["BluetoothBatteryService<br/>audífonos"]
+        Weather["WeatherService<br/>Open-Meteo"]
         Screen["ScreenCoordinator<br/>ventana activa y monitores"]
     end
 
@@ -105,13 +109,15 @@ flowchart LR
         Timers[Cronómetro y temporizador]
         Alert[Alerta y lanzador]
         Shelf[Bandeja de archivos]
+        Forecast[Clima y aviso de lluvia]
     end
 
     Media --> Music
     Audio --> Music
     Audio --> Volume
     Bluetooth --> Headphones
-    Music & Volume & Headphones & Timers & Alert & Shelf --> Controller[IslandController<br/>prioridades]
+    Weather --> Forecast
+    Music & Volume & Headphones & Timers & Alert & Shelf & Forecast --> Controller[IslandController<br/>prioridades]
     Controller --> Window[IslandWindow<br/>píldora y burbuja]
     Privacy --> Window
     Screen --> Window
@@ -140,6 +146,8 @@ dotnet publish src/DynamicIsland -c Release -r win-x64 --self-contained true `
 
 La bandeja de archivos guarda solo la ruta de cada archivo, en `%AppData%\DynamicIsland\shelf.json`. Los textos e imágenes que no existían como archivo se crean en la carpeta `shelf` de al lado, y se borran al quitarlos.
 
+El último clima se guarda en `%AppData%\DynamicIsland\weather.json`, para mostrarlo al instante al abrir la isla. El clima es lo único que usa internet: a Open-Meteo se le envían las coordenadas de la ciudad elegida y lo que escribas en el buscador de ciudades. Al desactivarlo, la isla no hace ninguna petición de red.
+
 Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errores no controlados se registran en `%AppData%\DynamicIsland\logs`.
 
 ## Hoja de ruta
@@ -149,28 +157,30 @@ Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errore
 
 ## Grabar la demo
 
-El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 29 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
+El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 34 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
 
 ```powershell
 dotnet run --project src/DynamicIsland -c Release -- --demo-loop
 
 # En otra terminal, con ffmpeg y un monitor de 1920x1080 al 100 %:
-ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 62 -i desktop -c:v libx264rgb -qp 0 demo.mkv
+ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 72 -i desktop -c:v libx264rgb -qp 0 demo.mkv
 
 # -ss: el segundo en que empieza una pasada completa.
-ffmpeg -ss 30.3 -t 29 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
+ffmpeg -ss 35.3 -t 34 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
 ```
 
 ## Licencia
 
 [MIT](LICENSE) © 2026 Lukas Rojas
 
+Los datos del clima son de [Open-Meteo.com](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La isla los redondea y traduce sus códigos a íconos y descripciones. El buscador de ciudades usa datos de [GeoNames](https://www.geonames.org/).
+
 ---
 
 ## English
 
-**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, Bluetooth headphone battery, microphone use, a stopwatch, a timer and a shelf for dragging files in and out, with a settings window to customize it, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
+**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, Bluetooth headphone battery, microphone use, the weather with rain alerts, a stopwatch, a timer and a shelf for dragging files in and out, with a settings window to customize it, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
 
 **Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe`. The full zip includes .NET; the lite one needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
 
-**Build:** `dotnet build`, `dotnet test`, `dotnet run --project src/DynamicIsland` (requires the .NET 8 SDK). Licensed under MIT.
+**Build:** `dotnet build`, `dotnet test`, `dotnet run --project src/DynamicIsland` (requires the .NET 8 SDK). Licensed under MIT. Weather data by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

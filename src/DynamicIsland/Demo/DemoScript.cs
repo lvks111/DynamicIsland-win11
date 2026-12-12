@@ -74,6 +74,7 @@ public sealed class DemoScript
         controller.Add(_timer);
         controller.Add(_shelfActivity);
         controller.Add(_dropZone);
+        controller.Add(new WeatherActivity(new FakeWeather(), new FakeTime()) { ShowsTemperature = true });
 
         // El mouse real no debe alterar el guion.
         _window = new IslandWindow(controller) { IsHitTestVisible = false };
@@ -120,14 +121,18 @@ public sealed class DemoScript
         At(23.4, DropFiles);
         At(26.2, _window.EndHover);
 
-        // Vuelve a la píldora vacía del principio, para que la repetición no tenga un corte.
+        // Sin nada más, queda el clima.
         At(28.0, () =>
         {
             _shelf.Clear();
             _media.Stop();
         });
 
-        At(29.0, () =>
+        At(29.5, () => _window.BeginHover(onBubble: false));
+        At(32.5, _window.EndHover);
+
+        // Termina con la píldora del principio, para que la repetición no tenga un corte.
+        At(34.0, () =>
         {
             if (!_isLooping)
             {
@@ -366,6 +371,45 @@ public sealed class DemoScript
 
         /// <summary>Sin avisar: la isla no debe mostrarlo.</summary>
         public void Reset() => _connected.Clear();
+    }
+
+    /// <summary>Siempre las 15:20, para que las horas del pronóstico calcen con los íconos de día.</summary>
+    private sealed class FakeTime : TimeProvider
+    {
+        public static readonly DateTimeOffset Now = new(2026, 1, 1, 15, 20, 0, TimeSpan.Zero);
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private sealed class FakeWeather : IWeatherSource
+    {
+        private static readonly DateTimeOffset Midnight = new(FakeTime.Now.Date, TimeSpan.Zero);
+
+        public WeatherReport Current { get; } = new(
+            WeatherCity.Default,
+            FakeTime.Now,
+            Temperature: 24,
+            Code: 2,
+            IsDay: true,
+            Days: [new DayForecast(Midnight, Max: 27, Min: 13)],
+            Hours:
+            [
+                new HourForecast(Midnight.AddHours(16), 25, Code: 0, IsDay: true),
+                new HourForecast(Midnight.AddHours(17), 23, Code: 3, IsDay: true),
+                new HourForecast(Midnight.AddHours(18), 20, Code: 61, IsDay: true),
+                new HourForecast(Midnight.AddHours(19), 18, Code: 95, IsDay: true),
+            ],
+            Rain: []);
+
+        public bool IsStale => false;
+
+        public event Action? Changed
+        {
+            add { }
+            remove { }
+        }
     }
 
     /// <summary>Imita una canción de 112 pulsos por minuto: golpes de distinta fuerza sobre una base que varía.</summary>

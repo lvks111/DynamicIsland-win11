@@ -9,7 +9,7 @@
 
 ## Proyecto
 
-Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador, bandeja de archivos y batería de audífonos Bluetooth, con una ventana de ajustes.
+Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador, bandeja de archivos, batería de audífonos Bluetooth y clima, con una ventana de ajustes.
 
 - **Stack:** C#, .NET 8, WPF, sin frameworks MVVM. Paquetes: H.NotifyIcon.Wpf y NAudio.Wasapi. Tests con xUnit.
 - **Textos y comentarios** en español.
@@ -20,13 +20,15 @@ Carpetas de `src/DynamicIsland`:
 |---|---|
 | `Activities` | Lo que puede ocupar la isla (`IIslandActivity`) y `IslandController`, que decide qué se ve por prioridad |
 | `Views` | `IslandWindow` (píldora y burbuja), las vistas de cada actividad y los menús |
-| `Services` | Multimedia, audio, micrófono, Bluetooth, monitores, ajustes y bandeja de archivos |
+| `Services` | Multimedia, audio, micrófono, Bluetooth, clima (Open-Meteo), monitores, ajustes y bandeja de archivos |
 | `Animation` | Resortes propios |
 | `Native` | Llamadas a Windows |
 | `Models` | Datos que comparten las demás |
 | `Demo` | Guion de `--demo`, para grabar el GIF del README |
 
 `IslandHost.cs` conecta servicios, actividades y ventana, y les aplica los ajustes; `App.xaml.cs` solo lo inicia. Al agregar un ajuste: va en `AppSettings`, con su valor por defecto, y en `SettingsWindow`. Si cambia el formato de algo ya guardado, subir `SettingsFile.CurrentVersion` y agregar el paso de migración.
+
+El clima es lo único que usa internet. Desactivado, no debe haber ninguna petición de red.
 
 Los tamaños y tiempos están en `IslandMetrics.cs`. Los tests, en `tests/DynamicIsland.Tests`.
 

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
+using DynamicIsland.Models;
 using DynamicIsland.Services;
 
 namespace DynamicIsland.Tests;
@@ -189,6 +190,30 @@ public sealed class SettingsTests : IDisposable
         service.Update(settings => settings.StartWithWindows = true);
 
         Assert.False(service.Current.StartWithWindows);
+    }
+
+    [Fact]
+    public void Guarda_la_ciudad_del_clima_y_la_vuelve_a_leer()
+    {
+        var city = new WeatherCity("Viña del Mar", "Valparaíso", "Chile", -33.02457, -71.55183);
+        new SettingsService(_path).Update(settings => settings.WeatherCity = city);
+
+        Assert.Equal(city, new SettingsService(_path).Current.WeatherCity);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("\"Lima\"")]
+    [InlineData("{}")]
+    [InlineData("""{ "Name": "Lima", "Latitude": 912, "Longitude": 0 }""")]
+    public void Una_ciudad_que_no_se_entiende_vuelve_a_la_inicial(string city)
+    {
+        File.WriteAllText(_path, $$"""{ "SchemaVersion": 2, "IslandSize": 115, "WeatherCity": {{city}} }""");
+
+        AppSettings settings = new SettingsService(_path).Current;
+
+        Assert.Equal(WeatherCity.Default, settings.WeatherCity);
+        Assert.Equal(115, settings.IslandSize);
     }
 
     [Fact]

@@ -82,12 +82,7 @@ public sealed class SettingsService
 
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-
-            // Se reemplaza de una vez: si la app se corta a la mitad, queda el archivo anterior.
-            string temporary = _path + ".tmp";
-            File.WriteAllText(temporary, SettingsFile.Write(Current));
-            File.Move(temporary, _path, overwrite: true);
+            SafeFile.Write(_path, SettingsFile.Write(Current));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

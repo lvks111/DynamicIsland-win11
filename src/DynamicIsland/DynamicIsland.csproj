@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <!-- Al publicar desde un tag, el flujo de GitHub la reemplaza por la del tag. -->
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Product>DynamicIsland</Product>
     <Authors>Lukas Rojas</Authors>
     <Copyright>© 2026 Lukas Rojas</Copyright>

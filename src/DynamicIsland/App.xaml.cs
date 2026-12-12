@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using DynamicIsland.Demo;
 using DynamicIsland.Services;
@@ -37,7 +38,8 @@ public partial class App : Application
         if (settings.Current.StartWithWindows)
             WindowsStartup.RepairPath();
 
-        _host = new IslandHost(Dispatcher, settings, new Shelf());
+        _host = new IslandHost(
+            Dispatcher, settings, new Shelf(), new OpenMeteoClient(TimeProvider.System), Path.Combine(AppInfo.DataFolder, "weather.json"));
         MainWindow = _host.Window;
         _host.Start();
         _tray = new TrayIcon(_host.Menu);

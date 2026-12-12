@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
 
@@ -65,6 +66,17 @@ public sealed class AppSettings
     /// <summary>Si un elemento se quita de la bandeja de archivos después de soltarlo en otra app.</summary>
     public bool ShelfRemoveAfterDrag { get; set; } = true;
 
+    // Clima.
+
+    /// <summary>Desactivado, no hay ninguna petición de red.</summary>
+    public bool WeatherEnabled { get; set; } = true;
+
+    public WeatherCity WeatherCity { get; set; } = WeatherCity.Default;
+    public bool RainAlertEnabled { get; set; } = true;
+
+    /// <summary>En la píldora vacía, sin el mouse encima.</summary>
+    public bool ShowTemperature { get; set; }
+
     /// <summary>Lo que escribió una versión más nueva: se conserva al guardar.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Unknown { get; set; }
@@ -77,6 +89,9 @@ public sealed class AppSettings
         ExpandDelay = Math.Clamp(ExpandDelay, 0, MaxExpandDelay);
         CollapseDelay = Math.Clamp(CollapseDelay, MinCollapseDelay, MaxCollapseDelay);
         VolumeStep = Math.Clamp(VolumeStep, MinVolumeStep, MaxVolumeStep);
+
+        if (WeatherCity is not { Name.Length: > 0, Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 })
+            WeatherCity = WeatherCity.Default;
     }
 
     /// <summary>Vuelve a los valores por defecto sin cambiar de objeto, porque otros guardan la referencia.</summary>

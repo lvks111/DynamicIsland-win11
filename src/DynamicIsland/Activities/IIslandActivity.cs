@@ -24,6 +24,9 @@ public interface IIslandActivity
     /// <summary>Tamaño preferido y tope del radio de esquina con el mouse encima.</summary>
     IslandShape ExpandedShape { get; }
 
+    /// <summary>Solo se ve si no hay ninguna otra, aparte de las temporales. Nunca va en la burbuja.</summary>
+    bool IsBackground => false;
+
     /// <summary>Se ve igual con o sin el mouse encima: solo usa la vista y la forma expandidas.</summary>
     bool IsAlwaysExpanded => false;
 

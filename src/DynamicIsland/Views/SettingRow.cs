@@ -32,7 +32,12 @@ public sealed class SettingRow : ContentControl
         base.OnInitialized(e);
 
         // Estos controles no tienen texto propio: un lector de pantalla dice el título de su fila.
-        DependencyObject? control = Content is SliderBox box ? box.Bar : Content as DependencyObject;
+        DependencyObject? control = Content switch
+        {
+            SliderBox slider => slider.Bar,
+            CityBox city => city.Box,
+            _ => Content as DependencyObject,
+        };
 
         if (control is not (null or Button or Panel))
             AutomationProperties.SetName(control, Title);

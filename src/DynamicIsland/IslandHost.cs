@@ -36,6 +36,11 @@ public sealed class IslandHost : IDisposable
     private readonly DropZoneActivity _dropZone = new();
     private readonly NoticeActivity _notice = new();
     private readonly PreviewActivity _preview = new();
+    private readonly IWeatherClient _weatherClient;
+    private readonly WeatherService _weather;
+    private readonly WeatherActivity _weatherActivity;
+    private readonly RainAlertActivity _rainAlert = new();
+    private readonly ConnectionWatcher _connection;
     private readonly ScreenCoordinator _screen;
 
     // Qué está encendido ahora. Al empezar, nada: ApplyActivities enciende lo que corresponda.
@@ -44,7 +49,8 @@ public sealed class IslandHost : IDisposable
     private (FullscreenMode, MonitorMode, string?) _screenSettings;
     private SettingsWindow? _settingsWindow;
 
-    public IslandHost(Dispatcher dispatcher, SettingsService settings, Shelf shelf)
+    /// <param name="weatherPath">Dónde se guarda el último clima.</param>
+    public IslandHost(Dispatcher dispatcher, SettingsService settings, Shelf shelf, IWeatherClient weatherClient, string weatherPath)
     {
         _settings = settings;
         _shelf = shelf;
@@ -52,6 +58,9 @@ public sealed class IslandHost : IDisposable
         _volumeService = new VolumeService(dispatcher);
         _privacy = new PrivacyService(dispatcher);
         _bluetooth = new BluetoothBatteryService(dispatcher);
+        _connection = new ConnectionWatcher(dispatcher);
+        _weatherClient = weatherClient;
+        _weather = new WeatherService(weatherClient, weatherPath, UiScheduler.After, TimeProvider.System);
 
         _headphones = new HeadphonesActivity(_bluetooth);
         _music = new MusicActivity(_media, _meter, _headphones);
@@ -60,9 +69,11 @@ public sealed class IslandHost : IDisposable
         _launcher = new LauncherActivity(_stopwatch, _timer);
         _shelfActivity = new ShelfActivity(shelf, settings.Current, UiScheduler.After) { IsEnabled = settings.Current.ShelfEnabled };
 
+        _weatherActivity = new WeatherActivity(_weather, TimeProvider.System);
+
         IIslandActivity[] activities =
         [
-            _headphones, _music, _volume, _stopwatch, _timer, _timerAlert, _launcher, _shelfActivity, _dropZone, _notice, _preview,
+            _headphones, _music, _volume, _stopwatch, _timer, _timerAlert, _launcher, _shelfActivity, _dropZone, _notice, _preview, _weatherActivity, _rainAlert,
         ];
 
         foreach (IIslandActivity activity in activities)
@@ -79,6 +90,12 @@ public sealed class IslandHost : IDisposable
 
         ConnectWindow();
         _privacy.Changed += (_, _) => Window.SetIndicator(CreateIndicator(_privacy.Current));
+        _connection.Restored += _weather.RefreshSoon;
+        _weather.RainExpected += minutes =>
+        {
+            if (_settings.Current.RainAlertEnabled)
+                _rainAlert.Show(minutes);
+        };
         _settings.Changed += OnSettingsChanged;
     }
 
@@ -116,7 +133,7 @@ public sealed class IslandHost : IDisposable
     /// <summary>La crea sin mostrarla.</summary>
     internal SettingsWindow CreateSettingsWindow()
     {
-        var window = new SettingsWindow(_settings, () => _screen.Monitors);
+        var window = new SettingsWindow(_settings, () => _screen.Monitors, _weatherClient);
         window.Closed += (_, _) =>
         {
             _settingsWindow = null;
@@ -137,6 +154,8 @@ public sealed class IslandHost : IDisposable
         _volumeService.Dispose();
         _privacy.Dispose();
         _bluetooth.Dispose();
+        _connection.Dispose();
+        _weather.Dispose();
     }
 
     private void ConnectWindow()
@@ -232,6 +251,9 @@ public sealed class IslandHost : IDisposable
     {
         AppSettings settings = _settings.Current;
 
+        _weather.City = settings.WeatherCity;
+        _weatherActivity.ShowsTemperature = settings.ShowTemperature;
+
         Switch(nameof(settings.MusicEnabled), settings.MusicEnabled, () => _ = _media.StartAsync(), () =>
         {
             _media.Stop();
@@ -251,6 +273,16 @@ public sealed class IslandHost : IDisposable
             _stopwatch.Reset();
             _timer.Cancel();
             _timerAlert.Stop();
+        });
+        Switch(nameof(settings.WeatherEnabled), settings.WeatherEnabled, () =>
+        {
+            _connection.Start();
+            _weather.Start();
+        }, () =>
+        {
+            _connection.Stop();
+            _weather.Stop();
+            _rainAlert.Hide();
         });
     }
 

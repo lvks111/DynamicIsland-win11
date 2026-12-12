@@ -127,6 +127,9 @@ public sealed class IslandController
             .OrderByDescending(activity => activity.Priority)
             .ToArray();
 
+        if (persistent.Any(activity => !activity.IsBackground))
+            persistent = persistent.Where(activity => !activity.IsBackground).ToArray();
+
         // Si ya le toca la píldora por prioridad, no hace falta recordarla.
         if (_pinned is { IsActive: false } || _pinned == persistent.FirstOrDefault())
             _pinned = null;
