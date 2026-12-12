@@ -4,7 +4,6 @@
              xmlns:local="clr-namespace:DynamicIsland"
              xmlns:views="clr-namespace:DynamicIsland.Views"
              Background="Transparent"
-             Cursor="Hand"
              MouseLeftButtonUp="OnMouseLeftButtonUp">
 
     <UserControl.Resources>

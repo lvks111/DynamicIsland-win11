@@ -36,7 +36,9 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
     private readonly Dictionary<string, AirPodsCaseMemory> _cases = [];
     private readonly List<Headphones> _connected = [];
-    private bool _isDisposed;
+
+    // Cambia en cada inicio y detención: así se descarta lo que llega de los vigilantes anteriores.
+    private int _run;
 
     public BluetoothBatteryService(Dispatcher dispatcher)
     {
@@ -69,9 +71,10 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         }
     }
 
-    public void Dispose()
+    /// <summary>Deja de vigilar y olvida los dispositivos, sin avisar que se desconectaron. Se puede volver a iniciar.</summary>
+    public void Stop()
     {
-        _isDisposed = true;
+        _run++;
 
         foreach (DeviceWatcher watcher in _watchers)
         {
@@ -81,7 +84,16 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         foreach (IDisposable reader in _gatt.Values.Concat<IDisposable>(_apple.Values))
             reader.Dispose();
+
+        _watchers.Clear();
+        _gatt.Clear();
+        _apple.Clear();
+        _endpoints.Clear();
+        _nodes.Clear();
+        _connected.Clear();
     }
+
+    public void Dispose() => Stop();
 
     private void WatchEndpoints(string selector, bool isLowEnergy) => Watch(
         selector,
@@ -103,19 +115,20 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
         // Hasta que termina de enumerar, lo que aparece ya estaba antes de abrir la app.
         bool isInitial = true;
-        watcher.Added += (_, device) => Post(() => added(device, isInitial));
-        watcher.Updated += (_, update) => Post(() => updated(update));
-        watcher.Removed += (_, update) => Post(() => removed(update.Id));
-        watcher.EnumerationCompleted += (_, _) => Post(() => isInitial = false);
+        int run = _run;
+        watcher.Added += (_, device) => Post(run, () => added(device, isInitial));
+        watcher.Updated += (_, update) => Post(run, () => updated(update));
+        watcher.Removed += (_, update) => Post(run, () => removed(update.Id));
+        watcher.EnumerationCompleted += (_, _) => Post(run, () => isInitial = false);
 
         _watchers.Add(watcher);
         watcher.Start();
     }
 
     /// <summary>Pasa al hilo de la interfaz. Un dispositivo raro no debe afectar al resto.</summary>
-    private void Post(Action action) => _dispatcher.BeginInvoke(() =>
+    private void Post(int run, Action action) => _dispatcher.BeginInvoke(() =>
     {
-        if (_isDisposed)
+        if (run != _run)
             return;
 
         try
@@ -140,6 +153,8 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
             WasAlreadyConnected = isInitial,
         };
 
+        int run = _run;
+
         // Se agrega antes de consultar qué es, para no perder los cambios que lleguen mientras tanto.
         _endpoints[device.Id] = endpoint;
 
@@ -152,7 +167,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
             Debug.WriteLine($"No se pudo saber qué es {device.Name}: {ex.Message}");
         }
 
-        Post(() => Refresh(endpoint.Address));
+        Post(run, () => Refresh(endpoint.Address));
     }
 
     private static async Task<bool> IsAudioAsync(Endpoint endpoint)
@@ -212,6 +227,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
     private void Connect(Endpoint endpoint)
     {
         string address = endpoint.Address;
+        int run = _run;
         int? level = _nodes.Values.FirstOrDefault(node => node.Address == address && node.Level is not null).Level;
         var device = new Headphones(address, endpoint.Name, level, level is null ? BatterySource.None : BatterySource.HandsFree);
 
@@ -223,7 +239,7 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         else
             _gatt[address] = new GattBattery(
                 () => OpenLowEnergyAsync(endpoint),
-                reading => Post(() => SetBattery(address, reading, BatterySource.Gatt)));
+                reading => Post(run, () => SetBattery(address, reading, BatterySource.Gatt)));
 
         Changed?.Invoke(endpoint.WasAlreadyConnected ? HeadphonesChange.AlreadyConnected : HeadphonesChange.Connected, device);
 
@@ -253,10 +269,12 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
         if (!_cases.TryGetValue(address, out AirPodsCaseMemory? airPodsCase))
             _cases[address] = airPodsCase = new AirPodsCaseMemory(TimeProvider.System);
 
+        int run = _run;
+
         _apple[address] = new AppleBatteryWatcher(
             _appleModels[address],
             airPodsCase,
-            battery => Post(() => SetAppleBattery(address, battery)));
+            battery => Post(run, () => SetAppleBattery(address, battery)));
     }
 
     private static async Task<BluetoothLEDevice?> OpenLowEnergyAsync(Endpoint endpoint) => endpoint.IsLowEnergy
@@ -297,12 +315,14 @@ public sealed class BluetoothBatteryService : IHeadphonesSource, IDisposable
 
     private async Task ReloadNodesAsync()
     {
+        int run = _run;
+
         try
         {
             DeviceInformationCollection nodes = await DeviceInformation.FindAllAsync(
                 BluetoothNodes, [BatteryProperty, InstanceIdProperty], DeviceInformationKind.Device);
 
-            Post(() =>
+            Post(run, () =>
             {
                 foreach (DeviceInformation node in nodes)
                     AddNode(node);

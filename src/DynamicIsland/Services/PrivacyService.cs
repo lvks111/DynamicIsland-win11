@@ -17,7 +17,9 @@ public sealed class PrivacyService : IDisposable
     private const string NonPackaged = "NonPackaged";
 
     private readonly Dispatcher _dispatcher;
-    private readonly ManualResetEvent _stop = new(false);
+
+    // Uno por cada inicio; null si está detenido.
+    private ManualResetEvent? _stop;
 
     public PrivacyService(Dispatcher dispatcher)
     {
@@ -29,11 +31,25 @@ public sealed class PrivacyService : IDisposable
     /// <summary>Se lanza en el hilo de la interfaz.</summary>
     public event EventHandler? Changed;
 
-    public void Start() => new Thread(Watch) { IsBackground = true, Name = "Micrófono y cámara" }.Start();
+    /// <summary>Debe llamarse desde el hilo de la interfaz, igual que Stop.</summary>
+    public void Start()
+    {
+        var stop = new ManualResetEvent(false);
+        _stop = stop;
+        new Thread(() => Watch(stop)) { IsBackground = true, Name = "Micrófono y cámara" }.Start();
+    }
 
-    public void Dispose() => _stop.Set();
+    /// <summary>Termina el hilo y olvida lo que se estaba usando. Se puede volver a iniciar.</summary>
+    public void Stop()
+    {
+        _stop?.Set();
+        _stop = null;
+        SetCurrent(PrivacyUsage.None);
+    }
 
-    private void Watch()
+    public void Dispose() => Stop();
+
+    private void Watch(ManualResetEvent stop)
     {
         try
         {
@@ -50,10 +66,10 @@ public sealed class PrivacyService : IDisposable
             while (true)
             {
                 List<ConsentEntry> microphoneEntries = PrivacyDetector.MergeMicrophone(ReadEntries(microphone), sessions.Read());
-                Report(PrivacyDetector.Detect(microphoneEntries, ReadEntries(camera), GetAppName));
+                Report(stop, PrivacyDetector.Detect(microphoneEntries, ReadEntries(camera), GetAppName));
 
                 // Cada aviso del registro sirve una sola vez: se pide el siguiente antes de leer, para no perder cambios.
-                switch (WaitHandle.WaitAny([_stop, microphoneChanged, cameraChanged, sessionsChanged]))
+                switch (WaitHandle.WaitAny([stop, microphoneChanged, cameraChanged, sessionsChanged]))
                 {
                     case 0: return;
                     case 1: RequestNotification(microphone, microphoneChanged); break;
@@ -73,14 +89,21 @@ public sealed class PrivacyService : IDisposable
             Win32.NotifyOnRegistryChange(key.Handle, changed.SafeWaitHandle);
     }
 
-    private void Report(PrivacyUsage usage) => _dispatcher.BeginInvoke(() =>
+    private void Report(ManualResetEvent stop, PrivacyUsage usage) => _dispatcher.BeginInvoke(() =>
+    {
+        // Puede llegar cuando ya se detuvo.
+        if (stop == _stop)
+            SetCurrent(usage);
+    });
+
+    private void SetCurrent(PrivacyUsage usage)
     {
         if (usage == Current)
             return;
 
         Current = usage;
         Changed?.Invoke(this, EventArgs.Empty);
-    });
+    }
 
     private static List<ConsentEntry> ReadEntries(RegistryKey? capability)
     {

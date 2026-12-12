@@ -10,8 +10,9 @@
         <StaticResource ResourceKey="DarkMenu" />
     </ContextMenu.Style>
 
+    <MenuItem Header="Ajustes…" Click="SettingsItem_Click" />
     <MenuItem x:Name="StopwatchItem" Header="Cronómetro" Click="StopwatchItem_Click" />
-    <MenuItem Header="Temporizador">
+    <MenuItem x:Name="TimerMenu" Header="Temporizador">
         <MenuItem Header="1 min" Tag="1" Click="TimerItem_Click" />
         <MenuItem Header="5 min" Tag="5" Click="TimerItem_Click" />
         <MenuItem Header="10 min" Tag="10" Click="TimerItem_Click" />

@@ -91,7 +91,7 @@
         </Grid.RowDefinitions>
 
         <!-- Transparente y no nulo: toda la fila recibe el clic, que abre la app de origen. -->
-        <Grid Background="Transparent" Cursor="Hand" MouseLeftButtonUp="Song_MouseLeftButtonUp">
+        <Grid x:Name="SongRow" Background="Transparent" MouseLeftButtonUp="Song_MouseLeftButtonUp">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />

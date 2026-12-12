@@ -8,7 +8,6 @@ namespace DynamicIsland.Activities;
 public sealed class VolumeActivity : IIslandActivity
 {
     private const int WheelNotch = 120;
-    private const int StepPercent = 2;
 
     private readonly IVolumeControl _volume;
     private int _pendingWheel;
@@ -35,6 +34,9 @@ public sealed class VolumeActivity : IIslandActivity
     public IslandShape CompactShape => IslandMetrics.Volume;
     public IslandShape ExpandedShape => IslandMetrics.Volume;
 
+    /// <summary>Lo que cambia con cada paso de la rueda, en porcentaje.</summary>
+    public int Step { get; set; } = 2;
+
     /// <summary>De 0 a 100.</summary>
     public int Level => _volume.Level;
 
@@ -55,7 +57,7 @@ public sealed class VolumeActivity : IIslandActivity
         _pendingWheel -= notches * WheelNotch;
 
         if (notches != 0)
-            _volume.ChangeBy(notches * StepPercent);
+            _volume.ChangeBy(notches * Step);
     }
 
     public void ToggleMute() => _volume.ToggleMute();

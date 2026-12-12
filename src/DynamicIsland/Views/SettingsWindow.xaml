@@ -1,0 +1,178 @@
+<Window x:Class="DynamicIsland.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DynamicIsland.Views"
+        xmlns:services="clr-namespace:DynamicIsland.Services"
+        Title="Ajustes de DynamicIsland"
+        Icon="/DynamicIsland;component/Assets/app.ico"
+        Width="820"
+        Height="600"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="#202020"
+        Foreground="White"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True">
+
+    <!-- El marco cubre toda la ventana: es lo que deja ver el fondo Mica. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" GlassFrameThickness="-1" ResizeBorderThickness="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary Source="/DynamicIsland;component/Views/SettingsStyles.xaml" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.ColumnSpan="2" Text="Ajustes de DynamicIsland" FontSize="12" Margin="16,0,0,0" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" AutomationProperties.Name="Minimizar" Click="MinimizeButton_Click" />
+            <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" AutomationProperties.Name="Cerrar" Background="#C42B1C" Click="CloseButton_Click" />
+        </StackPanel>
+
+        <ListBox x:Name="Navigation"
+                 Grid.Row="1"
+                 Style="{StaticResource Navigation}"
+                 Margin="8,8,8,16"
+                 AutomationProperties.Name="Secciones"
+                 SelectionChanged="Navigation_SelectionChanged">
+            <ListBoxItem Content="General" Tag="&#xE713;" />
+            <ListBoxItem Content="Apariencia" Tag="&#xE790;" />
+            <ListBoxItem Content="Comportamiento" Tag="&#xE962;" />
+            <ListBoxItem Content="Actividades" Tag="&#xE71D;" />
+            <ListBoxItem Content="Acerca de" Tag="&#xE946;" />
+        </ListBox>
+
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="1" Focusable="False" VerticalScrollBarVisibility="Auto">
+            <!-- Una sección por cada elemento de la izquierda, en el mismo orden. -->
+            <Grid x:Name="Sections" Margin="16,4,20,20">
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="General" />
+                    <views:SettingRow Title="Iniciar con Windows" Description="Abre la isla al iniciar sesión.">
+                        <CheckBox x:Name="StartupToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Monitor" Description="Dónde aparece la isla.">
+                        <ComboBox x:Name="MonitorBox" DisplayMemberPath="Name" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Pantalla completa" Description="Qué hace la isla con juegos, videos y presentaciones.">
+                        <ComboBox x:Name="FullscreenBox">
+                            <ComboBoxItem Content="Solo alertas" Tag="{x:Static services:FullscreenMode.OnlyAlerts}" />
+                            <ComboBoxItem Content="Ocultar siempre" Tag="{x:Static services:FullscreenMode.HideAlways}" />
+                            <ComboBoxItem Content="Mostrar siempre" Tag="{x:Static services:FullscreenMode.ShowAlways}" />
+                        </ComboBox>
+                    </views:SettingRow>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Apariencia" />
+                    <views:SettingRow Title="Tamaño de la isla">
+                        <views:SliderBox x:Name="SizeSlider"
+                                         Minimum="{x:Static services:AppSettings.MinIslandSize}"
+                                         Maximum="{x:Static services:AppSettings.MaxIslandSize}"
+                                         Step="5"
+                                         Unit="%" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Separación del borde superior">
+                        <views:SliderBox x:Name="MarginSlider" Maximum="{x:Static services:AppSettings.MaxTopMargin}" Step="1" Unit="px" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Rebote" Description="Cuánto se pasa la isla antes de quedar quieta.">
+                        <ComboBox x:Name="BounceBox">
+                            <ComboBoxItem Content="Suave" Tag="{x:Static services:IslandBounce.Soft}" />
+                            <ComboBoxItem Content="Normal" Tag="{x:Static services:IslandBounce.Normal}" />
+                            <ComboBoxItem Content="Marcado" Tag="{x:Static services:IslandBounce.Strong}" />
+                        </ComboBox>
+                    </views:SettingRow>
+                    <views:SettingRow Title="Velocidad" Description="Cuánto tarda en expandirse y contraerse.">
+                        <ComboBox x:Name="SpeedBox">
+                            <ComboBoxItem Content="Lenta" Tag="{x:Static services:IslandSpeed.Slow}" />
+                            <ComboBoxItem Content="Normal" Tag="{x:Static services:IslandSpeed.Normal}" />
+                            <ComboBoxItem Content="Rápida" Tag="{x:Static services:IslandSpeed.Fast}" />
+                        </ComboBox>
+                    </views:SettingRow>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Comportamiento" />
+                    <views:SettingRow Title="Espera para expandir" Description="Con el mouse sobre la isla.">
+                        <views:SliderBox x:Name="ExpandSlider" Maximum="{x:Static services:AppSettings.MaxExpandDelay}" Step="10" Unit="ms" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Espera para contraer" Description="Después de sacar el mouse.">
+                        <views:SliderBox x:Name="CollapseSlider"
+                                         Minimum="{x:Static services:AppSettings.MinCollapseDelay}"
+                                         Maximum="{x:Static services:AppSettings.MaxCollapseDelay}"
+                                         Step="50"
+                                         Unit="ms" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="WheelRow" Title="La rueda cambia el volumen">
+                        <CheckBox x:Name="WheelToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="StepRow" Title="Paso del volumen" Description="Lo que cambia con cada giro de la rueda.">
+                        <views:SliderBox x:Name="StepSlider"
+                                         Minimum="{x:Static services:AppSettings.MinVolumeStep}"
+                                         Maximum="{x:Static services:AppSettings.MaxVolumeStep}"
+                                         Step="1"
+                                         Unit="%" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="El clic abre la app que suena" Description="Al hacer clic en la canción.">
+                        <CheckBox x:Name="ClickToggle" />
+                    </views:SettingRow>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Actividades" />
+                    <views:SettingRow Title="Música" Description="Lo que suena en cualquier app, con sus controles.">
+                        <CheckBox x:Name="MusicToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Volumen" Description="El aviso al cambiarlo, y la rueda y el clic del medio sobre la isla.">
+                        <CheckBox x:Name="VolumeToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Micrófono" Description="Un punto cuando una app usa el micrófono o la cámara.">
+                        <CheckBox x:Name="MicrophoneToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Audífonos" Description="Conexión y batería de los audífonos Bluetooth.">
+                        <CheckBox x:Name="HeadphonesToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Cronómetro y temporizador" Description="Al desactivarlos se cancela el que esté corriendo.">
+                        <CheckBox x:Name="TimersToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Bandeja de archivos" Description="Al desactivarla se oculta, sin perder lo que tiene.">
+                        <CheckBox x:Name="ShelfToggle" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="ShelfRemoveRow" Title="Quitar archivos de la isla al sacarlos" Description="Cuando los arrastras a otra app.">
+                        <CheckBox x:Name="ShelfRemoveToggle" />
+                    </views:SettingRow>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Acerca de" />
+                    <views:SettingRow x:Name="VersionRow" Description="© 2026 Lukas Rojas. Licencia MIT.">
+                        <Button Style="{StaticResource PlainButton}" Content="Ver en GitHub" Click="RepositoryButton_Click" />
+                    </views:SettingRow>
+                    <views:SettingRow Title="Registro de errores" Description="Un archivo por día, de los últimos 7 días.">
+                        <Button Style="{StaticResource PlainButton}" Content="Abrir carpeta" Click="LogsButton_Click" />
+                    </views:SettingRow>
+                    <views:SettingRow x:Name="ResetRow" Title="Restaurar valores por defecto">
+                        <Grid>
+                            <Button x:Name="ResetButton" Style="{StaticResource PlainButton}" Content="Restaurar…" Click="ResetButton_Click" />
+                            <StackPanel x:Name="ResetConfirmation" Orientation="Horizontal" Visibility="Collapsed">
+                                <Button x:Name="CancelResetButton" Style="{StaticResource PlainButton}" Content="Cancelar" Margin="0,0,8,0" Click="CancelResetButton_Click" />
+                                <Button x:Name="ConfirmResetButton" Style="{StaticResource DangerButton}" Content="Restaurar" Click="ConfirmResetButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </views:SettingRow>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

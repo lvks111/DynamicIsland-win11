@@ -50,6 +50,13 @@ public sealed class IslandAnimator
         ApplyShape();
     }
 
+    /// <summary>Velocidad y rebote de todos los movimientos.</summary>
+    public void Configure(double response, double dampingRatio)
+    {
+        foreach (Spring spring in new[] { _width, _height, _radius, _bubble, _scale })
+            spring.Configure(response, dampingRatio);
+    }
+
     public void AnimateTo(IslandShape shape)
     {
         _width.Target = shape.Width;

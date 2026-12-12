@@ -12,8 +12,7 @@ public sealed class ErrorLog
     private readonly TimeProvider _time;
     private readonly object _lock = new();
 
-    public ErrorLog() : this(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppInfo.Name, "logs"), TimeProvider.System)
+    public ErrorLog() : this(AppInfo.LogsFolder, TimeProvider.System)
     {
     }
 

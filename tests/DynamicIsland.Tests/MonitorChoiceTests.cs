@@ -71,3 +71,37 @@ public class MonitorChoiceTests
     private static MonitorInfo? Choose(MonitorMode mode, string? fixedDevice = null, string? foreground = null, string? current = null) =>
         ScreenRules.ChooseMonitor(mode, fixedDevice, All, foreground, current);
 }
+
+public class MonitorOptionTests
+{
+    private static readonly MonitorInfo[] Monitors =
+    [
+        new(@"\\.\DISPLAY1", new Rect(0, 0, 1920, 1080), true),
+        new(@"\\.\DISPLAY2", new Rect(1920, 0, 2560, 1440), false),
+    ];
+
+    [Theory]
+    [InlineData(MonitorMode.Primary, null, 0, 4)]
+    [InlineData(MonitorMode.Fixed, @"\\.\DISPLAY2", 2, 4)]
+    [InlineData(MonitorMode.FollowActiveWindow, @"\\.\DISPLAY2", 3, 4)]
+    [InlineData(MonitorMode.Fixed, @"\\.\DISPLAY7", 3, 5)]
+    public void Siempre_hay_una_opcion_elegida(MonitorMode mode, string? device, int chosen, int count)
+    {
+        var settings = new AppSettings { MonitorMode = mode, MonitorDevice = device };
+
+        IReadOnlyList<MonitorOption> options = MonitorOption.List(settings, Monitors);
+
+        Assert.Equal(count, options.Count);
+        Assert.Equal(options[chosen], Assert.Single(options, option => option.IsChosen));
+    }
+
+    [Fact]
+    public void Al_elegir_otro_modo_recuerda_el_monitor_fijo()
+    {
+        var settings = new AppSettings { MonitorMode = MonitorMode.Fixed, MonitorDevice = @"\\.\DISPLAY2" };
+
+        MonitorOption.List(settings, Monitors)[0].ApplyTo(settings);
+
+        Assert.Equal((MonitorMode.Primary, @"\\.\DISPLAY2"), (settings.MonitorMode, settings.MonitorDevice));
+    }
+}

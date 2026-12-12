@@ -28,7 +28,9 @@ internal static class Win32
     private const int VK_ESCAPE = 0x1B;
     private const int SW_RESTORE = 9;
     private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+    private const int GWL_STYLE = -16;
     private const int GWL_EXSTYLE = -20;
+    private const long WS_SYSMENU = 0x00080000;
     private const int MDT_EFFECTIVE_DPI = 0;
     private const uint REG_NOTIFY_CHANGE_NAME = 1;
     private const uint REG_NOTIFY_CHANGE_LAST_SET = 4;
@@ -62,6 +64,13 @@ internal static class Win32
     {
         long current = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(current | styles));
+    }
+
+    /// <summary>Quita los botones de título de Windows, para los de una barra propia. Alt+F4 sigue funcionando.</summary>
+    public static void RemoveCaptionButtons(IntPtr hwnd)
+    {
+        long current = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64();
+        SetWindowLongPtr(hwnd, GWL_STYLE, new IntPtr(current & ~WS_SYSMENU));
     }
 
     /// <summary>Límites completos del monitor (no el área de trabajo), en píxeles físicos.</summary>

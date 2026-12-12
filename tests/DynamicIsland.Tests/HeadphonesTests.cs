@@ -134,6 +134,17 @@ public class HeadphonesTests
     public void Encuentra_la_direccion_en_el_id_del_nodo(string id, string? expected) =>
         Assert.Equal(expected, BluetoothAudio.GetAddress(id));
 
+    [Fact]
+    public void Al_detener_la_fuente_se_quita_el_aviso()
+    {
+        _source.Raise(HeadphonesChange.Connected, 80);
+        Assert.True(_activity.IsActive);
+
+        _activity.Clear();
+
+        Assert.False(_activity.IsActive);
+    }
+
     private sealed class FakeSource : IHeadphonesSource
     {
         private readonly List<Headphones> _connected = [];

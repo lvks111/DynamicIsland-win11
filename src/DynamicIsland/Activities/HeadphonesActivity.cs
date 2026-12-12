@@ -49,6 +49,15 @@ public sealed class HeadphonesActivity : IIslandActivity
     /// <summary>Cambió Device o Current, haya aviso o no.</summary>
     public event EventHandler? Updated;
 
+    /// <summary>Olvida todo y quita el aviso: la fuente se detuvo.</summary>
+    public void Clear()
+    {
+        Device = null;
+        _watches.Clear();
+        Updated?.Invoke(this, EventArgs.Empty);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public FrameworkElement CreateCompactView() => new HeadphonesView(this);
     public FrameworkElement CreateExpandedView() => new HeadphonesView(this);
     public FrameworkElement CreateBubbleView() => new HeadphonesView(this);

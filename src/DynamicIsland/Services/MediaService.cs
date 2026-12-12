@@ -38,7 +38,7 @@ public sealed class MediaService : IMediaSource, IDisposable
     private GlobalSystemMediaTransportControlsSession? _session;
     private (TimeSpan Position, DateTimeOffset UpdatedAt) _lastReported;
     private int _refreshVersion;
-    private bool _isDisposed;
+    private bool _isRunning;
 
     public MediaService(Dispatcher dispatcher)
     {
@@ -51,14 +51,17 @@ public sealed class MediaService : IMediaSource, IDisposable
 
     public event EventHandler? Changed;
 
-    /// <summary>Debe llamarse desde el hilo de la interfaz.</summary>
+    /// <summary>Debe llamarse desde el hilo de la interfaz, igual que Stop.</summary>
     public async Task StartAsync()
     {
+        _isRunning = true;
+
         try
         {
             var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
 
-            if (_isDisposed)
+            // Se detuvo mientras esperaba, o ya se volvió a iniciar.
+            if (!_isRunning || _manager is not null)
                 return;
 
             _manager = manager;
@@ -77,16 +80,21 @@ public sealed class MediaService : IMediaSource, IDisposable
 
     public Task SkipNextAsync() => SendAsync(session => session.TrySkipNextAsync());
 
-    public void Dispose()
+    /// <summary>Deja de escuchar a Windows y olvida lo que sonaba. Se puede volver a iniciar.</summary>
+    public void Stop()
     {
-        _isDisposed = true;
+        _isRunning = false;
         _hideTimer.Stop();
 
         if (_manager is not null)
             _manager.CurrentSessionChanged -= OnCurrentSessionChanged;
 
+        _manager = null;
         DetachSession();
+        Publish(null);
     }
+
+    public void Dispose() => Stop();
 
     private void OnCurrentSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args) =>
         RunOnUiThread(AttachCurrentSession);
@@ -103,7 +111,7 @@ public sealed class MediaService : IMediaSource, IDisposable
     private void RunOnUiThread(Action action) =>
         _dispatcher.BeginInvoke(() =>
         {
-            if (!_isDisposed)
+            if (_isRunning)
                 action();
         });
 
@@ -168,7 +176,7 @@ public sealed class MediaService : IMediaSource, IDisposable
             Debug.WriteLine($"No se pudo leer la sesión multimedia: {ex.Message}");
         }
 
-        if (version == _refreshVersion && !_isDisposed)
+        if (version == _refreshVersion && _isRunning)
             PublishOrHide(nowPlaying);
     }
 

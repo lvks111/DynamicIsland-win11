@@ -9,7 +9,7 @@
 
 ## Proyecto
 
-Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador, bandeja de archivos y batería de audífonos Bluetooth.
+Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador, bandeja de archivos y batería de audífonos Bluetooth, con una ventana de ajustes.
 
 - **Stack:** C#, .NET 8, WPF, sin frameworks MVVM. Paquetes: H.NotifyIcon.Wpf y NAudio.Wasapi. Tests con xUnit.
 - **Textos y comentarios** en español.
@@ -25,6 +25,8 @@ Carpetas de `src/DynamicIsland`:
 | `Native` | Llamadas a Windows |
 | `Models` | Datos que comparten las demás |
 | `Demo` | Guion de `--demo`, para grabar el GIF del README |
+
+`IslandHost.cs` conecta servicios, actividades y ventana, y les aplica los ajustes; `App.xaml.cs` solo lo inicia. Al agregar un ajuste: va en `AppSettings`, con su valor por defecto, y en `SettingsWindow`. Si cambia el formato de algo ya guardado, subir `SettingsFile.CurrentVersion` y agregar el paso de migración.
 
 Los tamaños y tiempos están en `IslandMetrics.cs`. Los tests, en `tests/DynamicIsland.Tests`.
 

@@ -29,12 +29,17 @@ public sealed class VolumeService : IVolumeControl, IDisposable
     private readonly DeviceListener _listener;
     private MMDeviceEnumerator? _enumerator;
     private MMDevice? _device;
-    private bool _isDisposed;
+    private bool _isRunning;
 
     public VolumeService(Dispatcher dispatcher)
     {
         _dispatcher = dispatcher;
         _listener = new DeviceListener(() => RunOnUiThread(AttachDefaultDevice));
+    }
+
+    public void Start()
+    {
+        _isRunning = true;
 
         Try(() =>
         {
@@ -77,14 +82,18 @@ public sealed class VolumeService : IVolumeControl, IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     });
 
-    public void Dispose()
+    /// <summary>Suelta el dispositivo: hasta volver a iniciar, no avisa ni cambia el volumen.</summary>
+    public void Stop()
     {
-        _isDisposed = true;
+        _isRunning = false;
         DetachDevice();
 
         Try(() => _enumerator?.UnregisterEndpointNotificationCallback(_listener));
         _enumerator?.Dispose();
+        _enumerator = null;
     }
+
+    public void Dispose() => Stop();
 
     private void AttachDefaultDevice()
     {
@@ -134,7 +143,7 @@ public sealed class VolumeService : IVolumeControl, IDisposable
     private void RunOnUiThread(Action action) =>
         _dispatcher.BeginInvoke(() =>
         {
-            if (!_isDisposed)
+            if (_isRunning)
                 action();
         });
 

@@ -52,10 +52,13 @@ public sealed class AudioMeter : IAudioMeter, IDisposable
         }
     }
 
+    /// <summary>Libera todo. Si se vuelve a usar, busca la app de nuevo.</summary>
     public void Dispose()
     {
         Release();
+        _appId = null;
         _enumerator?.Dispose();
+        _enumerator = null;
     }
 
     private void Search(string appId)

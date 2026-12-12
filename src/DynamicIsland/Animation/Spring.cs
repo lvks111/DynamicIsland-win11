@@ -13,15 +13,20 @@ public sealed class Spring
     private const double PositionThreshold = 0.05;
     private const double VelocityThreshold = 0.5;
 
-    private readonly double _stiffness;
-    private readonly double _damping;
+    private double _stiffness;
+    private double _damping;
     private double _velocity;
 
     public Spring(double value, double response = DefaultResponse, double dampingRatio = DefaultDampingRatio)
     {
         Value = value;
         Target = value;
+        Configure(response, dampingRatio);
+    }
 
+    /// <summary>También se puede cambiar en pleno movimiento.</summary>
+    public void Configure(double response, double dampingRatio)
+    {
         double frequency = 2 * Math.PI / response;
         _stiffness = frequency * frequency;
         _damping = 2 * dampingRatio * frequency;

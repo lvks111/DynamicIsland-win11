@@ -19,13 +19,15 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Bandeja de archivos**: arrastra archivos, carpetas, texto, links o imágenes del navegador a la isla para dejarlos a mano (hasta 12), y arrástralos después a otra app. La lista sobrevive a los reinicios.
 - **Pantalla completa**: se oculta con juegos, videos y presentaciones en pantalla completa, y reaparece solo para las alertas (configurable).
 - **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
+- **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
 
-## Novedades de la 0.2.0
+## Novedades de la 0.3.0
 
-- **Bandeja de archivos**: suelta archivos, carpetas, texto, links o imágenes en la isla y llévalos después a otra app.
-- **Copiar por defecto al sacar**: arrastrar un archivo fuera de la isla lo copia y deja el original en su lugar; con Shift lo mueve.
-- **Modo `--demo`**: reproduce una secuencia con datos falsos, con la que se [graba el GIF](#grabar-la-demo) de esta página.
+- **Batería de los audífonos**: aviso al conectarlos y desconectarlos, y al quedar poca batería. En los AirPods, que no informan su batería a Windows, la isla la lee de los anuncios Bluetooth que emiten para el iPhone, en pasos de 10 %. El estuche solo se anuncia con un auricular adentro: si no hay un dato reciente, muestra "Estuche —".
+- **Ventana de ajustes**: en el menú de la bandeja, **Ajustes…**. Los ajustes de la 0.2.0 se conservan.
+
+![Ventana de ajustes, en la sección Apariencia](docs/ajustes.png)
 
 ## Descarga e instalación
 
@@ -37,7 +39,7 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 
 > **Aviso de Windows SmartScreen.** El `.exe` no está firmado digitalmente, así que la primera vez Windows puede mostrar "Windows protegió su PC". Para abrirlo igual, haz clic en **Más información** → **Ejecutar de todas formas**. Si prefieres no hacerlo, puedes [compilarlo tú mismo](#compilar-desde-el-código).
 
-Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú de la bandeja. Si después mueves la carpeta, la isla corrige sola la ruta al abrirla de nuevo.
+Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajustes o en el menú de la bandeja. Si después mueves la carpeta, la isla corrige sola la ruta al abrirla de nuevo.
 
 ## Uso
 
@@ -53,7 +55,17 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú 
 | Arrastrar una miniatura afuera | Arrastrar afuera copia el archivo; con Shift lo mueve. Después se quita de la isla (al copiar, es configurable) |
 | Clic en una miniatura | La abre; clic derecho para mostrarla en su carpeta o quitarla |
 | Rueda sobre la bandeja de archivos | Desplaza la fila, sin cambiar el volumen |
-| Ícono de la bandeja | Cronómetro, temporizador, pantalla completa, monitor, bandeja de archivos, inicio con Windows y acerca de |
+| Ícono de la bandeja | Ajustes, cronómetro, temporizador, pantalla completa, monitor, bandeja de archivos, inicio con Windows y acerca de |
+
+### Ajustes
+
+| Sección | Qué se puede cambiar |
+|---|---|
+| General | Inicio con Windows, monitor y pantalla completa |
+| Apariencia | Tamaño (80 a 130 %), separación del borde, rebote y velocidad. La isla se expande un momento para mostrar cada cambio |
+| Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, y si el clic abre la app que suena |
+| Actividades | Música, volumen, micrófono, audífonos, cronómetro y temporizador, y bandeja de archivos. Las que desactives dejan de funcionar por completo, no solo se ocultan |
+| Acerca de | Versión, repositorio, carpeta de logs y restaurar los valores por defecto |
 
 ## Rendimiento
 
@@ -157,7 +169,7 @@ ffmpeg -ss 30.3 -t 29 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palette
 
 ## English
 
-**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, Bluetooth headphone battery, microphone use, a stopwatch, a timer and a shelf for dragging files in and out, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
+**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, Bluetooth headphone battery, microphone use, a stopwatch, a timer and a shelf for dragging files in and out, with a settings window to customize it, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
 
 **Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe`. The full zip includes .NET; the lite one needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
 

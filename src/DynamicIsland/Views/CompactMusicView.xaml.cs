@@ -27,6 +27,7 @@ public partial class CompactMusicView : UserControl, IIslandView
         set
         {
             _isShown = value;
+            Cursor = _music.OpensSourceApp ? Cursors.Hand : null;
             UpdateEqualizer();
         }
     }

@@ -44,10 +44,13 @@ public sealed class MusicActivity : IIslandActivity
     /// <summary>Nivel de audio instantáneo de la app que suena, de 0 a 1.</summary>
     public double ReadAudioLevel() => Song is { } song ? _meter.ReadPeak(song.SourceAppId) : 0;
 
+    /// <summary>Si un clic en la canción abre la app que suena.</summary>
+    public bool OpensSourceApp { get; set; } = true;
+
     /// <summary>Trae al frente la app que suena.</summary>
     public void OpenSourceApp()
     {
-        if (Song is { } song)
+        if (OpensSourceApp && Song is { } song)
             AppActivator.Activate(song.SourceAppId);
     }
 

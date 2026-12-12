@@ -41,6 +41,7 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         set
         {
             _isShown = value;
+            SongRow.Cursor = _music.OpensSourceApp ? Cursors.Hand : null;
             MarqueeText.SetIsRunning(this, value);
             RefreshProgress();
         }

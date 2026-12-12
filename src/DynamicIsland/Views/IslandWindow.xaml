@@ -3,8 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:DynamicIsland"
         Title="DynamicIsland"
-        Width="{x:Static local:IslandMetrics.CanvasWidth}"
-        Height="{x:Static local:IslandMetrics.CanvasHeight}"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -25,7 +23,11 @@
           DragLeave="Root_DragLeave"
           Drop="Root_Drop"
           QueryContinueDrag="Root_QueryContinueDrag"
-          Margin="{x:Static local:IslandMetrics.PillMargin}" Opacity="0" RenderTransformOrigin="0.5,0">
+          Opacity="0" RenderTransformOrigin="0.5,0">
+        <!-- El tamaño elegido en los ajustes: escala todo lo de adentro, que sigue usando las medidas normales. -->
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="SizeScale" />
+        </Grid.LayoutTransform>
         <Grid.RenderTransform>
             <ScaleTransform x:Name="RootScale"
                             ScaleX="{x:Static local:IslandMetrics.ConcealedScale}"

@@ -1,56 +1,93 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using DynamicIsland.Activities;
 
 namespace DynamicIsland.Services;
 
-public sealed class AppSettings
-{
-    public bool StartWithWindows { get; set; }
-    public FullscreenMode FullscreenMode { get; set; } = FullscreenMode.OnlyAlerts;
-
-    /// <summary>Si un elemento se quita de la bandeja de archivos después de soltarlo en otra app.</summary>
-    public bool ShelfRemoveAfterDrag { get; set; } = true;
-
-    public MonitorMode MonitorMode { get; set; } = MonitorMode.Primary;
-
-    /// <summary>Nombre del dispositivo (\\.\DISPLAY2) con MonitorMode.Fixed.</summary>
-    public string? MonitorDevice { get; set; }
-}
-
-/// <summary>Guarda los ajustes en %AppData%\DynamicIsland\settings.json.</summary>
+/// <summary>Guarda los ajustes en %AppData%\DynamicIsland\settings.json y avisa cuando cambian.</summary>
 public sealed class SettingsService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-
-        // Por nombre y no por número: el archivo se entiende y resiste que se reordenen.
-        Converters = { new JsonStringEnumConverter() },
-    };
+    // Un slider cambia el valor muchas veces seguidas: se guarda cuando se queda quieto.
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
 
     private readonly string _path;
+    private readonly Scheduler _schedule;
+    private readonly Func<bool, bool> _setStartup;
+    private Action? _cancelSave;
 
-    public SettingsService() : this(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DynamicIsland", "settings.json"))
+    public SettingsService()
+        : this(Path.Combine(AppInfo.DataFolder, "settings.json"), UiScheduler.After, WindowsStartup.TrySetEnabled)
     {
     }
 
-    public SettingsService(string path)
+    /// <param name="path">El archivo.</param>
+    /// <param name="schedule">Espera antes de guardar; null para guardar al instante.</param>
+    /// <param name="setStartup">Activa o desactiva el inicio con Windows; devuelve si se pudo. null para no tocarlo.</param>
+    public SettingsService(string path, Scheduler? schedule = null, Func<bool, bool>? setStartup = null)
     {
         _path = path;
-        Current = Load();
+        _schedule = schedule ?? SaveNow;
+        _setStartup = setStartup ?? (_ => true);
+        Current = Load(out bool isMigrated);
+
+        if (isMigrated)
+            ScheduleSave();
+
+        static Action SaveNow(TimeSpan delay, Action action)
+        {
+            action();
+            return () => { };
+        }
     }
 
+    /// <summary>Siempre es el mismo objeto. Para cambiarlo, usar Update.</summary>
     public AppSettings Current { get; }
 
-    public void Save()
+    public event Action? Changed;
+
+    /// <summary>Cambia los ajustes, avisa al instante y los guarda poco después.</summary>
+    public void Update(Action<AppSettings> change)
     {
+        bool startsWithWindows = Current.StartWithWindows;
+
+        change(Current);
+        Current.Normalize();
+
+        // Vive en el registro: si Windows no lo permitió, el ajuste vuelve a como estaba.
+        if (Current.StartWithWindows != startsWithWindows && !_setStartup(Current.StartWithWindows))
+            Current.StartWithWindows = startsWithWindows;
+
+        ScheduleSave();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Guarda lo que estuviera esperando.</summary>
+    public void Flush()
+    {
+        if (_cancelSave is not null)
+            Save();
+    }
+
+    private void ScheduleSave()
+    {
+        _cancelSave?.Invoke();
+        _cancelSave = _schedule(SaveDelay, Save);
+    }
+
+    private void Save()
+    {
+        _cancelSave?.Invoke();
+        _cancelSave = null;
+
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(Current, JsonOptions));
+
+            // Se reemplaza de una vez: si la app se corta a la mitad, queda el archivo anterior.
+            string temporary = _path + ".tmp";
+            File.WriteAllText(temporary, SettingsFile.Write(Current));
+            File.Move(temporary, _path, overwrite: true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -59,14 +96,16 @@ public sealed class SettingsService
     }
 
     /// <summary>Valores por defecto si el archivo no existe o está dañado.</summary>
-    private AppSettings Load()
+    private AppSettings Load(out bool isMigrated)
     {
+        isMigrated = false;
+
         try
         {
             if (File.Exists(_path))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), JsonOptions) ?? new AppSettings();
+                return SettingsFile.Read(File.ReadAllText(_path), out isMigrated);
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is JsonException or ArgumentException or IOException or UnauthorizedAccessException)
         {
             Debug.WriteLine($"No se pudieron leer los ajustes: {ex.Message}");
         }

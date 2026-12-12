@@ -35,6 +35,19 @@ public sealed class ShelfActivityTests : IDisposable
     }
 
     [Fact]
+    public void Desactivada_se_oculta_sin_perder_lo_que_tiene()
+    {
+        _shelf.Add(new DropContent.Text("hola"));
+
+        _activity.IsEnabled = false;
+        Assert.False(_activity.IsActive);
+
+        _activity.IsEnabled = true;
+        Assert.True(_activity.IsActive);
+        Assert.Single(_shelf.Items);
+    }
+
+    [Fact]
     public void Al_soltarlo_afuera_se_quita_y_su_archivo_se_borra_mas_tarde()
     {
         _shelf.Add(new DropContent.Text("hola"));

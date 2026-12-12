@@ -11,13 +11,10 @@ public readonly record struct IslandShape(double Width, double Height, double Ma
 /// <summary>Dimensiones de la isla, en DIP, y tiempos de sus transiciones.</summary>
 public static class IslandMetrics
 {
-    // Lienzo: tamaño fijo de la ventana, con espacio para la isla expandida y la burbuja a su lado.
-    public const double CanvasWidth = 480;
+    // Lienzo: espacio fijo para la isla expandida y la burbuja a su lado, incluido el mayor rebote.
+    // La ventana mide esto por la escala elegida. Ver IslandAppearance.
+    public const double CanvasWidth = 500;
     public const double CanvasHeight = 220;
-
-    public const double PillTopMargin = 6;
-
-    public static readonly Thickness PillMargin = new(0, PillTopMargin, 0, 0);
 
     // Estados.
     public static readonly IslandShape Compact = new(180, 34);
@@ -136,4 +133,7 @@ public static class IslandMetrics
     // Hover.
     public static readonly TimeSpan ExpandDelay = TimeSpan.FromMilliseconds(60);
     public static readonly TimeSpan CollapseDelay = TimeSpan.FromMilliseconds(350);
+
+    /// <summary>Lo que dura expandida la muestra, desde el último cambio de apariencia.</summary>
+    public static readonly TimeSpan PreviewDuration = TimeSpan.FromMilliseconds(900);
 }

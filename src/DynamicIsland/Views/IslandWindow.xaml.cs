@@ -24,6 +24,7 @@ public partial class IslandWindow : Window
     private readonly DispatcherTimer _shapeTimer = new(DispatcherPriority.Input);
     private readonly DispatcherTimer _dragLeaveTimer = new(DispatcherPriority.Input) { Interval = IslandMetrics.DragLeaveDelay };
     private readonly DispatcherTimer _hopTimer = new(DispatcherPriority.Input) { Interval = IslandMetrics.BubbleHopDelay };
+    private readonly DispatcherTimer _previewTimer = new(DispatcherPriority.Input) { Interval = IslandMetrics.PreviewDuration };
     private readonly Dictionary<(IIslandActivity, Slot), ActivityLayer> _layers = [];
     private readonly Dictionary<IIslandActivity, ActivityLayer?> _rows = [];
     private readonly TextBlock _indicatorText = new()
@@ -55,6 +56,7 @@ public partial class IslandWindow : Window
     private IslandIndicator? _indicator;
     private bool _isDotVisible;
     private IslandShape _shape = IslandMetrics.Compact;
+    private IslandAppearance _appearance = IslandAppearance.Default;
 
     // Oculta por pantalla completa; al principio, hasta que se sabe dónde va.
     private bool _isConcealed = true;
@@ -75,6 +77,8 @@ public partial class IslandWindow : Window
         _shapeTimer.Tick += OnShapeTimerTick;
         _hopTimer.Tick += OnHopTimerTick;
         _dragLeaveTimer.Tick += (_, _) => EndDrag();
+        _previewTimer.Tick += (_, _) => EndPreview();
+        SetAppearance(_appearance);
 
         _indicatorLayer = new ActivityLayer(_indicatorText);
         PillContent.Children.Add(_indicatorLayer);
@@ -96,6 +100,12 @@ public partial class IslandWindow : Window
     /// <summary>El mouse salió de la isla y pasó la espera.</summary>
     public event Action? HoverEnded;
 
+    /// <summary>Con el mouse encima, lo que espera para expandirse.</summary>
+    public TimeSpan ExpandDelay { get; set; } = IslandMetrics.ExpandDelay;
+
+    /// <summary>Tras salir el mouse, lo que espera para contraerse.</summary>
+    public TimeSpan CollapseDelay { get; set; } = IslandMetrics.CollapseDelay;
+
     /// <summary>Decide si lo que se arrastra se puede soltar aquí.</summary>
     public Predicate<IDataObject>? CanDrop { get; set; }
 
@@ -110,6 +120,47 @@ public partial class IslandWindow : Window
 
     /// <summary>Monitor donde está; null hasta la primera llamada a PlaceOn.</summary>
     public MonitorInfo? Monitor { get; private set; }
+
+    /// <summary>Cambia el tamaño, la separación del borde y las animaciones.</summary>
+    public void SetAppearance(IslandAppearance appearance)
+    {
+        _appearance = appearance;
+        SizeScale.ScaleX = appearance.Scale;
+        SizeScale.ScaleY = appearance.Scale;
+        Root.Margin = new Thickness(0, appearance.TopMargin, 0, 0);
+        _animator.Configure(appearance.Response, appearance.DampingRatio);
+
+        if (_handle == IntPtr.Zero)
+            (Width, Height) = (appearance.WindowSize.Width, appearance.WindowSize.Height);
+        else
+            Reposition();
+    }
+
+    /// <summary>Se expande un momento, para mostrar cómo queda. Si se repite, sigue expandida.</summary>
+    public void Preview()
+    {
+        if (_isConcealed)
+            return;
+
+        _previewTimer.Stop();
+        _previewTimer.Start();
+
+        if (_isExpanded)
+            return;
+
+        _hoverTimer.Stop();
+        _isExpanded = true;
+        UpdateIsland();
+    }
+
+    private void EndPreview()
+    {
+        _previewTimer.Stop();
+
+        // Con el mouse encima, ya la está usando.
+        if (!Root.IsMouseOver && _controller.Main is not { KeepsExpanded: true })
+            CollapseHover();
+    }
 
     /// <summary>La lleva a un monitor. Si estaba a la vista en otro, desaparece y reaparece allá.</summary>
     public void PlaceOn(MonitorInfo monitor)
@@ -261,6 +312,7 @@ public partial class IslandWindow : Window
         _shapeTimer.Stop();
         _hopTimer.Stop();
         _dragLeaveTimer.Stop();
+        _previewTimer.Stop();
         _animator.Stop();
 
         base.OnClosed(e);
@@ -269,7 +321,7 @@ public partial class IslandWindow : Window
     private void Reposition()
     {
         if (_handle != IntPtr.Zero && Monitor is not null)
-            ScreenPositioner.PlaceAtTopCenter(_handle, Monitor, IslandMetrics.CanvasWidth, IslandMetrics.CanvasHeight);
+            ScreenPositioner.PlaceAtTopCenter(_handle, Monitor, _appearance.WindowSize.Width, _appearance.WindowSize.Height);
     }
 
     private void Island_MouseEnter(object sender, MouseEventArgs e) => BeginHover(onBubble: false);
@@ -335,7 +387,7 @@ public partial class IslandWindow : Window
         _controller.Peek(activity);
 
         // Tras soltar algo no siempre llega el aviso de que el mouse ya no está encima.
-        UiScheduler.After(IslandMetrics.CollapseDelay, () =>
+        UiScheduler.After(CollapseDelay, () =>
         {
             if (_isExpanded && IsHitTestVisible && !Root.IsMouseOver && !_hoverTimer.IsEnabled)
                 EndHover();
@@ -429,7 +481,7 @@ public partial class IslandWindow : Window
         if (expand == _isExpanded)
             return;
 
-        _hoverTimer.Interval = expand ? IslandMetrics.ExpandDelay : IslandMetrics.CollapseDelay;
+        _hoverTimer.Interval = expand ? ExpandDelay : CollapseDelay;
         _hoverTimer.Start();
     }
 

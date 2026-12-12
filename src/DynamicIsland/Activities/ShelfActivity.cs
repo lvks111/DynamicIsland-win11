@@ -16,6 +16,7 @@ public sealed class ShelfActivity : IIslandActivity
     private readonly AppSettings _settings;
     private readonly Scheduler _schedule;
     private Action? _cancelCleanup;
+    private bool _isEnabled = true;
 
     public ShelfActivity(Shelf shelf, AppSettings settings, Scheduler schedule)
     {
@@ -27,11 +28,25 @@ public sealed class ShelfActivity : IIslandActivity
 
     public string Id => "shelf";
     public int Priority => 30;
-    public bool IsActive => _shelf.Items.Count > 0;
+    public bool IsActive => IsEnabled && _shelf.Items.Count > 0;
     public bool IsTransient => false;
     public TimeSpan Duration => TimeSpan.Zero;
     public IslandShape CompactShape => IslandMetrics.Compact;
     public IslandShape ExpandedShape => IslandMetrics.ShelfExpanded;
+
+    /// <summary>Al desactivarla se oculta, pero conserva lo que tiene.</summary>
+    public bool IsEnabled
+    {
+        get => _isEnabled;
+        set
+        {
+            if (_isEnabled == value)
+                return;
+
+            _isEnabled = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>Mientras el menú de un elemento está abierto, aunque el mouse esté sobre él y no sobre la isla.</summary>
     public bool KeepsExpanded { get; set; }
