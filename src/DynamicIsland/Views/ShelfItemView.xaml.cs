@@ -22,6 +22,10 @@ public partial class ShelfItemView : UserControl
     private Point? _pressedAt;
     private bool _isMissing;
 
+    // Durante un arrastre: si se presionó Shift, y si hay que reiniciarlo porque eso cambió.
+    private bool _isShiftDown;
+    private bool _restartsDrag;
+
     public ShelfItemView(ShelfActivity shelf, ShelfItem item)
     {
         InitializeComponent();
@@ -129,12 +133,20 @@ public partial class ShelfItemView : UserControl
     private void DragOut()
     {
         DragDropEffects effect;
+        _isShiftDown = false;
 
         try
         {
-            // No vuelve hasta que se suelta o se cancela.
-            effect = DragDrop.DoDragDrop(
-                this, ShelfData.Create(Item), DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
+            DataObject data = ShelfData.Create(Item);
+
+            do
+            {
+                _restartsDrag = false;
+
+                // No vuelve hasta que se suelta o se cancela.
+                effect = DragDrop.DoDragDrop(this, data, DragOutRules.GetAllowedEffects(Item.Kind, _isShiftDown));
+            }
+            while (_restartsDrag);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
         {
@@ -143,9 +155,27 @@ public partial class ShelfItemView : UserControl
             return;
         }
 
-        // Al mover dentro del mismo disco, el Explorador responde None aunque sí lo movió.
-        if (effect != DragDropEffects.None || !Shelf.Exists(Item))
-            _shelf.OnDraggedOut(Item);
+        _shelf.OnDraggedOut(Item, effect);
+    }
+
+    /// <summary>
+    /// Los efectos permitidos quedan fijos al empezar. Para que Shift valga en cualquier momento,
+    /// se cancela el arrastre y se sigue con otro igual, sin que se note.
+    /// </summary>
+    protected override void OnQueryContinueDrag(QueryContinueDragEventArgs e)
+    {
+        base.OnQueryContinueDrag(e);
+
+        bool isShiftDown = e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey);
+        bool isDragging = e.KeyStates.HasFlag(DragDropKeyStates.LeftMouseButton) && !e.EscapePressed;
+
+        if (!isDragging || isShiftDown == _isShiftDown)
+            return;
+
+        _isShiftDown = isShiftDown;
+        _restartsDrag = true;
+        e.Action = DragAction.Cancel;
+        e.Handled = true;
     }
 
     private void SetMissing(bool isMissing)

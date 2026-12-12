@@ -43,7 +43,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en el menú 
 | Clic del medio | Silencia o reactiva el sonido |
 | Mouse sobre la burbuja | Muestra la actividad de la burbuja en grande; clic para dejarla fija |
 | Soltar algo en la isla | Lo guarda en la bandeja de archivos |
-| Arrastrar una miniatura afuera | Lo lleva a otra app o carpeta y lo quita de la isla (configurable) |
+| Arrastrar una miniatura afuera | Arrastrar afuera copia el archivo; con Shift lo mueve. Después se quita de la isla (al copiar, es configurable) |
 | Clic en una miniatura | La abre; clic derecho para mostrarla en su carpeta o quitarla |
 | Rueda sobre la bandeja de archivos | Desplaza la fila, sin cambiar el volumen |
 | Ícono de la bandeja | Cronómetro, temporizador, pantalla completa, monitor, bandeja de archivos, inicio con Windows y acerca de |

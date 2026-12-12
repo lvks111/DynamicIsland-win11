@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
 using DynamicIsland.Services;
@@ -41,7 +42,7 @@ public sealed class ShelfActivityTests : IDisposable
 
         Assert.True(_settings.ShelfRemoveAfterDrag);
 
-        _activity.OnDraggedOut(item);
+        _activity.OnDraggedOut(item, DragDropEffects.Copy);
 
         Assert.Empty(_shelf.Items);
         Assert.True(File.Exists(item.Value));
@@ -56,7 +57,17 @@ public sealed class ShelfActivityTests : IDisposable
         _settings.ShelfRemoveAfterDrag = false;
         _shelf.Add(new DropContent.Text("hola"));
 
-        _activity.OnDraggedOut(_shelf.Items[0]);
+        _activity.OnDraggedOut(_shelf.Items[0], DragDropEffects.Copy);
+
+        Assert.Single(_shelf.Items);
+    }
+
+    [Fact]
+    public void Un_arrastre_cancelado_no_lo_quita()
+    {
+        _shelf.Add(new DropContent.Text("hola"));
+
+        _activity.OnDraggedOut(_shelf.Items[0], DragDropEffects.None);
 
         Assert.Single(_shelf.Items);
     }

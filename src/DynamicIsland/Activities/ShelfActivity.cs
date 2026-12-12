@@ -44,10 +44,11 @@ public sealed class ShelfActivity : IIslandActivity
 
     public void Clear() => _shelf.Clear();
 
-    /// <summary>El elemento se soltó en otra app.</summary>
-    public void OnDraggedOut(ShelfItem item)
+    /// <summary>Terminó un arrastre hacia otra app.</summary>
+    /// <param name="effect">Lo que hizo la app que lo recibió; None si se canceló.</param>
+    public void OnDraggedOut(ShelfItem item, DragDropEffects effect)
     {
-        if (!_settings.ShelfRemoveAfterDrag)
+        if (!DragOutRules.ShouldRemove(effect, Shelf.Exists(item), _settings.ShelfRemoveAfterDrag))
             return;
 
         _shelf.Remove(item, keepFile: true);
