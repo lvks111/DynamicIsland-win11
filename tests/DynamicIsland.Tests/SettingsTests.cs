@@ -32,6 +32,20 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void Paused_music_hides_after_five_minutes_unless_another_option_was_chosen()
+    {
+        Assert.Equal(PausedMusicHide.FiveMinutes, new SettingsService(_path).Current.HidePausedMusic);
+
+        // A file from 0.5.1 doesn't have it yet.
+        File.WriteAllText(_path, """{ "SchemaVersion": 2, "IslandSize": 115 }""");
+        Assert.Equal(PausedMusicHide.FiveMinutes, new SettingsService(_path).Current.HidePausedMusic);
+
+        new SettingsService(_path).Update(settings => settings.HidePausedMusic = PausedMusicHide.Never);
+        Assert.Contains("\"Never\"", File.ReadAllText(_path));
+        Assert.Equal(PausedMusicHide.Never, new SettingsService(_path).Current.HidePausedMusic);
+    }
+
+    [Fact]
     public void Stores_the_modes_by_name_and_reads_them_back()
     {
         new SettingsService(_path).Update(settings =>

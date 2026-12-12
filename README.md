@@ -80,7 +80,7 @@ To open it when you sign in, turn on **Start with Windows** in the settings or i
 |---|---|
 | General | Language, start with Windows, monitor and full screen |
 | Appearance | Size (80 to 130%), distance from the edge, bounce and speed. The island expands for a moment to show each change |
-| Behavior | Delays to expand and collapse, wheel and volume step, and whether a click opens the app that is playing, and when to hide paused music |
+| Behavior | Delays to expand and collapse, wheel and volume step, whether a click opens the app that is playing, and when to hide paused music |
 | Activities | Music, volume, microphone, headphones, stopwatch and timer, and file shelf. The ones you turn off stop working completely, they aren't just hidden |
 | Weather | Whether to show it, city, rain warning and temperature always visible |
 | About | Version, repository, log folder and restoring the defaults |

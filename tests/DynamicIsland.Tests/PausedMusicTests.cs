@@ -221,6 +221,25 @@ public class PausedMusicTests
         Assert.Same(_music, _controller.Main);
     }
 
+    [Fact]
+    public void While_hidden_the_wheel_still_changes_the_volume()
+    {
+        var control = new FakeVolume();
+        var volume = new VolumeActivity(control) { Step = 2 };
+        _controller.Add(volume);
+        _media.Play("Song");
+        _media.Pause();
+        _clock.Advance(300);
+
+        volume.Scroll(120);
+        Assert.Equal(52, control.Level);
+        Assert.Same(volume, _controller.Main);
+
+        // The notice goes away and the island is still empty: the wheel doesn't bring the music back.
+        _clock.Advance(volume.Duration.TotalSeconds);
+        Assert.Null(_controller.Main);
+    }
+
     [Theory]
     [InlineData(PausedMusicHide.OneMinute, 1)]
     [InlineData(PausedMusicHide.FiveMinutes, 5)]
@@ -256,6 +275,24 @@ public class PausedMusicTests
         {
             Current = song;
             Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private sealed class FakeVolume : IVolumeControl
+    {
+        public int Level { get; private set; } = 50;
+        public bool IsMuted => false;
+
+        public event EventHandler? Changed;
+
+        public void ChangeBy(int amount)
+        {
+            Level += amount;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void ToggleMute()
+        {
         }
     }
 
