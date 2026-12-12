@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using DynamicIsland.Activities;
 using DynamicIsland.Models;
@@ -8,15 +10,17 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland.Views;
 
-/// <summary>Música en la píldora expandida: canción, progreso y controles.</summary>
+/// <summary>Música en la píldora expandida: canción, progreso, controles y batería de los audífonos.</summary>
 public partial class ExpandedMusicView : UserControl, IIslandView
 {
+    private static readonly Color HeadphonesColor = Color.FromRgb(0x8E, 0x8E, 0x93);
+
     private readonly DispatcherTimer _progressTimer = new() { Interval = IslandMetrics.ProgressInterval };
     private readonly MusicActivity _music;
     private NowPlaying? _song;
     private bool _isShown;
 
-    public ExpandedMusicView(MusicActivity music)
+    public ExpandedMusicView(MusicActivity music, HeadphonesActivity? headphones)
     {
         InitializeComponent();
         _progressTimer.Tick += (_, _) => UpdateProgress();
@@ -24,6 +28,12 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         _music = music;
         _music.Changed += (_, _) => Update();
         Update();
+
+        if (headphones is null)
+            return;
+
+        headphones.Updated += (_, _) => ShowHeadphones(headphones.Current);
+        ShowHeadphones(headphones.Current);
     }
 
     public bool IsShown
@@ -64,6 +74,16 @@ public partial class ExpandedMusicView : UserControl, IIslandView
         NextButton.IsEnabled = song.CanSkipNext;
 
         RefreshProgress();
+    }
+
+    private void ShowHeadphones(Headphones? device)
+    {
+        HeadphonesPanel.Visibility = device is null ? Visibility.Collapsed : Visibility.Visible;
+        HeadphonesLevel.Text = device?.Battery is { } level ? $"{level} %" : "";
+
+        // Discreto mientras quede batería: el color es para llamar la atención.
+        Color color = device?.Battery is { } low and < BatteryLevels.Low ? BatteryLevels.GetColor(low) : HeadphonesColor;
+        TextElement.SetForeground(HeadphonesPanel, new SolidColorBrush(color));
     }
 
     private void RefreshProgress()

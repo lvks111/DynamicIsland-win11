@@ -537,10 +537,8 @@ public partial class IslandWindow : Window
 
         if (layer != _pillLayer)
         {
-            if (activity is { PulsesOnShow: true })
-                _animator.Pulse(IslandMetrics.PulseCount);
-            else
-                _animator.StopPulse();
+            // Con 0, solo detiene el de la actividad anterior.
+            _animator.Pulse(activity?.PulsesOnShow ?? 0);
         }
 
         SwapLayer(ref _pillLayer, layer, shapeDelay + IslandMetrics.ContentDelay);

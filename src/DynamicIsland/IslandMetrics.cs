@@ -63,6 +63,12 @@ public static class IslandMetrics
     public const double ShelfThumbnailSize = 48;
     public const double ShelfItemWidth = 64;
 
+    // Audífonos.
+    public static readonly IslandShape Headphones = new(320, 40);
+    public static readonly TimeSpan HeadphonesDuration = TimeSpan.FromSeconds(4);
+    public static readonly TimeSpan HeadphonesDisconnectedDuration = TimeSpan.FromSeconds(2);
+    public const double HeadphonesLevelSize = 11;
+
     // Indicador sobre cualquier actividad (micrófono y cámara).
     public const double IndicatorSize = 6;
     public const double IndicatorTextSize = 11;

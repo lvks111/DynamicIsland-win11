@@ -9,7 +9,7 @@
 
 ## Proyecto
 
-Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador y bandeja de archivos.
+Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador, bandeja de archivos y batería de audífonos Bluetooth.
 
 - **Stack:** C#, .NET 8, WPF, sin frameworks MVVM. Paquetes: H.NotifyIcon.Wpf y NAudio.Wasapi. Tests con xUnit.
 - **Textos y comentarios** en español.
@@ -20,13 +20,17 @@ Carpetas de `src/DynamicIsland`:
 |---|---|
 | `Activities` | Lo que puede ocupar la isla (`IIslandActivity`) y `IslandController`, que decide qué se ve por prioridad |
 | `Views` | `IslandWindow` (píldora y burbuja), las vistas de cada actividad y los menús |
-| `Services` | Multimedia, audio, micrófono, monitores, ajustes y bandeja de archivos |
+| `Services` | Multimedia, audio, micrófono, Bluetooth, monitores, ajustes y bandeja de archivos |
 | `Animation` | Resortes propios |
 | `Native` | Llamadas a Windows |
 | `Models` | Datos que comparten las demás |
 | `Demo` | Guion de `--demo`, para grabar el GIF del README |
 
 Los tamaños y tiempos están en `IslandMetrics.cs`. Los tests, en `tests/DynamicIsland.Tests`.
+
+## Pendiente
+
+- **Nivel del estuche de los AirPods:** a veces el aviso de conexión muestra "Estuche —". Los AirPods solo anuncian el estuche con un auricular adentro, y `AppleBatteryWatcher` toma una muestra cada 10 s en reposo para no gastar CPU. Al guardarlos pueden desconectarse en unos 5 s, y al desconectarse se deja de escuchar. En una prueba, la isla se enteró 11 s después de guardarlos. Opciones: bajar `SlowSampling` a unos 4 s, o seguir escuchando unos segundos tras la desconexión. Falta confirmar con AirPods reales que el nivel se recuerda al reconectar.
 
 ## Comandos
 

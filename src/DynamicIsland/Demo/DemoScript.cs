@@ -42,6 +42,7 @@ public sealed class DemoScript
     private readonly bool _isLooping;
     private readonly FakeMedia _media = new();
     private readonly FakeVolume _volumeControl = new();
+    private readonly FakeHeadphones _headphones = new();
     private readonly VolumeActivity _volume;
     private readonly TimerActivity _timer = new(TimeProvider.System, UiScheduler.After);
     private readonly DropZoneActivity _dropZone = new();
@@ -69,6 +70,7 @@ public sealed class DemoScript
         var controller = new IslandController(UiScheduler.After);
         controller.Add(new MusicActivity(_media, new FakeMeter()));
         controller.Add(_volume);
+        controller.Add(new HeadphonesActivity(_headphones));
         controller.Add(_timer);
         controller.Add(_shelfActivity);
         controller.Add(_dropZone);
@@ -106,24 +108,26 @@ public sealed class DemoScript
         for (int i = 0; i < VolumeNotches; i++)
             At(8.5 + i * WheelInterval.TotalSeconds, () => _volume.Scroll(WheelNotch));
 
-        At(10.5, () => _timer.Start(TimeSpan.FromMinutes(5)));
-        At(13.0, () => _window.BeginHover(onBubble: true));
-        At(15.5, _window.EndHover);
+        At(10.5, _headphones.Connect);
 
-        At(16.5, _timer.Cancel);
-        At(17.3, MoveGhost);
-        At(18.1, _dropZone.Show);
-        At(18.9, DropFiles);
-        At(21.7, _window.EndHover);
+        At(15.0, () => _timer.Start(TimeSpan.FromMinutes(5)));
+        At(17.5, () => _window.BeginHover(onBubble: true));
+        At(20.0, _window.EndHover);
+
+        At(21.0, _timer.Cancel);
+        At(21.8, MoveGhost);
+        At(22.6, _dropZone.Show);
+        At(23.4, DropFiles);
+        At(26.2, _window.EndHover);
 
         // Vuelve a la píldora vacía del principio, para que la repetición no tenga un corte.
-        At(23.5, () =>
+        At(28.0, () =>
         {
             _shelf.Clear();
             _media.Stop();
         });
 
-        At(24.5, () =>
+        At(29.0, () =>
         {
             if (!_isLooping)
             {
@@ -132,6 +136,7 @@ public sealed class DemoScript
             }
 
             _volumeControl.Reset();
+            _headphones.Reset();
             Play();
         });
     }
@@ -342,6 +347,25 @@ public sealed class DemoScript
 
         /// <summary>Sin avisar: la isla no debe mostrarlo.</summary>
         public void Reset() => Level = InitialVolume;
+    }
+
+    private sealed class FakeHeadphones : IHeadphonesSource
+    {
+        private readonly List<Headphones> _connected = [];
+
+        public IReadOnlyList<Headphones> Connected => _connected;
+
+        public event Action<HeadphonesChange, Headphones>? Changed;
+
+        public void Connect()
+        {
+            var device = new Headphones("demo", "Galaxy Buds", Battery: 76);
+            _connected.Add(device);
+            Changed?.Invoke(HeadphonesChange.Connected, device);
+        }
+
+        /// <summary>Sin avisar: la isla no debe mostrarlo.</summary>
+        public void Reset() => _connected.Clear();
     }
 
     /// <summary>Imita una canción de 112 pulsos por minuto: golpes de distinta fuerza sobre una base que varía.</summary>

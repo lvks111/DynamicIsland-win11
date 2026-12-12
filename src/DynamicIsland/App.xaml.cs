@@ -20,6 +20,7 @@ public partial class App : Application
     private AudioMeter? _meter;
     private VolumeService? _volume;
     private PrivacyService? _privacy;
+    private BluetoothBatteryService? _bluetooth;
     private TrayIcon? _tray;
     private ScreenCoordinator? _screen;
     private readonly ErrorLog _log = new();
@@ -48,9 +49,12 @@ public partial class App : Application
         _meter = new AudioMeter();
         _volume = new VolumeService(Dispatcher);
         _privacy = new PrivacyService(Dispatcher);
+        _bluetooth = new BluetoothBatteryService(Dispatcher);
 
         var controller = new IslandController(UiScheduler.After);
-        controller.Add(new MusicActivity(_media, _meter));
+        var headphones = new HeadphonesActivity(_bluetooth);
+        controller.Add(headphones);
+        controller.Add(new MusicActivity(_media, _meter, headphones));
 
         var volume = new VolumeActivity(_volume);
         controller.Add(volume);
@@ -113,6 +117,7 @@ public partial class App : Application
 
         _tray = new TrayIcon(menu);
         _privacy.Start();
+        _bluetooth.Start();
         _ = _media.StartAsync();
     }
 
@@ -152,6 +157,7 @@ public partial class App : Application
         _meter?.Dispose();
         _volume?.Dispose();
         _privacy?.Dispose();
+        _bluetooth?.Dispose();
 
         base.OnExit(e);
     }

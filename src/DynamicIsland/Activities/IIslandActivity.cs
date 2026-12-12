@@ -33,8 +33,8 @@ public interface IIslandActivity
     /// <summary>Con una app en pantalla completa, en el modo "Solo alertas", la isla reaparece para mostrarla.</summary>
     bool ShowsOverFullscreen => false;
 
-    /// <summary>La isla da unos pulsos al mostrarla.</summary>
-    bool PulsesOnShow => false;
+    /// <summary>Cuántos pulsos da la isla al mostrarla.</summary>
+    int PulsesOnShow => 0;
 
     // Cada vista se crea una sola vez y se reutiliza. Si implementa IIslandView, se le avisa cuándo está a la vista.
     FrameworkElement CreateCompactView();

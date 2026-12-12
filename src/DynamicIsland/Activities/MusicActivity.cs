@@ -10,10 +10,15 @@ public sealed class MusicActivity : IIslandActivity
 {
     private readonly IMediaSource _media;
     private readonly IAudioMeter _meter;
+    private readonly HeadphonesActivity? _headphones;
     private (string Title, string Artist)? _lastSong;
 
-    public MusicActivity(IMediaSource media, IAudioMeter meter)
+    /// <param name="media">Lo que suena.</param>
+    /// <param name="meter">El nivel de audio de cada app.</param>
+    /// <param name="headphones">Para mostrar su batería junto a los controles.</param>
+    public MusicActivity(IMediaSource media, IAudioMeter meter, HeadphonesActivity? headphones = null)
     {
+        _headphones = headphones;
         _media = media;
         _meter = meter;
         _media.Changed += (_, _) => OnMediaChanged();
@@ -33,7 +38,7 @@ public sealed class MusicActivity : IIslandActivity
     public event EventHandler? Reclaimed;
 
     public FrameworkElement CreateCompactView() => new CompactMusicView(this);
-    public FrameworkElement CreateExpandedView() => new ExpandedMusicView(this);
+    public FrameworkElement CreateExpandedView() => new ExpandedMusicView(this, _headphones);
     public FrameworkElement CreateBubbleView() => new BubbleMusicView(this);
 
     /// <summary>Nivel de audio instantáneo de la app que suena, de 0 a 1.</summary>

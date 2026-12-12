@@ -6,12 +6,13 @@
 
 La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-![Demo de DynamicIsland: música, cambio de canción, volumen, temporizador en la burbuja y bandeja de archivos](docs/demo.gif)
+![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja y bandeja de archivos](docs/demo.gif)
 
 ## Funciones
 
 - **Música**: carátula, título, artista, progreso y controles de cualquier app que use los controles multimedia de Windows (Spotify, YouTube en el navegador, etc.). Las barras se mueven con el audio real de esa app, no con una animación de relleno.
 - **Volumen con la rueda**: gira la rueda sobre la isla para cambiar el volumen; clic del medio para silenciar. Al usar las teclas de volumen aparece un aviso en la isla.
+- **Batería de los audífonos**: al conectar unos audífonos Bluetooth aparece su nombre y un anillo con la batería; avisa al desconectarse y al bajar a 20 % y a 10 %. Con música, la batería también se ve junto a los controles. Con AirPods muestra cada auricular y el estuche, y si se están cargando. Si los audífonos no informan su batería, se muestran sin porcentaje.
 - **Indicador de micrófono**: un punto naranja cuando una app usa el micrófono, con su nombre al pasar el mouse.
 - **Cronómetro y temporizador**: se inician desde la isla (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
 - **Burbuja interactiva**: pasa el mouse por la burbuja para ver su actividad en grande, o haz clic para dejarla fija.
@@ -81,12 +82,14 @@ flowchart LR
         Media["MediaService<br/>controles multimedia"]
         Audio["AudioMeter / VolumeService<br/>WASAPI"]
         Privacy["PrivacyService<br/>micrófono"]
+        Bluetooth["BluetoothBatteryService<br/>audífonos"]
         Screen["ScreenCoordinator<br/>ventana activa y monitores"]
     end
 
     subgraph Actividades
         Music[Música]
         Volume[Volumen]
+        Headphones[Audífonos]
         Timers[Cronómetro y temporizador]
         Alert[Alerta y lanzador]
         Shelf[Bandeja de archivos]
@@ -95,7 +98,8 @@ flowchart LR
     Media --> Music
     Audio --> Music
     Audio --> Volume
-    Music & Volume & Timers & Alert & Shelf --> Controller[IslandController<br/>prioridades]
+    Bluetooth --> Headphones
+    Music & Volume & Headphones & Timers & Alert & Shelf --> Controller[IslandController<br/>prioridades]
     Controller --> Window[IslandWindow<br/>píldora y burbuja]
     Privacy --> Window
     Screen --> Window
@@ -129,20 +133,20 @@ Cada tag `v*` publica un Release automáticamente con GitHub Actions. Los errore
 ## Hoja de ruta
 
 - Indicador de cámara más confiable en todas las versiones de Windows.
-- Más actividades: batería y carga, llamadas, notificaciones y compartir archivos entre equipos.
+- Más actividades: batería y carga del equipo, llamadas, notificaciones y compartir archivos entre equipos.
 
 ## Grabar la demo
 
-El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 24,5 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
+El GIF se graba solo, con datos falsos y las animaciones reales. `--demo` reproduce una secuencia de 29 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
 
 ```powershell
 dotnet run --project src/DynamicIsland -c Release -- --demo-loop
 
 # En otra terminal, con ffmpeg y un monitor de 1920x1080 al 100 %:
-ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 52 -i desktop -c:v libx264rgb -qp 0 demo.mkv
+ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 62 -i desktop -c:v libx264rgb -qp 0 demo.mkv
 
 # -ss: el segundo en que empieza una pasada completa.
-ffmpeg -ss 25.8 -t 24.5 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
+ffmpeg -ss 30.3 -t 29 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
 ```
 
 ## Licencia
@@ -153,7 +157,7 @@ ffmpeg -ss 25.8 -t 24.5 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palet
 
 ## English
 
-**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, microphone use, a stopwatch, a timer and a shelf for dragging files in and out, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
+**DynamicIsland for Windows 11** brings the iPhone's Dynamic Island to the top of your screen: a black pill that shows now-playing music with real audio-reactive bars, volume changes, Bluetooth headphone battery, microphone use, a stopwatch, a timer and a shelf for dragging files in and out, morphing with spring animations. It hides in full-screen apps, works across multiple monitors, never steals focus and uses no CPU when idle.
 
 **Install:** download the zip from the [latest release](https://github.com/lvks111/DynamicIsland-win11/releases/latest), unzip it and run `DynamicIsland.exe`. The full zip includes .NET; the lite one needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The executable isn't signed, so SmartScreen may warn you: click **More info** → **Run anyway**.
 

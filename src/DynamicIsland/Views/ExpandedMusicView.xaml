@@ -166,5 +166,23 @@
                            FontSize="{x:Static local:IslandMetrics.SkipGlyphSize}" />
             </views:SpringButton>
         </StackPanel>
+
+        <!-- Solo con audífonos conectados. -->
+        <StackPanel x:Name="HeadphonesPanel"
+                    Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Glyph}"
+                       Text="&#xE7F6;"
+                       FontSize="{x:Static local:IslandMetrics.HeadphonesLevelSize}" />
+            <TextBlock x:Name="HeadphonesLevel"
+                       Margin="4,0,0,0"
+                       FontSize="{x:Static local:IslandMetrics.HeadphonesLevelSize}"
+                       VerticalAlignment="Center"
+                       Typography.NumeralAlignment="Tabular" />
+        </StackPanel>
     </Grid>
 </UserControl>
