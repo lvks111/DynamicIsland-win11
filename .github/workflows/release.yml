@@ -70,3 +70,46 @@ jobs:
             ${{ env.NAME }}.zip
             ${{ env.NAME }}-lite.zip
           generate_release_notes: true
+
+  # Opens a pull request in microsoft/winget-pkgs with the new version. It does nothing until the WINGET_TOKEN
+  # secret exists and the package has been accepted there for the first time.
+  winget:
+    needs: release
+    runs-on: windows-latest
+    permissions: {}
+
+    # Pre-releases (v1.0.0-beta) don't go to winget.
+    if: ${{ !contains(github.ref_name, '-') }}
+
+    steps:
+      - name: Update the winget manifest
+        shell: pwsh
+        env:
+          # wingetcreate reads it from here: as an argument, it could end up in the log.
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) {
+            Write-Output '::notice::Skipped: the WINGET_TOKEN secret is not set.'
+            exit 0
+          }
+
+          $manifests = 'https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/lvks111/DynamicIsland'
+          $response = Invoke-WebRequest $manifests -Method Head -SkipHttpErrorCheck
+
+          if ($response.StatusCode -eq 404) {
+            Write-Output '::notice::Skipped: the package is not in winget-pkgs yet.'
+            exit 0
+          }
+
+          $version = $env:TAG.TrimStart('v')
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/DynamicIsland-$version-win-x64.zip"
+
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          ./wingetcreate.exe update lvks111.DynamicIsland `
+            --version $version `
+            --urls "$url|x64" `
+            --release-notes-url "https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG" `
+            --release-date (Get-Date -Format 'yyyy-MM-dd') `
+            --submit --no-open
+          exit $LASTEXITCODE

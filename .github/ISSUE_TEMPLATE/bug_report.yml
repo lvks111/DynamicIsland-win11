@@ -1,0 +1,61 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time! You can write in English or Spanish.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Play a song in Spotify
+        2. Hover over the island
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win + R, type "winver" and copy the version and the build.
+      placeholder: Windows 11 24H2, build 26100.4061
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DynamicIsland version
+      description: It is in Settings → About.
+      placeholder: 0.5.2
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Full zip
+        - Lite zip
+        - winget
+        - Built from source
+  - type: input
+    id: monitors
+    attributes:
+      label: Monitors
+      description: Only if it is about position, size or full screen.
+      placeholder: 1920x1080 at 100% and 2560x1440 at 125%
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error log
+      description: From Settings → About → Open folder, if there is one. Check that it has nothing private, like file names.
+      render: text

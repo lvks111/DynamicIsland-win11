@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea to improve the island
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: What you need or miss, rather than how to build it. You can write in English or Spanish.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would it look or work?
+      description: On the compact pill, when expanded, in the settings... Sketches are welcome.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other apps or ways in which you solve it today.
