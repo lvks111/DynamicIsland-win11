@@ -41,6 +41,7 @@ public partial class SettingsWindow : Window
         Bind(WheelToggle, s => s.WheelChangesVolume, (s, value) => s.WheelChangesVolume = value);
         Bind(StepSlider, s => s.VolumeStep, (s, value) => s.VolumeStep = value);
         Bind(ClickToggle, s => s.ClickOpensApp, (s, value) => s.ClickOpensApp = value);
+        Bind(HidePausedBox, s => s.HidePausedMusic, (s, value) => s.HidePausedMusic = value);
 
         Bind(MusicToggle, s => s.MusicEnabled, (s, value) => s.MusicEnabled = value);
         Bind(VolumeToggle, s => s.VolumeEnabled, (s, value) => s.VolumeEnabled = value);
@@ -65,6 +66,7 @@ public partial class SettingsWindow : Window
             WheelRow.Description = s.VolumeEnabled ? null : Localizer.Current.Get("WheelNeedsVolume");
             StepRow.IsEnabled = s is { VolumeEnabled: true, WheelChangesVolume: true };
             ShelfRemoveRow.IsEnabled = s.ShelfEnabled;
+            HidePausedRow.IsEnabled = s.MusicEnabled;
             CityRow.IsEnabled = RainRow.IsEnabled = TemperatureRow.IsEnabled = s.WeatherEnabled;
         });
 

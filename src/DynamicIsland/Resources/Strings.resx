@@ -131,6 +131,12 @@
   <data name="VolumeStepDescription" xml:space="preserve"><value>How much each turn of the wheel changes it.</value></data>
   <data name="ClickOpensApp" xml:space="preserve"><value>Click opens the app that is playing</value></data>
   <data name="ClickOpensAppDescription" xml:space="preserve"><value>When you click the song.</value></data>
+  <data name="HidePausedMusic" xml:space="preserve"><value>Hide paused music after</value></data>
+  <data name="HidePausedMusicDescription" xml:space="preserve"><value>The island goes back to empty until it plays again.</value></data>
+  <data name="OneMinute" xml:space="preserve"><value>1 min</value></data>
+  <data name="FiveMinutes" xml:space="preserve"><value>5 min</value></data>
+  <data name="FifteenMinutes" xml:space="preserve"><value>15 min</value></data>
+  <data name="Never" xml:space="preserve"><value>Never</value></data>
   <data name="Music" xml:space="preserve"><value>Music</value></data>
   <data name="MusicDescription" xml:space="preserve"><value>Whatever is playing in any app, with its controls.</value></data>
   <data name="Volume" xml:space="preserve"><value>Volume</value></data>

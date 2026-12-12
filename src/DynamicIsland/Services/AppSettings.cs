@@ -10,6 +10,21 @@ public enum IslandBounce { Soft, Normal, Strong }
 /// <summary>How long the island takes to change shape.</summary>
 public enum IslandSpeed { Slow, Normal, Fast }
 
+/// <summary>How long music can stay paused before leaving the island.</summary>
+public enum PausedMusicHide { OneMinute, FiveMinutes, FifteenMinutes, Never }
+
+public static class PausedMusicHideExtensions
+{
+    /// <returns>null with Never.</returns>
+    public static TimeSpan? ToDelay(this PausedMusicHide option) => option switch
+    {
+        PausedMusicHide.OneMinute => TimeSpan.FromMinutes(1),
+        PausedMusicHide.FiveMinutes => TimeSpan.FromMinutes(5),
+        PausedMusicHide.FifteenMinutes => TimeSpan.FromMinutes(15),
+        _ => null,
+    };
+}
+
 /// <summary>The initial values are the default values.</summary>
 public sealed class AppSettings
 {
@@ -55,6 +70,7 @@ public sealed class AppSettings
     public int VolumeStep { get; set; } = 2;
 
     public bool ClickOpensApp { get; set; } = true;
+    public PausedMusicHide HidePausedMusic { get; set; } = PausedMusicHide.FiveMinutes;
 
     // Activities.
     public bool MusicEnabled { get; set; } = true;
@@ -90,6 +106,9 @@ public sealed class AppSettings
         ExpandDelay = Math.Clamp(ExpandDelay, 0, MaxExpandDelay);
         CollapseDelay = Math.Clamp(CollapseDelay, MinCollapseDelay, MaxCollapseDelay);
         VolumeStep = Math.Clamp(VolumeStep, MinVolumeStep, MaxVolumeStep);
+
+        if (!Enum.IsDefined(HidePausedMusic))
+            HidePausedMusic = PausedMusicHide.FiveMinutes;
 
         if (WeatherCity is not { Name.Length: > 0, Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 })
             WeatherCity = WeatherCity.Default;

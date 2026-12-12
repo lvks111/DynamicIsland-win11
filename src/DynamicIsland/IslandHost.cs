@@ -227,6 +227,7 @@ public sealed class IslandHost : IDisposable
         Window.CollapseDelay = TimeSpan.FromMilliseconds(settings.CollapseDelay);
         _volume.Step = settings.VolumeStep;
         _music.OpensSourceApp = settings.ClickOpensApp;
+        _music.HideWhenPausedAfter = settings.HidePausedMusic.ToDelay();
     }
 
     /// <returns>Whether something changed.</returns>

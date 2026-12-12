@@ -12,7 +12,7 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 
 ## Funciones
 
-- **Música**: carátula, título, artista, progreso y controles de cualquier app que use los controles multimedia de Windows (Spotify, YouTube en el navegador, etc.). Las barras se mueven con el audio real de esa app, no con una animación de relleno.
+- **Música**: carátula, título, artista, progreso y controles de cualquier app que use los controles multimedia de Windows (Spotify, YouTube en el navegador, etc.). Las barras se mueven con el audio real de esa app, no con una animación de relleno. Tras 5 minutos en pausa se aparta, y vuelve apenas suena otra vez (configurable).
 - **Volumen con la rueda**: gira la rueda sobre la isla para cambiar el volumen; clic del medio para silenciar. Al usar las teclas de volumen aparece un aviso en la isla.
 - **Batería de los audífonos**: al conectar unos audífonos Bluetooth aparece su nombre y un anillo con la batería; avisa al desconectarse y al bajar a 20 % y a 10 %. Con música, la batería también se ve junto a los controles. Con AirPods muestra cada auricular y el estuche, y si se están cargando. Si los audífonos no informan su batería, se muestran sin porcentaje.
 - **Indicador de micrófono**: un punto naranja cuando una app usa el micrófono, con su nombre al pasar el mouse.
@@ -25,6 +25,10 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Inglés y español**: en el idioma de Windows, o en el que elijas.
 - **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
+
+## Novedades de la 0.5.2
+
+- **La música en pausa se aparta**: tras un rato en pausa (5 minutos por defecto), la música deja la isla y vuelve a verse el clima. Reaparece al instante cuando vuelve a sonar, desde la app o el teclado, y mientras tanto la rueda sigue cambiando el volumen. Elige 1, 5 o 15 minutos, o nunca, en Ajustes → Comportamiento.
 
 ## Novedades de la 0.5.1
 
@@ -76,7 +80,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajust
 |---|---|
 | General | Idioma, inicio con Windows, monitor y pantalla completa |
 | Apariencia | Tamaño (80 a 130 %), separación del borde, rebote y velocidad. La isla se expande un momento para mostrar cada cambio |
-| Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, y si el clic abre la app que suena |
+| Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, si el clic abre la app que suena, y cuándo ocultar la música en pausa |
 | Actividades | Música, volumen, micrófono, audífonos, cronómetro y temporizador, y bandeja de archivos. Las que desactives dejan de funcionar por completo, no solo se ocultan |
 | Clima | Mostrarlo o no, ciudad, aviso de lluvia y temperatura siempre a la vista |
 | Acerca de | Versión, repositorio, carpeta de logs y restaurar los valores por defecto |

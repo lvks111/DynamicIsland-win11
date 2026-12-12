@@ -135,6 +135,14 @@
                     <views:SettingRow Title="{views:Loc ClickOpensApp}" Description="{views:Loc ClickOpensAppDescription}">
                         <CheckBox x:Name="ClickToggle" />
                     </views:SettingRow>
+                    <views:SettingRow x:Name="HidePausedRow" Title="{views:Loc HidePausedMusic}" Description="{views:Loc HidePausedMusicDescription}">
+                        <ComboBox x:Name="HidePausedBox">
+                            <ComboBoxItem Content="{views:Loc OneMinute}" Tag="{x:Static services:PausedMusicHide.OneMinute}" />
+                            <ComboBoxItem Content="{views:Loc FiveMinutes}" Tag="{x:Static services:PausedMusicHide.FiveMinutes}" />
+                            <ComboBoxItem Content="{views:Loc FifteenMinutes}" Tag="{x:Static services:PausedMusicHide.FifteenMinutes}" />
+                            <ComboBoxItem Content="{views:Loc Never}" Tag="{x:Static services:PausedMusicHide.Never}" />
+                        </ComboBox>
+                    </views:SettingRow>
                 </StackPanel>
 
                 <StackPanel>

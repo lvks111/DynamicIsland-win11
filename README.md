@@ -12,7 +12,7 @@ The iPhone's Dynamic Island at the top of your monitor: a black pill that shows 
 
 ## Features
 
-- **Music**: cover, title, artist, progress and controls for any app that uses the Windows media controls (Spotify, YouTube in the browser, etc.). The bars move with the real audio of that app, not with a canned animation.
+- **Music**: cover, title, artist, progress and controls for any app that uses the Windows media controls (Spotify, YouTube in the browser, etc.). The bars move with the real audio of that app, not with a canned animation. After 5 minutes paused it steps aside, and it comes back as soon as it plays again (configurable).
 - **Volume with the wheel**: turn the wheel over the island to change the volume; middle-click to mute. Using the volume keys shows a notice on the island.
 - **Headphone battery**: when you connect Bluetooth headphones, their name appears with a battery ring; the island also tells you when they disconnect and when they drop to 20% and 10%. With music playing, the battery is shown next to the controls too. With AirPods it shows each earbud and the case, and whether they are charging. Headphones that don't report their battery are shown without a percentage.
 - **Microphone indicator**: an orange dot when an app is using the microphone, with its name when you hover.
@@ -25,6 +25,10 @@ The iPhone's Dynamic Island at the top of your monitor: a black pill that shows 
 - **English and Spanish**: in the language of Windows, or in the one you choose.
 - **Settings**: a window to choose the size of the island, its animation, its delays and which activities to use, with every change visible right away.
 - **Lightweight**: it doesn't take the focus from the active window, and it uses no CPU when there is nothing to show.
+
+## What's new in 0.5.2
+
+- **Paused music steps aside**: after a while paused (5 minutes by default), the music leaves the island and the weather shows again. It comes back right away when it plays again, from the app or the keyboard, and the wheel keeps changing the volume meanwhile. Choose 1, 5 or 15 minutes, or never, in Settings → Behavior.
 
 ## What's new in 0.5.1
 
@@ -76,7 +80,7 @@ To open it when you sign in, turn on **Start with Windows** in the settings or i
 |---|---|
 | General | Language, start with Windows, monitor and full screen |
 | Appearance | Size (80 to 130%), distance from the edge, bounce and speed. The island expands for a moment to show each change |
-| Behavior | Delays to expand and collapse, wheel and volume step, and whether a click opens the app that is playing |
+| Behavior | Delays to expand and collapse, wheel and volume step, and whether a click opens the app that is playing, and when to hide paused music |
 | Activities | Music, volume, microphone, headphones, stopwatch and timer, and file shelf. The ones you turn off stop working completely, they aren't just hidden |
 | Weather | Whether to show it, city, rain warning and temperature always visible |
 | About | Version, repository, log folder and restoring the defaults |
