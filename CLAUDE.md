@@ -1,0 +1,41 @@
+# DynamicIsland para Windows 11
+
+## Reglas para trabajar en este PC
+
+- **Mouse y teclado:** no simular entrada real (`SendInput`, mover el cursor, teclas) sin pedir permiso antes en el chat y esperar un "sí". Preferir siempre pruebas con ventanas fuera de pantalla o eventos simulados dentro de la app.
+- **Pantalla completa:** si hay un juego o una app a pantalla completa en primer plano, no abrir ventanas ni robar el foco. Avisar y esperar.
+- **Al terminar cualquier prueba:** cerrar lo que se abrió y dejar el volumen y los ajustes como estaban.
+- **Isla en uso:** no cerrar la que está abierta en `C:\Apps\DynamicIsland` sin avisar.
+
+## Proyecto
+
+Gadget inspirado en la Dynamic Island del iPhone: música, volumen, micrófono, cronómetro, temporizador y bandeja de archivos.
+
+- **Stack:** C#, .NET 8, WPF, sin frameworks MVVM. Paquetes: H.NotifyIcon.Wpf y NAudio.Wasapi. Tests con xUnit.
+- **Textos y comentarios** en español.
+
+Carpetas de `src/DynamicIsland`:
+
+| Carpeta | Contenido |
+|---|---|
+| `Activities` | Lo que puede ocupar la isla (`IIslandActivity`) y `IslandController`, que decide qué se ve por prioridad |
+| `Views` | `IslandWindow` (píldora y burbuja), las vistas de cada actividad y los menús |
+| `Services` | Multimedia, audio, micrófono, monitores, ajustes y bandeja de archivos |
+| `Animation` | Resortes propios |
+| `Native` | Llamadas a Windows |
+| `Models` | Datos que comparten las demás |
+| `Demo` | Guion de `--demo`, para grabar el GIF del README |
+
+Los tamaños y tiempos están en `IslandMetrics.cs`. Los tests, en `tests/DynamicIsland.Tests`.
+
+## Comandos
+
+```powershell
+dotnet build      # debe quedar sin advertencias
+dotnet test
+dotnet run --project src/DynamicIsland
+```
+
+La app admite una sola instancia: si la isla ya está abierta, otra se cierra sola (`--demo` no tiene ese límite).
+
+**Publicar:** subir `Version` en `DynamicIsland.csproj`, actualizar el README, commit y push a `main`. Con el CI en verde, crear y subir el tag `vX.Y.Z`: GitHub Actions compila y publica el Release con los dos zips (completa y lite).

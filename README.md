@@ -20,6 +20,12 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
 
+## Novedades de la 0.2.0
+
+- **Bandeja de archivos**: suelta archivos, carpetas, texto, links o imágenes en la isla y llévalos después a otra app.
+- **Copiar por defecto al sacar**: arrastrar un archivo fuera de la isla lo copia y deja el original en su lugar; con Shift lo mueve.
+- **Modo `--demo`**: reproduce una secuencia con datos falsos, con la que se [graba el GIF](#grabar-la-demo) de esta página.
+
 ## Descarga e instalación
 
 1. Descarga una de las dos versiones del [último Release](https://github.com/lvks111/DynamicIsland-win11/releases/latest):
