@@ -105,8 +105,8 @@ public sealed class MusicActivity : IIslandActivity
         bool isNewSong = _lastSong is { } last && last != (song.Title, song.Artist);
         _lastSong = (song.Title, song.Artist);
 
-        // Playing again after being hidden is as new as another song.
-        if (isNewSong || (wasHidden && !IsHiddenWhilePaused))
+        // Playing again after being hidden is as new as another song. While hidden, it asks for nothing.
+        if (!IsHiddenWhilePaused && (isNewSong || wasHidden))
             Reclaimed?.Invoke(this, EventArgs.Empty);
     }
 
