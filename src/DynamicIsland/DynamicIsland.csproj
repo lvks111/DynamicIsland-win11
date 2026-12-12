@@ -10,7 +10,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
 
     <!-- When publishing from a tag, the GitHub workflow replaces it with the version of the tag. -->
-    <Version>0.5.0</Version>
+    <Version>0.5.1</Version>
     <NeutralLanguage>en</NeutralLanguage>
     <Product>DynamicIsland</Product>
     <Authors>Lukas Rojas</Authors>

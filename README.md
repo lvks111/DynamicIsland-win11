@@ -26,6 +26,12 @@ The iPhone's Dynamic Island at the top of your monitor: a black pill that shows 
 - **Settings**: a window to choose the size of the island, its animation, its delays and which activities to use, with every change visible right away.
 - **Lightweight**: it doesn't take the focus from the active window, and it uses no CPU when there is nothing to show.
 
+## What's new in 0.5.1
+
+- **City search**: after choosing a city, clicking the box lets you type another one right away, instead of inserting the text in the middle of the name.
+- **Long city names** are shown from the beginning.
+- **Screen readers** say the name of each city and monitor in the lists.
+
 ## What's new in 0.5.0
 
 - **In English and Spanish**: the island, the tray menu, the settings, the notices and the weather. It uses the language of Windows: Spanish if Windows is in Spanish, and English in any other case.

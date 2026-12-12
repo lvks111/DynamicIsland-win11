@@ -27,4 +27,7 @@ public sealed record MonitorOption(string Name, MonitorMode Mode, string? Device
         settings.MonitorMode = Mode;
         settings.MonitorDevice = Device ?? settings.MonitorDevice;
     }
+
+    /// <summary>What a screen reader says in the list of monitors.</summary>
+    public override string ToString() => Name;
 }

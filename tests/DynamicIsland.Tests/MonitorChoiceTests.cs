@@ -96,6 +96,11 @@ public class MonitorOptionTests
     }
 
     [Fact]
+    public void A_screen_reader_says_only_the_name() =>
+        Assert.Equal(["Primary", "Monitor 1 — 1920x1080", "Monitor 2 — 2560x1440", "Follow the active window"],
+            MonitorOption.List(new AppSettings(), Monitors).Select(option => option.ToString()));
+
+    [Fact]
     public void Choosing_another_mode_remembers_the_fixed_monitor()
     {
         var settings = new AppSettings { MonitorMode = MonitorMode.Fixed, MonitorDevice = @"\\.\DISPLAY2" };

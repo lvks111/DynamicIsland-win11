@@ -14,6 +14,9 @@ public sealed record WeatherCity(string Name, string Region, string Country, dou
 
     [JsonIgnore]
     public string FullName => Place.Length > 0 ? $"{Name}, {Place}" : Name;
+
+    /// <summary>What a screen reader says in the list of suggestions.</summary>
+    public override string ToString() => FullName;
 }
 
 /// <param name="Code">WMO code. See WeatherCode.</param>

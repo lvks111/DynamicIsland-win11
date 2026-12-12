@@ -26,6 +26,12 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
 
+## Novedades de la 0.5.1
+
+- **Buscador de ciudades**: después de elegir una ciudad, al hacer clic en el cuadro puedes escribir otra enseguida, en vez de insertar el texto en medio del nombre.
+- **Los nombres de ciudad largos** se ven desde el principio.
+- **Los lectores de pantalla** dicen el nombre de cada ciudad y monitor en las listas.
+
 ## Novedades de la 0.5.0
 
 - **En inglés y español**: la isla, el menú de la bandeja, los ajustes, los avisos y el clima. Usa el idioma de Windows: español si está en español, e inglés en cualquier otro caso.

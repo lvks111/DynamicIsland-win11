@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using DynamicIsland.Models;
 using DynamicIsland.Services;
 
@@ -54,6 +55,20 @@ public partial class CityBox : UserControl
         Box.Text = _city.FullName;
         Box.ToolTip = _city.FullName;
         _isSettingText = false;
+        Box.ScrollToHome();
+    }
+
+    /// <summary>If it doesn't fit, the beginning stays in view: that is where the name of the city is.</summary>
+    private void SelectAll()
+    {
+        Box.SelectAll();
+
+        // The box scrolls to the caret, at the end, a moment later (Background).
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+        {
+            if (Box.Text == _city.FullName)
+                Box.ScrollToHome();
+        });
     }
 
     /// <summary>Closes the suggestions and forgets the search in progress.</summary>
@@ -70,7 +85,7 @@ public partial class CityBox : UserControl
         bool isOther = city != _city;
         _city = city;
         ShowCity();
-        Box.SelectAll();
+        SelectAll();
 
         if (isOther)
             CityChanged?.Invoke();
@@ -137,7 +152,7 @@ public partial class CityBox : UserControl
                 break;
             case Key.Escape:
                 ShowCity();
-                Box.SelectAll();
+                SelectAll();
                 break;
             default:
                 return;
@@ -153,16 +168,18 @@ public partial class CityBox : UserControl
     }
 
     // Everything is selected on entry: usually you want to type another city, not correct this one.
-    private void Box_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => Box.SelectAll();
+    private void Box_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => SelectAll();
 
     private void Box_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (Box.IsKeyboardFocusWithin)
+        // With the chosen city still written, a click starts another search, even if the box already had the focus.
+        if (Box.IsKeyboardFocusWithin && Box.Text != _city.FullName)
             return;
 
         // Otherwise the click would remove the selection.
         e.Handled = true;
         Box.Focus();
+        SelectAll();
     }
 
     // If none was chosen, the previous one comes back.
