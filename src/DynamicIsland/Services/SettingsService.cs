@@ -14,21 +14,25 @@ public sealed class SettingsService
     private readonly string _path;
     private readonly Scheduler _schedule;
     private readonly Func<bool, bool> _setStartup;
+    private readonly Func<bool, bool> _setStartMenu;
     private Action? _cancelSave;
 
     public SettingsService()
-        : this(Path.Combine(AppInfo.DataFolder, "settings.json"), UiScheduler.After, WindowsStartup.TrySetEnabled)
+        : this(Path.Combine(AppInfo.DataFolder, "settings.json"), UiScheduler.After, WindowsStartup.TrySetEnabled, StartMenuShortcut.TrySetEnabled)
     {
     }
 
     /// <param name="path">The file.</param>
     /// <param name="schedule">Delay before saving; null to save right away.</param>
     /// <param name="setStartup">Turns starting with Windows on or off; returns whether it could. null to leave it alone.</param>
-    public SettingsService(string path, Scheduler? schedule = null, Func<bool, bool>? setStartup = null)
+    /// <param name="setStartMenu">The same, with the shortcut in the Start menu.</param>
+    public SettingsService(
+        string path, Scheduler? schedule = null, Func<bool, bool>? setStartup = null, Func<bool, bool>? setStartMenu = null)
     {
         _path = path;
         _schedule = schedule ?? SaveNow;
         _setStartup = setStartup ?? (_ => true);
+        _setStartMenu = setStartMenu ?? (_ => true);
         Current = Load(out bool isMigrated);
 
         if (isMigrated)
@@ -50,13 +54,17 @@ public sealed class SettingsService
     public void Update(Action<AppSettings> change)
     {
         bool startsWithWindows = Current.StartWithWindows;
+        bool isInStartMenu = Current.ShowInStartMenu;
 
         change(Current);
         Current.Normalize();
 
-        // It lives in the registry: if Windows didn't allow it, the setting goes back to how it was.
+        // These live outside the file: if Windows didn't allow it, the setting goes back to how it was.
         if (Current.StartWithWindows != startsWithWindows && !_setStartup(Current.StartWithWindows))
             Current.StartWithWindows = startsWithWindows;
+
+        if (Current.ShowInStartMenu != isInStartMenu && !_setStartMenu(Current.ShowInStartMenu))
+            Current.ShowInStartMenu = isInStartMenu;
 
         ScheduleSave();
         Changed?.Invoke();

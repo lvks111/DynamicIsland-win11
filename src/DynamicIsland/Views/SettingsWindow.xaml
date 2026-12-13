@@ -70,6 +70,9 @@
                     <views:SettingRow Title="{views:Loc StartWithWindows}" Description="{views:Loc StartWithWindowsDescription}">
                         <CheckBox x:Name="StartupToggle" />
                     </views:SettingRow>
+                    <views:SettingRow Title="{views:Loc ShowInStartMenu}" Description="{views:Loc ShowInStartMenuDescription}">
+                        <CheckBox x:Name="StartMenuToggle" />
+                    </views:SettingRow>
                     <views:SettingRow Title="{views:Loc Monitor}" Description="{views:Loc MonitorDescription}">
                         <ComboBox x:Name="MonitorBox" DisplayMemberPath="Name" />
                     </views:SettingRow>

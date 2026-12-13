@@ -44,6 +44,7 @@ public sealed class AppSettings
     // General.
     public AppLanguage Language { get; set; } = AppLanguage.Automatic;
     public bool StartWithWindows { get; set; }
+    public bool ShowInStartMenu { get; set; } = true;
     public FullscreenMode FullscreenMode { get; set; } = FullscreenMode.OnlyAlerts;
     public MonitorMode MonitorMode { get; set; } = MonitorMode.Primary;
 

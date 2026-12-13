@@ -26,6 +26,10 @@ The iPhone's Dynamic Island at the top of your monitor: a black pill that shows 
 - **Settings**: a window to choose the size of the island, its animation, its delays and which activities to use, with every change visible right away.
 - **Lightweight**: it doesn't take the focus from the active window, and it uses no CPU when there is nothing to show.
 
+## What's new in 0.5.3
+
+- **In the Start menu**: the first time it opens, the island adds its shortcut to the Start menu, so you can find it by searching. If you move the app, the shortcut follows it the next time you open it. To remove it, turn off **Show in the Start menu** in Settings → General.
+
 ## What's new in 0.5.2
 
 - **Paused music steps aside**: after a while paused (5 minutes by default), the music leaves the island and the weather shows again. It comes back right away when it plays again, from the app or the keyboard, and the wheel keeps changing the volume meanwhile. Choose 1, 5 or 15 minutes, or never, in Settings → Behavior.
@@ -58,6 +62,8 @@ Settings from previous versions are kept.
 
 To open it when you sign in, turn on **Start with Windows** in the settings or in the tray menu. If you move the folder later, the island fixes the path by itself the next time you open it.
 
+The island also adds a shortcut to the Start menu. Before deleting the app, turn off **Show in the Start menu** and **Start with Windows** in the settings so that nothing is left behind.
+
 ## Usage
 
 | Action | What it does |
@@ -78,7 +84,7 @@ To open it when you sign in, turn on **Start with Windows** in the settings or i
 
 | Section | What you can change |
 |---|---|
-| General | Language, start with Windows, monitor and full screen |
+| General | Language, start with Windows, shortcut in the Start menu, monitor and full screen |
 | Appearance | Size (80 to 130%), distance from the edge, bounce and speed. The island expands for a moment to show each change |
 | Behavior | Delays to expand and collapse, wheel and volume step, whether a click opens the app that is playing, and when to hide paused music |
 | Activities | Music, volume, microphone, headphones, stopwatch and timer, and file shelf. The ones you turn off stop working completely, they aren't just hidden |

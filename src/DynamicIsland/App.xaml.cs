@@ -38,6 +38,9 @@ public partial class App : Application
         if (settings.Current.StartWithWindows)
             WindowsStartup.RepairPath();
 
+        if (settings.Current.ShowInStartMenu)
+            StartMenuShortcut.Repair();
+
         _host = new IslandHost(
             Dispatcher, settings, new Shelf(), new OpenMeteoClient(TimeProvider.System), Path.Combine(AppInfo.DataFolder, "weather.json"));
         MainWindow = _host.Window;

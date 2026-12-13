@@ -207,6 +207,37 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void The_start_menu_shortcut_is_on_by_default_and_only_changes_with_its_setting()
+    {
+        var changes = new List<bool>();
+        var service = new SettingsService(_path, setStartMenu: isEnabled =>
+        {
+            changes.Add(isEnabled);
+            return true;
+        });
+        Assert.True(service.Current.ShowInStartMenu);
+
+        service.Update(settings => settings.MusicEnabled = false);
+        Assert.Empty(changes);
+
+        service.Update(settings => settings.ShowInStartMenu = false);
+        Assert.False(new SettingsService(_path).Current.ShowInStartMenu);
+
+        service.Update(settings => settings.Reset());
+        Assert.Equal([false, true], changes);
+    }
+
+    [Fact]
+    public void If_the_start_menu_shortcut_cannot_change_the_setting_goes_back()
+    {
+        var service = new SettingsService(_path, setStartMenu: _ => false);
+
+        service.Update(settings => settings.ShowInStartMenu = false);
+
+        Assert.True(service.Current.ShowInStartMenu);
+    }
+
+    [Fact]
     public void Stores_the_weather_city_and_reads_it_back()
     {
         var city = new WeatherCity("Viña del Mar", "Valparaíso", "Chile", -33.02457, -71.55183);

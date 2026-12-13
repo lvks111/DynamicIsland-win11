@@ -28,6 +28,7 @@ public partial class SettingsWindow : Window
 
         Bind(LanguageBox, s => s.Language, (s, value) => s.Language = value);
         Bind(StartupToggle, s => s.StartWithWindows, (s, value) => s.StartWithWindows = value);
+        Bind(StartMenuToggle, s => s.ShowInStartMenu, (s, value) => s.ShowInStartMenu = value);
         Bind(FullscreenBox, s => s.FullscreenMode, (s, value) => s.FullscreenMode = value);
         BindMonitors();
 

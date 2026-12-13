@@ -108,6 +108,8 @@
   <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
   <data name="LanguageSpanish" xml:space="preserve"><value>Español</value></data>
   <data name="StartWithWindowsDescription" xml:space="preserve"><value>Abre la isla al iniciar sesión.</value></data>
+  <data name="ShowInStartMenu" xml:space="preserve"><value>Mostrar en el menú Inicio</value></data>
+  <data name="ShowInStartMenuDescription" xml:space="preserve"><value>Para abrir la isla desde el buscador.</value></data>
   <data name="MonitorDescription" xml:space="preserve"><value>Dónde aparece la isla.</value></data>
   <data name="FullScreenDescription" xml:space="preserve"><value>Qué hace la isla con juegos, videos y presentaciones.</value></data>
   <data name="IslandSize" xml:space="preserve"><value>Tamaño de la isla</value></data>

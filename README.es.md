@@ -26,6 +26,10 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
 
+## Novedades de la 0.5.3
+
+- **En el menú Inicio**: la primera vez que se abre, la isla agrega su acceso directo al menú Inicio, para encontrarla desde el buscador. Si mueves la app, el acceso directo la sigue al abrirla de nuevo. Para quitarlo, desactiva **Mostrar en el menú Inicio** en Ajustes → General.
+
 ## Novedades de la 0.5.2
 
 - **La música en pausa se aparta**: tras un rato en pausa (5 minutos por defecto), la música deja la isla y vuelve a verse el clima. Reaparece al instante cuando vuelve a sonar, desde la app o el teclado, y mientras tanto la rueda sigue cambiando el volumen. Elige 1, 5 o 15 minutos, o nunca, en Ajustes → Comportamiento.
@@ -58,6 +62,8 @@ Los ajustes de las versiones anteriores se conservan.
 
 Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajustes o en el menú de la bandeja. Si después mueves la carpeta, la isla corrige sola la ruta al abrirla de nuevo.
 
+La isla también agrega un acceso directo al menú Inicio. Antes de borrar la app, desactiva **Mostrar en el menú Inicio** e **Iniciar con Windows** en los ajustes para que no quede nada suelto.
+
 ## Uso
 
 | Acción | Qué hace |
@@ -78,7 +84,7 @@ Para que se abra al iniciar sesión, activa **Iniciar con Windows** en los ajust
 
 | Sección | Qué se puede cambiar |
 |---|---|
-| General | Idioma, inicio con Windows, monitor y pantalla completa |
+| General | Idioma, inicio con Windows, acceso directo en el menú Inicio, monitor y pantalla completa |
 | Apariencia | Tamaño (80 a 130 %), separación del borde, rebote y velocidad. La isla se expande un momento para mostrar cada cambio |
 | Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, si el clic abre la app que suena, y cuándo ocultar la música en pausa |
 | Actividades | Música, volumen, micrófono, audífonos, cronómetro y temporizador, y bandeja de archivos. Las que desactives dejan de funcionar por completo, no solo se ocultan |

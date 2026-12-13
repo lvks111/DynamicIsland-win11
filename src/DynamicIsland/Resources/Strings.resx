@@ -108,6 +108,8 @@
   <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
   <data name="LanguageSpanish" xml:space="preserve"><value>Español</value></data>
   <data name="StartWithWindowsDescription" xml:space="preserve"><value>Opens the island when you sign in.</value></data>
+  <data name="ShowInStartMenu" xml:space="preserve"><value>Show in the Start menu</value></data>
+  <data name="ShowInStartMenuDescription" xml:space="preserve"><value>To open the island by searching for it.</value></data>
   <data name="MonitorDescription" xml:space="preserve"><value>Where the island appears.</value></data>
   <data name="FullScreenDescription" xml:space="preserve"><value>During games, videos and presentations.</value></data>
   <data name="IslandSize" xml:space="preserve"><value>Island size</value></data>
