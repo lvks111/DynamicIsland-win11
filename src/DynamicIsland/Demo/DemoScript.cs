@@ -31,6 +31,9 @@ public sealed class DemoScript
     private static readonly TimeSpan WarmUp = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan WheelInterval = TimeSpan.FromMilliseconds(45);
 
+    // Minutes in the real island: here it has to fit in the script.
+    private static readonly TimeSpan PausedMusicDelay = TimeSpan.FromSeconds(1.3);
+
     // Files that are "dragged" from below up to the island.
     private const double GhostStartX = -170;
     private const double GhostStartY = 260;
@@ -68,7 +71,7 @@ public sealed class DemoScript
         _backdrop = CreateBackdrop(_ghost);
 
         var controller = new IslandController(UiScheduler.After);
-        controller.Add(new MusicActivity(_media, new FakeMeter()));
+        controller.Add(new MusicActivity(_media, new FakeMeter()) { HideWhenPausedAfter = PausedMusicDelay });
         controller.Add(_volume);
         controller.Add(new HeadphonesActivity(_headphones));
         controller.Add(_timer);
@@ -121,15 +124,12 @@ public sealed class DemoScript
         At(23.4, DropFiles);
         At(26.2, _window.EndHover);
 
-        // With nothing else, the weather remains.
-        At(28.0, () =>
-        {
-            _shelf.Clear();
-            _media.Stop();
-        });
+        At(26.7, _shelf.Clear);
 
-        At(29.5, () => _window.BeginHover(onBubble: false));
-        At(32.5, _window.EndHover);
+        // Paused, the music steps aside and the weather remains.
+        At(27.5, _media.Pause);
+        At(30.2, () => _window.BeginHover(onBubble: false));
+        At(32.8, _window.EndHover);
 
         // Ends with the pill of the beginning, so that the loop has no cut.
         At(34.0, () =>
@@ -140,6 +140,7 @@ public sealed class DemoScript
                 return;
             }
 
+            _media.Stop();
             _volumeControl.Reset();
             _headphones.Reset();
             Play();
@@ -319,6 +320,8 @@ public sealed class DemoScript
 
         public void Play(NowPlaying song, TimeSpan position, TimeSpan duration) =>
             Publish(song with { Timeline = new MediaTimeline(position, duration, DateTimeOffset.Now) });
+
+        public void Pause() => Publish(Current is { } song ? song with { IsPlaying = false } : null);
 
         public void Stop() => Publish(null);
 

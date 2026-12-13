@@ -8,7 +8,7 @@
 
 The iPhone's Dynamic Island at the top of your monitor: a black pill that shows what is going on and changes shape with spring animations.
 
-![DynamicIsland demo: music, song change, volume, headphones, timer in the bubble, file shelf and weather](docs/demo.gif)
+![DynamicIsland demo: music, song change, volume, headphones, timer in the bubble, file shelf, and paused music giving way to the weather](docs/demo.gif)
 
 ## Features
 

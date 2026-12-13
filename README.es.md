@@ -8,7 +8,7 @@
 
 La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja, bandeja de archivos y clima](docs/demo.es.gif)
+![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja, bandeja de archivos, y la música en pausa que da paso al clima](docs/demo.es.gif)
 
 ## Funciones
 
