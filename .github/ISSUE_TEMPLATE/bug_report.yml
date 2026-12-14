@@ -35,7 +35,7 @@ body:
     attributes:
       label: DynamicIsland version
       description: It is in Settings → About.
-      placeholder: 0.5.3
+      placeholder: 0.6.0
     validations:
       required: true
   - type: dropdown

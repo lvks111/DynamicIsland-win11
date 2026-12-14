@@ -77,6 +77,7 @@
                     VerticalAlignment="Top"
                     Background="#000000"
                     UseLayoutRounding="False">
+                <Grid>
                 <!-- Dot of the indicator, over any activity. -->
                 <Ellipse x:Name="IndicatorDot"
                          Width="{x:Static local:IslandMetrics.IndicatorSize}"
@@ -91,6 +92,20 @@
                         <ScaleTransform ScaleX="0.3" ScaleY="0.3" />
                     </Ellipse.RenderTransform>
                 </Ellipse>
+
+                <!-- Small icons of what stays on, like the muted microphone, on the compact pill. -->
+                <StackPanel x:Name="StatusIcons"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            IsHitTestVisible="False"
+                            Opacity="0"
+                            RenderTransformOrigin="0.5,0.5">
+                    <StackPanel.RenderTransform>
+                        <ScaleTransform ScaleX="0.3" ScaleY="0.3" />
+                    </StackPanel.RenderTransform>
+                </StackPanel>
+                </Grid>
             </Border>
 
             <!-- The content has its final size from the beginning and the pill uncovers it:

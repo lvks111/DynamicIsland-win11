@@ -55,6 +55,8 @@ public partial class IslandWindow : Window
     private ActivityLayer? _indicatorRowLayer;
     private IslandIndicator? _indicator;
     private bool _isDotVisible;
+    private IReadOnlyList<StatusIcon> _statusIcons = [];
+    private bool _areStatusIconsVisible;
     private IslandShape _shape = IslandMetrics.Compact;
     private IslandAppearance _appearance = IslandAppearance.Default;
 
@@ -271,6 +273,38 @@ public partial class IslandWindow : Window
         {
             IndicatorDot.Fill = new SolidColorBrush(indicator.Color);
             _indicatorText.Text = indicator.Text;
+        }
+
+        UpdateIsland();
+    }
+
+    /// <summary>Small icons on the compact pill, next to the dot of the indicator. Empty to remove them.</summary>
+    public void SetStatusIcons(IReadOnlyList<StatusIcon> icons)
+    {
+        if (icons.SequenceEqual(_statusIcons))
+            return;
+
+        _statusIcons = icons.ToArray();
+
+        // When removed, they stay while they fade out.
+        if (icons.Count > 0)
+        {
+            StatusIcons.Children.Clear();
+
+            foreach (StatusIcon icon in icons)
+            {
+                var glyph = new TextBlock
+                {
+                    Text = icon.Glyph,
+                    FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+                    FontSize = IslandMetrics.StatusIconSize,
+                    Foreground = new SolidColorBrush(icon.Color),
+                    Width = IslandMetrics.StatusIconSpace,
+                    TextAlignment = TextAlignment.Center,
+                };
+                System.Windows.Automation.AutomationProperties.SetName(glyph, icon.Name);
+                StatusIcons.Children.Add(glyph);
+            }
         }
 
         UpdateIsland();
@@ -552,6 +586,7 @@ public partial class IslandWindow : Window
         ActivityLayer? indicatorRow = showsExpandedContent && _indicator is not null ? _indicatorLayer : null;
         bool showsOnlyIndicator = _isExpanded && activity is null && _indicator is not null;
         bool isDotVisible = _indicator is not null && !showsExpandedContent && !showsOnlyIndicator;
+        bool areStatusIconsVisible = _statusIcons.Count > 0 && !showsExpandedContent && !showsOnlyIndicator && !isExpanded;
 
         ActivityLayer? layer = null;
         IslandShape shape = _isExpanded ? IslandMetrics.CompactHover : IslandMetrics.Compact;
@@ -567,6 +602,10 @@ public partial class IslandWindow : Window
             if (isDotVisible)
                 shape = shape with { Width = shape.Width + IslandMetrics.IndicatorSpace };
         }
+
+        // The content is centered: to free room on the right, the pill grows on both sides.
+        if (areStatusIconsVisible)
+            shape = shape with { Width = shape.Width + 2 * IslandMetrics.StatusIconSpace * _statusIcons.Count };
 
         if (showsOnlyIndicator)
         {
@@ -601,6 +640,16 @@ public partial class IslandWindow : Window
         {
             _isDotVisible = isDotVisible;
             ContentTransitions.Pop(IndicatorDot, isDotVisible);
+        }
+
+        Thickness iconsMargin = IslandMetrics.StatusIconsMargin;
+        StatusIcons.Margin = new Thickness(0, (shape.Height > 0 ? Math.Min(shape.Height, IslandMetrics.Compact.Height) : 0) / 2 - IslandMetrics.StatusIconSize / 2 - 1,
+            iconsMargin.Right + (isDotVisible ? IslandMetrics.IndicatorSize + IslandMetrics.IndicatorMargin.Right : 0), 0);
+
+        if (areStatusIconsVisible != _areStatusIconsVisible)
+        {
+            _areStatusIconsVisible = areStatusIconsVisible;
+            ContentTransitions.Pop(StatusIcons, areStatusIconsVisible);
         }
 
         if (shape != _shape)

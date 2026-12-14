@@ -57,6 +57,9 @@ public sealed class DemoScript
     private readonly IslandWindow _window;
     private readonly ScreenCoordinator _screen;
     private readonly NowPlaying _firstSong = CreateSong("Midnight Drive", "Neon Coast", DrawSunsetCover());
+    private readonly FakeMicrophone _microphone = new();
+    private readonly FakeTheme _theme = new();
+    private readonly ControlCenterActivity _controlCenter;
     private readonly NowPlaying _secondSong = CreateSong("Ocean Lights", "Saltwater", DrawOceanCover());
 
     public DemoScript(bool isLooping)
@@ -77,6 +80,20 @@ public sealed class DemoScript
         controller.Add(_timer);
         controller.Add(_shelfActivity);
         controller.Add(_dropZone);
+
+        var notice = new NoticeActivity();
+        _controlCenter = new ControlCenterActivity(new ControlCenterServices
+        {
+            Stopwatch = new StopwatchActivity(TimeProvider.System, UiScheduler.After),
+            Timer = _timer,
+            Microphone = _microphone,
+            Theme = _theme,
+            Power = new FakePower(),
+            KeepAwake = new KeepAwake(_ => true, UiScheduler.After, TimeProvider.System),
+            Notify = notice.Show,
+        });
+        controller.Add(_controlCenter);
+        controller.Add(notice);
         controller.Add(new WeatherActivity(new FakeWeather(), new FakeTime()) { ShowsTemperature = true });
 
         // The real mouse must not alter the script.
@@ -131,8 +148,16 @@ public sealed class DemoScript
         At(30.2, () => _window.BeginHover(onBubble: false));
         At(32.8, _window.EndHover);
 
+        // The control center, as if right-clicked: dark mode and the microphone.
+        At(34.0, _controlCenter.Toggle);
+        At(35.4, () => _controlCenter.Press(ControlCenterButton.DarkMode));
+        At(36.6, () => _controlCenter.Press(ControlCenterButton.MuteMicrophone));
+        At(39.4, _controlCenter.Close);
+        At(39.9, () => _window.SetStatusIcons([new StatusIcon("\uF781", Color.FromRgb(0xFF, 0x45, 0x3A), "")]));
+
         // Ends with the pill of the beginning, so that the loop has no cut.
-        At(34.0, () =>
+        At(42.5, () => _window.SetStatusIcons([]));
+        At(43.5, () =>
         {
             if (!_isLooping)
             {
@@ -141,6 +166,8 @@ public sealed class DemoScript
             }
 
             _media.Stop();
+            _microphone.Reset();
+            _theme.Reset();
             _volumeControl.Reset();
             _headphones.Reset();
             Play();
@@ -311,6 +338,49 @@ public sealed class DemoScript
     }
 
     private static SolidColorBrush Brush(byte red, byte green, byte blue) => new(Color.FromRgb(red, green, blue));
+
+    private sealed class FakeMicrophone : IMicrophoneMute
+    {
+        public bool IsAvailable => true;
+        public bool IsMuted { get; private set; }
+
+        public event EventHandler? Changed;
+
+        public void SetMuted(bool isMuted)
+        {
+            IsMuted = isMuted;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void Reset() => SetMuted(false);
+    }
+
+    private sealed class FakeTheme : IThemeMode
+    {
+        public bool IsDark { get; private set; }
+
+        public event EventHandler? Changed;
+
+        public void SetDark(bool isDark)
+        {
+            IsDark = isDark;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void Reset() => SetDark(false);
+    }
+
+    private sealed class FakePower : IPowerModes
+    {
+        private static readonly PowerMode Balanced = new(PowerModeKind.Overlay, PowerModeService.BalancedOverlay, Localizer.Current.Get("PowerBalanced"));
+
+        public PowerMode? Current => Balanced;
+        public PowerMode? Performance => null;
+
+        public IReadOnlyList<PowerMode> List() => [Balanced];
+
+        public bool Set(PowerMode mode) => true;
+    }
 
     private sealed class FakeMedia : IMediaSource
     {

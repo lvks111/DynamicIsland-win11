@@ -10,7 +10,7 @@ public sealed class SpringButton : Button
 {
     // As a percentage, because the spring's resting thresholds don't work for values as small as 0.88.
     private const double NormalPercent = 100;
-    private const double PressedPercent = 88;
+    private const double DefaultPressedPercent = 88;
 
     private readonly ScaleTransform _scale = new();
     private readonly Spring _spring = new(NormalPercent, response: 0.25, dampingRatio: 0.6);
@@ -23,6 +23,9 @@ public sealed class SpringButton : Button
         RenderTransformOrigin = new Point(0.5, 0.5);
         _runner = new SpringRunner(ApplyScale, _spring);
     }
+
+    /// <summary>Size while pressed, as a percentage.</summary>
+    public double PressedPercent { get; set; } = DefaultPressedPercent;
 
     protected override void OnIsPressedChanged(DependencyPropertyChangedEventArgs e)
     {

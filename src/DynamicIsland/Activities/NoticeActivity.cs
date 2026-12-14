@@ -30,6 +30,9 @@ public sealed class NoticeActivity : IIslandActivity
     public FrameworkElement CreateExpandedView() => CreateView();
     public FrameworkElement CreateBubbleView() => CreateView();
 
+    // Below the control center, instead of covering it.
+    public FrameworkElement CreateRowView() => CreateView();
+
     private TextBlock CreateView()
     {
         var view = new TextBlock

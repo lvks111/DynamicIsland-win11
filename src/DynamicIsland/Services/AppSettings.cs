@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DynamicIsland.Activities;
 using DynamicIsland.Models;
 
 namespace DynamicIsland.Services;
@@ -84,6 +85,17 @@ public sealed class AppSettings
     /// <summary>Whether an item leaves the file shelf after dropping it in another app.</summary>
     public bool ShelfRemoveAfterDrag { get; set; } = true;
 
+    // Control center: the buttons that appear, in their order.
+    public List<ControlCenterButton> ControlCenterButtons { get; set; } = [.. Enum.GetValues<ControlCenterButton>()];
+
+    // Game mode. It only works with its button in the control center.
+    public bool GameModeAutomatic { get; set; } = true;
+    public bool GameModeBoostsPower { get; set; } = true;
+    public bool GameModeSilencesNotices { get; set; } = true;
+
+    /// <summary>Process names that are never games, even full screen.</summary>
+    public List<string> GameModeExclusions { get; set; } = [.. GameRules.DefaultExclusions];
+
     // Weather.
 
     /// <summary>When off, there are no network requests at all.</summary>
@@ -110,6 +122,13 @@ public sealed class AppSettings
 
         if (!Enum.IsDefined(HidePausedMusic))
             HidePausedMusic = PausedMusicHide.FiveMinutes;
+
+        ControlCenterButtons = (ControlCenterButtons ?? []).Where(Enum.IsDefined).Distinct().ToList();
+        GameModeExclusions = (GameModeExclusions ?? [])
+            .Select(name => GameRules.Normalize(name ?? ""))
+            .Where(name => name.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         if (WeatherCity is not { Name.Length: > 0, Latitude: >= -90 and <= 90, Longitude: >= -180 and <= 180 })
             WeatherCity = WeatherCity.Default;

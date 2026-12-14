@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
+using DynamicIsland.Activities;
 using DynamicIsland.Native;
 using DynamicIsland.Services;
 
@@ -55,6 +57,17 @@ public partial class SettingsWindow : Window
         Bind(WeatherToggle, s => s.WeatherEnabled, (s, value) => s.WeatherEnabled = value);
         Bind(RainToggle, s => s.RainAlertEnabled, (s, value) => s.RainAlertEnabled = value);
         Bind(TemperatureToggle, s => s.ShowTemperature, (s, value) => s.ShowTemperature = value);
+
+        _readers.Add(FillControlCenter);
+        Bind(GameAutoToggle, s => s.GameModeAutomatic, (s, value) => s.GameModeAutomatic = value);
+        Bind(GameBoostToggle, s => s.GameModeBoostsPower, (s, value) => s.GameModeBoostsPower = value);
+        Bind(GameQuietToggle, s => s.GameModeSilencesNotices, (s, value) => s.GameModeSilencesNotices = value);
+        _readers.Add(s =>
+        {
+            // While typing, what was written isn't replaced.
+            if (!ExclusionsBox.IsKeyboardFocusWithin)
+                ExclusionsBox.Text = string.Join(Environment.NewLine, s.GameModeExclusions);
+        });
         CityBox.Search = weather.SearchCitiesAsync;
         CityBox.CityChanged += () => Write(s => s.WeatherCity = CityBox.City);
         _readers.Add(s => CityBox.City = s.WeatherCity);
@@ -69,6 +82,11 @@ public partial class SettingsWindow : Window
             ShelfRemoveRow.IsEnabled = s.ShelfEnabled;
             HidePausedRow.IsEnabled = s.MusicEnabled;
             CityRow.IsEnabled = RainRow.IsEnabled = TemperatureRow.IsEnabled = s.WeatherEnabled;
+
+            bool hasGameMode = s.ControlCenterButtons.Contains(ControlCenterButton.GameMode);
+            GameModeNote.Visibility = hasGameMode ? Visibility.Collapsed : Visibility.Visible;
+            GameAutoRow.IsEnabled = GameBoostRow.IsEnabled = GameQuietRow.IsEnabled = hasGameMode;
+            GameExclusionsRow.IsEnabled = ExclusionsBox.IsEnabled = hasGameMode && s.GameModeAutomatic;
         });
 
         Navigation.SelectedIndex = 0;
@@ -158,6 +176,84 @@ public partial class SettingsWindow : Window
             MonitorBox.ItemsSource = options;
 
         MonitorBox.SelectedItem = options.First(option => option.IsChosen);
+    }
+
+    /// <summary>One row per button: the ones that appear first, in their order, and then the hidden ones.</summary>
+    private void FillControlCenter(AppSettings settings)
+    {
+        List<ControlCenterButton> shown = settings.ControlCenterButtons;
+        IEnumerable<ControlCenterButton> all = shown.Concat(Enum.GetValues<ControlCenterButton>().Except(shown));
+
+        ControlCenterRows.Children.Clear();
+
+        foreach (ControlCenterButton button in all)
+        {
+            int index = shown.IndexOf(button);
+            var toggle = new CheckBox { IsChecked = index >= 0, Margin = new Thickness(12, 0, 0, 0) };
+            toggle.Click += (_, _) => Write(s =>
+            {
+                s.ControlCenterButtons.Remove(button);
+
+                if (toggle.IsChecked == true)
+                    s.ControlCenterButtons.Add(button);
+            });
+
+            var row = new SettingRow
+            {
+                Title = ControlCenterActivity.Name(button),
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Children =
+                    {
+                        MoveButton("\uE70E", "MoveUp", button, -1, index > 0),
+                        MoveButton("\uE70D", "MoveDown", button, 1, index >= 0 && index < shown.Count - 1),
+                        toggle,
+                    },
+                },
+            };
+            System.Windows.Automation.AutomationProperties.SetName(toggle, row.Title);
+            ControlCenterRows.Children.Add(row);
+        }
+    }
+
+    private Button MoveButton(string glyph, string nameKey, ControlCenterButton button, int offset, bool isEnabled)
+    {
+        var move = new Button
+        {
+            Style = (Style)FindResource("PlainButton"),
+            Content = glyph,
+            FontFamily = (System.Windows.Media.FontFamily)FindResource("Icons"),
+            FontSize = 12,
+            Width = 36,
+            Margin = new Thickness(4, 0, 0, 0),
+            IsEnabled = isEnabled,
+        };
+        System.Windows.Automation.AutomationProperties.SetName(move, $"{Localizer.Current.Get(nameKey)}: {ControlCenterActivity.Name(button)}");
+        move.Click += (_, _) => Write(s =>
+        {
+            int index = s.ControlCenterButtons.IndexOf(button);
+            int target = index + offset;
+
+            if (index < 0 || target < 0 || target >= s.ControlCenterButtons.Count)
+                return;
+
+            (s.ControlCenterButtons[index], s.ControlCenterButtons[target]) = (s.ControlCenterButtons[target], s.ControlCenterButtons[index]);
+        });
+        return move;
+    }
+
+    private void ExclusionsBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        List<string> names = ExclusionsBox.Text.Split('\n').Select(line => line.Trim()).ToList();
+        Write(s => s.GameModeExclusions = names);
+        Refresh();
+    }
+
+    private void RestoreExclusionsButton_Click(object sender, RoutedEventArgs e)
+    {
+        Write(s => s.GameModeExclusions = [.. GameRules.DefaultExclusions]);
+        Refresh();
     }
 
     private void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)

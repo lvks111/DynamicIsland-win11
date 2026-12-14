@@ -8,7 +8,7 @@
 
 The iPhone's Dynamic Island at the top of your monitor: a black pill that shows what is going on and changes shape with spring animations.
 
-![DynamicIsland demo: music, song change, volume, headphones, timer in the bubble, file shelf, and paused music giving way to the weather](docs/demo.gif)
+![DynamicIsland demo: music, song change, volume, headphones, timer in the bubble, file shelf, and paused music giving way to the weather, and the control center](docs/demo.gif)
 
 ## Features
 
@@ -16,15 +16,29 @@ The iPhone's Dynamic Island at the top of your monitor: a black pill that shows 
 - **Volume with the wheel**: turn the wheel over the island to change the volume; middle-click to mute. Using the volume keys shows a notice on the island.
 - **Headphone battery**: when you connect Bluetooth headphones, their name appears with a battery ring; the island also tells you when they disconnect and when they drop to 20% and 10%. With music playing, the battery is shown next to the controls too. With AirPods it shows each earbud and the case, and whether they are charging. Headphones that don't report their battery are shown without a percentage.
 - **Microphone indicator**: an orange dot when an app is using the microphone, with its name when you hover.
-- **Stopwatch and timer**: start them from the island (right-click) or from the system tray. If there is music, they go to a bubble next to the island; when the timer ends, the island expands, pulses and plays an alarm.
+- **Stopwatch and timer**: start them from the control center (right-click) or from the system tray. If there is music, they go to a bubble next to the island; when the timer ends, the island expands, pulses and plays an alarm.
 - **Interactive bubble**: hover over the bubble to see its activity in full, or click to pin it.
 - **File shelf**: drag files, folders, text, links or browser images to the island to keep them at hand (up to 12), and drag them to another app later. The list survives restarts.
 - **Weather**: when the island is empty, hover to see the temperature, the high and low of the day, and the next 4 hours. It warns you if it is going to rain within the hour. Choose your city in the settings.
+- **Control center**: right-click the island for round buttons, like on the iPhone: mute the microphone, audio output, power mode, keep awake, dark mode, game mode, stopwatch and timer. Choose which ones appear and in what order.
+- **Game mode**: when a game goes full screen, it switches to best performance and silences the notices you don't need; 10 seconds after you leave the game, everything goes back to how it was.
 - **Full screen**: it hides during full-screen games, videos and presentations, and only comes back for alerts (configurable).
 - **Multiple monitors**: on the primary one, pinned to one, or following the active window. It stays sharp on monitors with different scales.
 - **English and Spanish**: in the language of Windows, or in the one you choose.
 - **Settings**: a window to choose the size of the island, its animation, its delays and which activities to use, with every change visible right away.
 - **Lightweight**: it doesn't take the focus from the active window, and it uses no CPU when there is nothing to show.
+
+## What's new in 0.6.0
+
+- **Control center**: right-click now turns the island into a grid of round buttons. White means on, gray means off.
+  - **Mute microphone**: mutes the default microphone. While it is muted, the island shows a small red crossed-out microphone. If you mute it from another app, the button follows.
+  - **Audio output**: lists the active speakers, headphones and monitors, and makes the one you choose the default.
+  - **Power**: cycles through Best efficiency, Balanced and Best performance (or through your power plans, if the PC has no power modes).
+  - **Keep awake**: keeps the screen on and the PC from sleeping, with no limit or for 1, 2 or 4 hours (the arrow next to the button). A cup on the island tells you it is on.
+  - **Dark mode**: switches Windows between dark and light.
+  - **Game mode**, **Stopwatch** and **Timer**.
+- **Game mode**: it turns on by itself when a game goes full screen (browsers, video players and PowerPoint don't count, and you can edit that list). It switches to best performance and silences the weather, rain, headphone and song notices; the timer alert and low battery still show. It turns off 10 seconds after you leave the game, so an Alt+Tab doesn't stop it, and puts the previous power mode back, even if the island was closed or crashed in between.
+- **Two new sections in Settings**: **Control center**, to choose the buttons and their order, and **Game mode**. The buttons you turn off use nothing.
 
 ## What's new in 0.5.3
 
@@ -70,7 +84,7 @@ The island also adds a shortcut to the Start menu. Before deleting the app, turn
 |---|---|
 | Hover | Expands the island: music controls, stopwatch or timer buttons, or the weather if there is nothing else |
 | Click the song | Brings the app that is playing to the front |
-| Right-click | Opens the launcher: stopwatch or timer (1, 5, 10, 25 min, or a custom time with the wheel) |
+| Right-click | Opens the control center; right-click again, or move the mouse away, to close it. The timer button offers 1, 5, 10, 25 min, or a custom time with the wheel |
 | Mouse wheel | Turns the volume up or down |
 | Middle-click | Mutes or unmutes |
 | Hover over the bubble | Shows the activity in the bubble in full; click to pin it |
@@ -88,6 +102,8 @@ The island also adds a shortcut to the Start menu. Before deleting the app, turn
 | Appearance | Size (80 to 130%), distance from the edge, bounce and speed. The island expands for a moment to show each change |
 | Behavior | Delays to expand and collapse, wheel and volume step, whether a click opens the app that is playing, and when to hide paused music |
 | Activities | Music, volume, microphone, headphones, stopwatch and timer, and file shelf. The ones you turn off stop working completely, they aren't just hidden |
+| Control center | Which buttons appear and in what order |
+| Game mode | Turn on automatically, best performance, silence notices, and the apps that are not games |
 | Weather | Whether to show it, city, rain warning and temperature always visible |
 | About | Version, repository, log folder and restoring the defaults |
 
@@ -128,7 +144,7 @@ flowchart LR
         Volume[Volume]
         Headphones[Headphones]
         Timers[Stopwatch and timer]
-        Alert[Alert and launcher]
+        Alert[Alert and control center]
         Shelf[File shelf]
         Forecast[Weather and rain warning]
     end
@@ -182,16 +198,16 @@ The texts are in `src/DynamicIsland/Resources`: `Strings.resx` (English) and `St
 
 ## Recording the demo
 
-The GIF records itself, with fake data, the real animations and the texts in the language of Windows. `--demo` plays a 34-second sequence over a plain background, without using the computer's music, volume or microphone; `--demo-loop` repeats it until a click or a key press.
+The GIF records itself, with fake data, the real animations and the texts in the language of Windows. `--demo` plays a 43.5-second sequence over a plain background, without using the computer's music, volume or microphone; `--demo-loop` repeats it until a click or a key press.
 
 ```powershell
 dotnet run --project src/DynamicIsland -c Release -- --demo-loop
 
 # In another terminal, with ffmpeg and a 1920x1080 monitor at 100%:
-ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 72 -i desktop -c:v libx264rgb -qp 0 demo.mkv
+ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 90 -i desktop -c:v libx264rgb -qp 0 demo.mkv
 
 # -ss: the second when a full pass starts.
-ffmpeg -ss 35.3 -t 34 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
+ffmpeg -ss 44.8 -t 43.5 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.gif
 ```
 
 ## License

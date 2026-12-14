@@ -176,6 +176,47 @@
   <data name="RestoreMenu" xml:space="preserve"><value>Restore…</value></data>
   <data name="Restore" xml:space="preserve"><value>Restore</value></data>
 
+  <!-- Control center and game mode -->
+  <data name="ControlCenter" xml:space="preserve"><value>Control center</value></data>
+  <data name="ControlCenterDescription" xml:space="preserve"><value>Right-click the island to open it. Choose which buttons appear and in what order. A button you turn off uses nothing.</value></data>
+  <data name="MuteMicrophone" xml:space="preserve"><value>Mute microphone</value></data>
+  <data name="AudioOutput" xml:space="preserve"><value>Audio output</value></data>
+  <data name="PowerMode" xml:space="preserve"><value>Power mode</value></data>
+  <data name="KeepAwake" xml:space="preserve"><value>Keep awake</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="GameMode" xml:space="preserve"><value>Game mode</value></data>
+  <data name="MicrophoneMutedCaption" xml:space="preserve"><value>Muted</value></data>
+  <data name="OutputCaption" xml:space="preserve"><value>Output</value></data>
+  <data name="PowerCaption" xml:space="preserve"><value>Power</value></data>
+  <data name="KeepAwakeCaption" xml:space="preserve"><value>Keep awake</value></data>
+  <data name="KeepAwakeUntil" xml:space="preserve"><value>Until {0}</value></data>
+  <data name="KeepAwakeFor" xml:space="preserve"><value>Keep awake for a while</value></data>
+  <data name="KeepAwakeIndefinite" xml:space="preserve"><value>No limit</value></data>
+  <data name="HourShort" xml:space="preserve"><value>h</value></data>
+  <data name="DarkModeCaption" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="MicrophoneMuted" xml:space="preserve"><value>Microphone muted</value></data>
+  <data name="MicrophoneUnmuted" xml:space="preserve"><value>Microphone on</value></data>
+  <data name="NoOutputs" xml:space="preserve"><value>No output devices</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="PowerEfficiency" xml:space="preserve"><value>Best efficiency</value></data>
+  <data name="PowerBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="PowerPerformance" xml:space="preserve"><value>Best performance</value></data>
+  <data name="PowerPlan" xml:space="preserve"><value>Power plan</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="GameModeNeedsButton" xml:space="preserve"><value>Add the Game mode button in Control center to use it.</value></data>
+  <data name="GameModeAutomatic" xml:space="preserve"><value>Turn on automatically</value></data>
+  <data name="GameModeAutomaticDescription" xml:space="preserve"><value>When a game is full screen. It turns off 10 seconds after leaving it.</value></data>
+  <data name="GameModeBoost" xml:space="preserve"><value>Best performance</value></data>
+  <data name="GameModeBoostDescription" xml:space="preserve"><value>Switches the power mode while playing, and puts the previous one back afterwards.</value></data>
+  <data name="GameModeQuiet" xml:space="preserve"><value>Silence notices</value></data>
+  <data name="GameModeQuietDescription" xml:space="preserve"><value>Weather, rain, headphone connections and song changes. The timer alert and low battery still show.</value></data>
+  <data name="GameModeExclusions" xml:space="preserve"><value>Not games</value></data>
+  <data name="GameModeExclusionsDescription" xml:space="preserve"><value>Apps that never turn it on, even full screen. One per line, by process name.</value></data>
+  <data name="RestoreList" xml:space="preserve"><value>Restore list</value></data>
+
   <!-- Demo -->
   <data name="DemoPhoto" xml:space="preserve"><value>Photo</value></data>
   <data name="DemoNote" xml:space="preserve"><value>Ideas</value></data>

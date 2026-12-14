@@ -40,6 +40,9 @@ public sealed class HeadphonesActivity : IIslandActivity
 
     public bool IsDisconnected => _notice == HeadphonesChange.Disconnected;
 
+    /// <summary>Without connection notices, for example during a game. The low battery still shows.</summary>
+    public bool SilencesConnections { get; set; }
+
     /// <summary>The last one that connected and still is; null if there is none.</summary>
     public Headphones? Current => _source.Connected.LastOrDefault();
 
@@ -65,7 +68,7 @@ public sealed class HeadphonesActivity : IIslandActivity
     private void OnSourceChanged(HeadphonesChange change, Headphones device)
     {
         bool isRunningLow = UpdateWatch(change, device);
-        bool isNotice = isRunningLow || change is HeadphonesChange.Connected or HeadphonesChange.Disconnected;
+        bool isNotice = isRunningLow || (!SilencesConnections && change is HeadphonesChange.Connected or HeadphonesChange.Disconnected);
 
         if (isNotice)
         {

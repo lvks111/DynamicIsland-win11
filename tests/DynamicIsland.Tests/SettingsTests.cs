@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
+using DynamicIsland.Activities;
 using DynamicIsland.Models;
 using DynamicIsland.Services;
 
@@ -235,6 +236,40 @@ public sealed class SettingsTests : IDisposable
         service.Update(settings => settings.ShowInStartMenu = false);
 
         Assert.True(service.Current.ShowInStartMenu);
+    }
+
+    [Fact]
+    public void A_file_from_before_the_control_center_gets_every_button_and_game_mode_on()
+    {
+        File.WriteAllText(_path, Version1);
+
+        AppSettings settings = new SettingsService(_path).Current;
+
+        Assert.Equal(Enum.GetValues<ControlCenterButton>(), settings.ControlCenterButtons);
+        Assert.True(settings is { GameModeAutomatic: true, GameModeBoostsPower: true, GameModeSilencesNotices: true });
+        Assert.Contains("chrome", settings.GameModeExclusions);
+    }
+
+    [Fact]
+    public void Keeps_the_order_of_the_buttons_and_drops_repeated_or_unknown_ones()
+    {
+        File.WriteAllText(_path, """{ "SchemaVersion": 2, "ControlCenterButtons": ["Timer", "DarkMode", "Timer"] }""");
+        Assert.Equal([ControlCenterButton.Timer, ControlCenterButton.DarkMode], new SettingsService(_path).Current.ControlCenterButtons);
+
+        File.WriteAllText(_path, """{ "SchemaVersion": 2, "ControlCenterButtons": ["Timer", "Teleport"], "IslandSize": 115 }""");
+        AppSettings settings = new SettingsService(_path).Current;
+        Assert.Equal(115, settings.IslandSize);
+        Assert.Equal(Enum.GetValues<ControlCenterButton>(), settings.ControlCenterButtons);
+    }
+
+    [Fact]
+    public void Cleans_up_the_list_of_apps_that_are_not_games()
+    {
+        var service = new SettingsService(_path);
+
+        service.Update(settings => settings.GameModeExclusions = ["  obs64.exe ", "", "OBS64", "vlc"]);
+
+        Assert.Equal(["obs64", "vlc"], new SettingsService(_path).Current.GameModeExclusions);
     }
 
     [Fact]

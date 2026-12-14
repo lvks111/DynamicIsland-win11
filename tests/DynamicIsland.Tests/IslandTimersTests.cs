@@ -12,7 +12,7 @@ public class IslandTimersTests
     private readonly StopwatchActivity _stopwatch;
     private readonly TimerActivity _timer;
     private readonly TimerAlertActivity _alert;
-    private readonly LauncherActivity _launcher;
+    private readonly ControlCenterActivity _launcher;
     private readonly IslandController _controller;
 
     public IslandTimersTests()
@@ -20,7 +20,7 @@ public class IslandTimersTests
         _stopwatch = new StopwatchActivity(_clock, _clock.Schedule);
         _timer = new TimerActivity(_clock, _clock.Schedule);
         _alert = new TimerAlertActivity(_timer, _sound, _clock.Schedule);
-        _launcher = new LauncherActivity(_stopwatch, _timer);
+        _launcher = new ControlCenterActivity(new ControlCenterServices { Stopwatch = _stopwatch, Timer = _timer });
 
         _controller = new IslandController(_clock.Schedule);
 
@@ -88,7 +88,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void The_launcher_does_not_cover_the_alert()
+    public void The_control_center_does_not_cover_the_alert()
     {
         Finish();
         _launcher.Toggle();
@@ -160,7 +160,7 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void The_launcher_covers_the_music_and_closes_with_another_click()
+    public void The_control_center_covers_the_music_and_closes_with_another_click()
     {
         _music.Set(true);
 
@@ -172,10 +172,10 @@ public class IslandTimersTests
     }
 
     [Fact]
-    public void Choosing_in_the_launcher_closes_it()
+    public void Choosing_a_timer_or_the_stopwatch_closes_the_control_center()
     {
         _launcher.Toggle();
-        _launcher.StartStopwatch();
+        _launcher.Press(ControlCenterButton.Stopwatch);
         AssertShowing(_stopwatch, null);
 
         _launcher.Toggle();

@@ -8,7 +8,7 @@
 
 La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora negra que muestra lo que está pasando y se transforma con animaciones de resorte.
 
-![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja, bandeja de archivos, y la música en pausa que da paso al clima](docs/demo.es.gif)
+![Demo de DynamicIsland: música, cambio de canción, volumen, audífonos, temporizador en la burbuja, bandeja de archivos, y la música en pausa que da paso al clima, y el centro de control](docs/demo.es.gif)
 
 ## Funciones
 
@@ -16,15 +16,29 @@ La Dynamic Island del iPhone, en la parte superior de tu monitor: una píldora n
 - **Volumen con la rueda**: gira la rueda sobre la isla para cambiar el volumen; clic del medio para silenciar. Al usar las teclas de volumen aparece un aviso en la isla.
 - **Batería de los audífonos**: al conectar unos audífonos Bluetooth aparece su nombre y un anillo con la batería; avisa al desconectarse y al bajar a 20 % y a 10 %. Con música, la batería también se ve junto a los controles. Con AirPods muestra cada auricular y el estuche, y si se están cargando. Si los audífonos no informan su batería, se muestran sin porcentaje.
 - **Indicador de micrófono**: un punto naranja cuando una app usa el micrófono, con su nombre al pasar el mouse.
-- **Cronómetro y temporizador**: se inician desde la isla (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
+- **Cronómetro y temporizador**: se inician desde el centro de control (clic derecho) o desde la bandeja. Si hay música, se van a una burbuja al lado de la isla; al terminar el temporizador, la isla se expande, late y suena una alarma.
 - **Burbuja interactiva**: pasa el mouse por la burbuja para ver su actividad en grande, o haz clic para dejarla fija.
 - **Bandeja de archivos**: arrastra archivos, carpetas, texto, links o imágenes del navegador a la isla para dejarlos a mano (hasta 12), y arrástralos después a otra app. La lista sobrevive a los reinicios.
 - **Clima**: con la isla vacía, pasa el mouse para ver la temperatura, la máxima y la mínima del día, y las próximas 4 horas. Avisa si va a llover en la próxima hora. La ciudad se elige en los ajustes.
+- **Centro de control**: clic derecho en la isla para ver botones redondos, como en el iPhone: silenciar el micrófono, salida de audio, modo de energía, mantener despierto, modo oscuro, modo juego, cronómetro y temporizador. Elige cuáles aparecen y en qué orden.
+- **Modo juego**: cuando un juego pasa a pantalla completa, cambia a mejor rendimiento y silencia los avisos que sobran; 10 segundos después de salir del juego, todo vuelve a como estaba.
 - **Pantalla completa**: se oculta con juegos, videos y presentaciones en pantalla completa, y reaparece solo para las alertas (configurable).
 - **Varios monitores**: en el principal, fija en uno, o siguiendo a la ventana activa. Se ve nítida en monitores con escalas distintas.
 - **Inglés y español**: en el idioma de Windows, o en el que elijas.
 - **Ajustes**: una ventana para elegir el tamaño de la isla, su animación, sus esperas y qué actividades usar, con cada cambio a la vista al instante.
 - **Liviana**: no roba el foco a la ventana activa y no consume CPU cuando no hay nada que mostrar.
+
+## Novedades de la 0.6.0
+
+- **Centro de control**: el clic derecho ahora transforma la isla en una cuadrícula de botones redondos. Blanco es encendido y gris, apagado.
+  - **Silenciar micrófono**: silencia el micrófono predeterminado. Mientras está silenciado, la isla muestra un pequeño micrófono tachado en rojo. Si lo silencias desde otra app, el botón lo refleja.
+  - **Salida de audio**: muestra los parlantes, audífonos y monitores activos, y deja como predeterminado el que elijas.
+  - **Energía**: alterna entre Mejor eficiencia, Equilibrado y Mejor rendimiento (o entre tus planes de energía, si el PC no tiene modos de energía).
+  - **Mantener despierto**: mantiene la pantalla encendida y el PC sin suspenderse, sin límite o por 1, 2 o 4 horas (la flechita junto al botón). Una taza en la isla indica que está activo.
+  - **Modo oscuro**: cambia Windows entre oscuro y claro.
+  - **Modo juego**, **Cronómetro** y **Temporizador**.
+- **Modo juego**: se activa solo cuando un juego pasa a pantalla completa (los navegadores, reproductores de video y PowerPoint no cuentan, y puedes editar esa lista). Cambia a mejor rendimiento y silencia los avisos de clima, lluvia, audífonos y canción; la alerta del temporizador y la batería baja se siguen mostrando. Se apaga 10 segundos después de salir del juego, para que un Alt+Tab no lo detenga, y vuelve al modo de energía anterior, aunque la isla se haya cerrado o caído entremedio.
+- **Dos secciones nuevas en Ajustes**: **Centro de control**, para elegir los botones y su orden, y **Modo juego**. Los botones que desactives no consumen nada.
 
 ## Novedades de la 0.5.3
 
@@ -70,7 +84,7 @@ La isla también agrega un acceso directo al menú Inicio. Antes de borrar la ap
 |---|---|
 | Pasar el mouse | Expande la isla: controles de música, botones del cronómetro o del temporizador, o el clima si no hay nada más |
 | Clic en la canción | Trae al frente la app que suena |
-| Clic derecho | Abre el lanzador: cronómetro o temporizador (1, 5, 10, 25 min o personalizado con la rueda) |
+| Clic derecho | Abre el centro de control; otro clic derecho, o alejar el mouse, lo cierra. El botón del temporizador ofrece 1, 5, 10, 25 min o un tiempo personalizado con la rueda |
 | Rueda del mouse | Sube o baja el volumen |
 | Clic del medio | Silencia o reactiva el sonido |
 | Mouse sobre la burbuja | Muestra la actividad de la burbuja en grande; clic para dejarla fija |
@@ -88,6 +102,8 @@ La isla también agrega un acceso directo al menú Inicio. Antes de borrar la ap
 | Apariencia | Tamaño (80 a 130 %), separación del borde, rebote y velocidad. La isla se expande un momento para mostrar cada cambio |
 | Comportamiento | Esperas para expandir y contraer, rueda y paso del volumen, si el clic abre la app que suena, y cuándo ocultar la música en pausa |
 | Actividades | Música, volumen, micrófono, audífonos, cronómetro y temporizador, y bandeja de archivos. Las que desactives dejan de funcionar por completo, no solo se ocultan |
+| Centro de control | Qué botones aparecen y en qué orden |
+| Modo juego | Activar automáticamente, mejor rendimiento, silenciar avisos y las apps que no son juegos |
 | Clima | Mostrarlo o no, ciudad, aviso de lluvia y temperatura siempre a la vista |
 | Acerca de | Versión, repositorio, carpeta de logs y restaurar los valores por defecto |
 
@@ -128,7 +144,7 @@ flowchart LR
         Volume[Volumen]
         Headphones[Audífonos]
         Timers[Cronómetro y temporizador]
-        Alert[Alerta y lanzador]
+        Alert[Alerta y centro de control]
         Shelf[Bandeja de archivos]
         Forecast[Clima y aviso de lluvia]
     end
@@ -182,16 +198,16 @@ Los textos están en `src/DynamicIsland/Resources`: `Strings.resx` (inglés) y `
 
 ## Grabar la demo
 
-El GIF se graba solo, con datos falsos, las animaciones reales y los textos en el idioma de Windows. `--demo` reproduce una secuencia de 34 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
+El GIF se graba solo, con datos falsos, las animaciones reales y los textos en el idioma de Windows. `--demo` reproduce una secuencia de 43,5 segundos sobre un fondo liso, sin usar la música, el volumen ni el micrófono del equipo; `--demo-loop` la repite hasta un clic o una tecla.
 
 ```powershell
 dotnet run --project src/DynamicIsland -c Release -- --demo-loop
 
 # En otra terminal, con ffmpeg y un monitor de 1920x1080 al 100 %:
-ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 72 -i desktop -c:v libx264rgb -qp 0 demo.mkv
+ffmpeg -f gdigrab -framerate 30 -draw_mouse 0 -offset_x 600 -offset_y 0 -video_size 720x240 -t 90 -i desktop -c:v libx264rgb -qp 0 demo.mkv
 
 # -ss: el segundo en que empieza una pasada completa.
-ffmpeg -ss 35.3 -t 34 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.es.gif
+ffmpeg -ss 44.8 -t 43.5 -i demo.mkv -filter_complex "fps=30,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/demo.es.gif
 ```
 
 ## Licencia

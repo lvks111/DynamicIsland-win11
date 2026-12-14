@@ -28,8 +28,15 @@ public static class IslandMetrics
     public static readonly Thickness VolumeMargin = new(14, 0, 16, 0);
     public static readonly TimeSpan VolumeDuration = TimeSpan.FromSeconds(1.5);
 
-    // Launcher, stopwatch and timer.
-    public static readonly IslandShape Launcher = new(300, 56);
+    // Control center.
+    public static readonly IslandShape ControlCenter = new(380, 176, MaxCornerRadius: 36);
+    public static readonly IslandShape ControlCenterOneRow = new(380, 100, MaxCornerRadius: 36);
+    public const double ControlButtonSize = 52;
+    public const double ControlGlyphSize = 20;
+    public const double ControlCaptionSize = 10;
+    public const double ControlPressedPercent = 90;
+
+    // Stopwatch and timer.
     public static readonly IslandShape StopwatchExpanded = new(360, 84);
     public static readonly IslandShape TimerExpanded = new(360, 84);
     public static readonly IslandShape TimerAlert = new(320, 104);
@@ -71,6 +78,11 @@ public static class IslandMetrics
     public const double WeatherHourWidth = 34;
     public static readonly IslandShape RainAlert = new(260, 34);
     public static readonly TimeSpan RainAlertDuration = TimeSpan.FromSeconds(4);
+
+    // Small icons on the compact pill: muted microphone, keep awake.
+    public const double StatusIconSize = 11;
+    public const double StatusIconSpace = 15;
+    public static readonly Thickness StatusIconsMargin = new(0, 0, 12, 0);
 
     // Indicator over any activity (microphone and camera).
     public const double IndicatorSize = 6;

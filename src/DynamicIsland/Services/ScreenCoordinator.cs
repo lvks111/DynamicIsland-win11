@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using DynamicIsland.Activities;
 using DynamicIsland.Native;
@@ -15,6 +16,10 @@ public sealed class ScreenCoordinator : IDisposable
     private readonly ForegroundWatcher _foreground = new();
     private List<MonitorInfo> _monitors = [];
     private bool _isFullscreen;
+    private bool _isGame;
+
+    // Process of the foreground window, read once per window.
+    private (IntPtr Window, string? Name) _process;
 
     public ScreenCoordinator(IslandWindow window, IslandController controller, SettingsService settings)
     {
@@ -24,6 +29,12 @@ public sealed class ScreenCoordinator : IDisposable
     }
 
     public IReadOnlyList<MonitorInfo> Monitors => _monitors;
+
+    /// <summary>A game is full screen, on any monitor.</summary>
+    public bool IsGame => _isGame;
+
+    /// <summary>IsGame changed.</summary>
+    public event EventHandler? GameChanged;
 
     public void Start()
     {
@@ -54,8 +65,48 @@ public sealed class ScreenCoordinator : IDisposable
         if (monitor is not null)
             _window.PlaceOn(monitor);
 
-        _isFullscreen = ScreenRules.IsFullscreen(foreground, monitor?.Device, WindowEvents.QueryNotificationState());
+        int notificationState = WindowEvents.QueryNotificationState();
+        _isFullscreen = ScreenRules.IsFullscreen(foreground, monitor?.Device, notificationState);
         UpdateVisibility();
+        UpdateGame(foreground, notificationState);
+    }
+
+    private void UpdateGame(ForegroundInfo? foreground, int notificationState)
+    {
+        bool isGame = foreground is not null
+            && GameRules.IsGame(
+                ScreenRules.IsFullscreen(foreground, foreground.MonitorDevice, notificationState),
+                notificationState,
+                GetProcessName(_foreground.Current),
+                _settings.Current.GameModeExclusions);
+
+        if (isGame == _isGame)
+            return;
+
+        _isGame = isGame;
+        GameChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private string? GetProcessName(IntPtr hwnd)
+    {
+        if (_process.Window == hwnd)
+            return _process.Name;
+
+        string? name = null;
+
+        try
+        {
+            WindowEvents.GetThread(hwnd, out uint processId);
+            using var process = Process.GetProcessById((int)processId);
+            name = process.ProcessName;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            // It already closed.
+        }
+
+        _process = (hwnd, name);
+        return name;
     }
 
     private void UpdateVisibility()

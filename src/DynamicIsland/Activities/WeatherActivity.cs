@@ -10,6 +10,7 @@ public sealed class WeatherActivity : IIslandActivity
 {
     private readonly TimeProvider _time;
     private bool _showsTemperature;
+    private bool _isSilenced;
 
     public WeatherActivity(IWeatherSource source, TimeProvider time)
     {
@@ -23,7 +24,21 @@ public sealed class WeatherActivity : IIslandActivity
     public bool IsBackground => true;
 
     /// <summary>Without data, the empty pill behaves as if this didn't exist.</summary>
-    public bool IsActive => Source.Current is not null;
+    public bool IsActive => Source.Current is not null && !IsSilenced;
+
+    /// <summary>It steps aside, for example during a game.</summary>
+    public bool IsSilenced
+    {
+        get => _isSilenced;
+        set
+        {
+            if (value == _isSilenced)
+                return;
+
+            _isSilenced = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     public bool IsTransient => false;
     public TimeSpan Duration => TimeSpan.Zero;

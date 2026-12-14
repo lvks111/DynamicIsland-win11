@@ -82,6 +82,9 @@ public sealed class MusicActivity : IIslandActivity
     /// <summary>Instantaneous audio level of the app that is playing, from 0 to 1.</summary>
     public double ReadAudioLevel() => Song is { } song ? _meter.ReadPeak(song.SourceAppId) : 0;
 
+    /// <summary>Whether a new song takes the pill back. Not during a game.</summary>
+    public bool ReclaimsOnNewSong { get; set; } = true;
+
     /// <summary>Whether a click on the song opens the app that is playing.</summary>
     public bool OpensSourceApp { get; set; } = true;
 
@@ -106,7 +109,7 @@ public sealed class MusicActivity : IIslandActivity
         _lastSong = (song.Title, song.Artist);
 
         // Playing again after being hidden is as new as another song. While hidden, it asks for nothing.
-        if (!IsHiddenWhilePaused && (isNewSong || wasHidden))
+        if (!IsHiddenWhilePaused && ((isNewSong && ReclaimsOnNewSong) || wasHidden))
             Reclaimed?.Invoke(this, EventArgs.Empty);
     }
 

@@ -176,6 +176,47 @@
   <data name="RestoreMenu" xml:space="preserve"><value>Restaurar…</value></data>
   <data name="Restore" xml:space="preserve"><value>Restaurar</value></data>
 
+  <!-- Control center and game mode -->
+  <data name="ControlCenter" xml:space="preserve"><value>Centro de control</value></data>
+  <data name="ControlCenterDescription" xml:space="preserve"><value>Haz clic derecho en la isla para abrirlo. Elige qué botones aparecen y en qué orden. Un botón que desactives no consume nada.</value></data>
+  <data name="MuteMicrophone" xml:space="preserve"><value>Silenciar micrófono</value></data>
+  <data name="AudioOutput" xml:space="preserve"><value>Salida de audio</value></data>
+  <data name="PowerMode" xml:space="preserve"><value>Modo de energía</value></data>
+  <data name="KeepAwake" xml:space="preserve"><value>Mantener despierto</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>Modo oscuro</value></data>
+  <data name="GameMode" xml:space="preserve"><value>Modo juego</value></data>
+  <data name="MicrophoneMutedCaption" xml:space="preserve"><value>Silenciado</value></data>
+  <data name="OutputCaption" xml:space="preserve"><value>Salida</value></data>
+  <data name="PowerCaption" xml:space="preserve"><value>Energía</value></data>
+  <data name="KeepAwakeCaption" xml:space="preserve"><value>Despierto</value></data>
+  <data name="KeepAwakeUntil" xml:space="preserve"><value>Hasta las {0}</value></data>
+  <data name="KeepAwakeFor" xml:space="preserve"><value>Mantener despierto por un tiempo</value></data>
+  <data name="KeepAwakeIndefinite" xml:space="preserve"><value>Sin límite</value></data>
+  <data name="HourShort" xml:space="preserve"><value>h</value></data>
+  <data name="DarkModeCaption" xml:space="preserve"><value>Modo oscuro</value></data>
+  <data name="MicrophoneMuted" xml:space="preserve"><value>Micrófono silenciado</value></data>
+  <data name="MicrophoneUnmuted" xml:space="preserve"><value>Micrófono activado</value></data>
+  <data name="NoOutputs" xml:space="preserve"><value>No hay salidas de audio</value></data>
+  <data name="Back" xml:space="preserve"><value>Atrás</value></data>
+  <data name="On" xml:space="preserve"><value>Activado</value></data>
+  <data name="Off" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="PowerEfficiency" xml:space="preserve"><value>Mejor eficiencia</value></data>
+  <data name="PowerBalanced" xml:space="preserve"><value>Equilibrado</value></data>
+  <data name="PowerPerformance" xml:space="preserve"><value>Mejor rendimiento</value></data>
+  <data name="PowerPlan" xml:space="preserve"><value>Plan de energía</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="GameModeNeedsButton" xml:space="preserve"><value>Agrega el botón Modo juego en Centro de control para usarlo.</value></data>
+  <data name="GameModeAutomatic" xml:space="preserve"><value>Activar automáticamente</value></data>
+  <data name="GameModeAutomaticDescription" xml:space="preserve"><value>Cuando un juego está en pantalla completa. Se apaga 10 segundos después de salir.</value></data>
+  <data name="GameModeBoost" xml:space="preserve"><value>Mejor rendimiento</value></data>
+  <data name="GameModeBoostDescription" xml:space="preserve"><value>Cambia el modo de energía mientras juegas y después vuelve al anterior.</value></data>
+  <data name="GameModeQuiet" xml:space="preserve"><value>Silenciar avisos</value></data>
+  <data name="GameModeQuietDescription" xml:space="preserve"><value>Clima, lluvia, conexión de audífonos y cambio de canción. La alerta del temporizador y la batería baja se siguen mostrando.</value></data>
+  <data name="GameModeExclusions" xml:space="preserve"><value>No son juegos</value></data>
+  <data name="GameModeExclusionsDescription" xml:space="preserve"><value>Apps que nunca lo activan, aunque estén en pantalla completa. Una por línea, con el nombre del proceso.</value></data>
+  <data name="RestoreList" xml:space="preserve"><value>Restaurar lista</value></data>
+
   <!-- Demo -->
   <data name="DemoPhoto" xml:space="preserve"><value>Foto</value></data>
   <data name="DemoNote" xml:space="preserve"><value>Ideas</value></data>
